@@ -1,0 +1,180 @@
+package br.com.anoto.app.dados
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import br.com.anoto.app.dinheiro.livreParaGastar
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.LocalDate
+
+@RunWith(AndroidJUnit4::class)
+class AnotoBancoTest {
+    private val inicio = LocalDate.of(2027, 1, 2)
+    private val hoje = inicio.plusDays(1)
+    private lateinit var banco: AnotoBanco
+    private val dao get() = banco.dao()
+
+    @Before
+    fun abrir() {
+        banco = AnotoBanco.abrir(InstrumentationRegistry.getInstrumentation().targetContext)
+    }
+
+    @After
+    fun fechar() = banco.close()
+
+    private suspend fun comecar() = dao.comecar(
+        listOf(
+            Conta(nome = "Banco A", inicialParaGastar = 15_000),
+            Conta(nome = "Banco B", inicialParaGastar = -2_000, inicialGuardado = 5_000),
+            Conta(nome = "Banco D", inicialParaGastar = null, inicialGuardado = 20_000)
+        ),
+        inicio
+    )
+
+    private suspend fun contaId(nome: String) = dao.contasComSaldo().first().first { it.nome == nome }.id
+    private suspend fun paraGastar() = dao.contasComSaldo().first().map { it.saldo.paraGastar }
+    private suspend fun livre() = livreParaGastar(dao.contasComSaldo().first().map { it.saldo })
+
+    private suspend fun gasto(valor: Long, dia: LocalDate = inicio, conta: String = "Banco A") = Anotacao(
+        tipo = Tipo.Gasto,
+        valor = valor,
+        categoriaId = dao.categorias(Tipo.Gasto).first().first().id,
+        contaId = contaId(conta),
+        dia = dia,
+        necessidadeOuDesejo = NecessidadeOuDesejo.Desejo
+    )
+
+    private suspend fun renda(valor: Long) = gasto(valor).copy(
+        tipo = Tipo.Renda,
+        categoriaId = dao.categorias(Tipo.Renda).first().first().id,
+        necessidadeOuDesejo = null
+    )
+
+    private suspend fun salvar(anotacao: Anotacao) = dao.salvar(anotacao, hoje)
+
+    private suspend fun recusa(acao: suspend () -> Unit) {
+        val erro = runCatching { acao() }.exceptionOrNull()
+        assertTrue("Deveria recusar, mas veio $erro", erro is IllegalArgumentException)
+    }
+
+    @Test
+    fun categoriasProntasVemNaOrdemENaoSeRepetem() = runBlocking {
+        dao.categorias(Tipo.Gasto).first()
+        banco.close()
+        abrir()
+        assertEquals(
+            listOf(
+                "Alimentação", "Transporte", "Casa", "Saúde", "Educação", "Lazer",
+                "Pessoal", "Compras", "Estética", "Financeiro", "Presente", "Outros"
+            ),
+            dao.categorias(Tipo.Gasto).first().map { it.nome }
+        )
+        assertEquals(
+            listOf("Trabalho", "Extra", "Venda", "Investimento", "Governo", "Presente", "Reembolso", "Outros"),
+            dao.categorias(Tipo.Renda).first().map { it.nome }
+        )
+    }
+
+    @Test
+    fun primeiroUsoDefineSaldosEContaPrincipal() = runBlocking {
+        assertNull(dao.configuracao().first())
+        comecar()
+        val configuracao = dao.configuracao().first()!!
+        assertEquals(contaId("Banco A"), configuracao.contaDeGastosId)
+        assertEquals(contaId("Banco A"), configuracao.contaDeRendasId)
+        assertEquals(inicio, configuracao.comecouEm)
+        assertEquals(listOf(15_000L, -2_000L, null), paraGastar())
+        assertEquals(listOf(null, 5_000L, 20_000L), dao.contasComSaldo().first().map { it.saldo.guardado })
+        assertEquals(13_000L, livre())
+    }
+
+    @Test
+    fun gastoDiminuiERendaAumentaSoAContaEscolhida() = runBlocking {
+        comecar()
+        salvar(gasto(1_050))
+        salvar(renda(120_000))
+        salvar(gasto(500, conta = "Banco B"))
+        assertEquals(listOf(133_950L, -2_500L, null), paraGastar())
+        assertEquals(131_450L, livre())
+    }
+
+    @Test
+    fun editarApagarEDesfazerRefazemOSaldo() = runBlocking {
+        comecar()
+        salvar(gasto(1_000))
+        val salva = dao.anotacoes().first().single()
+
+        salvar(salva.copy(valor = 3_000))
+        assertEquals(1, dao.anotacoes().first().size)
+        assertEquals(10_000L, livre())
+
+        val editada = dao.anotacoes().first().single()
+        dao.apagar(editada)
+        assertEquals(13_000L, livre())
+
+        salvar(editada)
+        assertEquals(listOf(editada), dao.anotacoes().first())
+        assertEquals(10_000L, livre())
+    }
+
+    @Test
+    fun dadosContinuamDepoisDeFechar() = runBlocking {
+        comecar()
+        salvar(gasto(1_000).copy(descricao = "  Lanche "))
+        val antes = dao.anotacoes().first()
+        banco.close()
+        abrir()
+        assertEquals(antes, dao.anotacoes().first())
+        assertEquals("Lanche", antes.single().descricao)
+        assertEquals(12_000L, livre())
+    }
+
+    @Test
+    fun anotacoesVemDaMaisRecenteParaAMaisAntiga() = runBlocking {
+        comecar()
+        salvar(gasto(1, dia = inicio.plusDays(1)))
+        salvar(gasto(2, dia = inicio))
+        salvar(gasto(3, dia = inicio.plusDays(1)))
+        assertEquals(listOf(3L, 1L, 2L), dao.anotacoes().first().map { it.valor })
+    }
+
+    @Test
+    fun recusaAnotacaoForaDasRegras() = runBlocking {
+        comecar()
+        val gasto = gasto(1_000)
+        recusa { salvar(gasto.copy(valor = -1)) }
+        recusa { salvar(gasto.copy(valor = 0)) }
+        recusa { salvar(gasto.copy(necessidadeOuDesejo = null)) }
+        recusa { salvar(renda(1_000).copy(necessidadeOuDesejo = NecessidadeOuDesejo.Desejo)) }
+        recusa { salvar(gasto.copy(categoriaId = renda(1).categoriaId)) }
+        recusa { salvar(gasto.copy(contaId = contaId("Banco D"))) }
+        recusa { salvar(gasto.copy(dia = inicio.minusDays(1))) }
+        recusa { salvar(gasto.copy(dia = hoje.plusDays(1))) }
+        assertTrue(dao.anotacoes().first().isEmpty())
+    }
+
+    @Test
+    fun recusaPrimeiroUsoForaDasRegras() = runBlocking {
+        val conta = Conta(nome = "Banco A", inicialParaGastar = 0)
+        recusa { dao.comecar(emptyList(), inicio) }
+        recusa { dao.comecar(listOf(conta.copy(inicialParaGastar = null, inicialGuardado = 1)), inicio) }
+        recusa { dao.comecar(listOf(conta, conta.copy(inicialParaGastar = null)), inicio) }
+        recusa { dao.comecar(listOf(conta.copy(inicialGuardado = -1)), inicio) }
+        recusa { dao.comecar(listOf(conta.copy(nome = " ")), inicio) }
+        assertTrue(dao.contasComSaldo().first().isEmpty())
+    }
+
+    @Test
+    fun primeiroUsoRepetidoNaoDeixaContasPelaMetade() = runBlocking {
+        comecar()
+        assertTrue(runCatching { comecar() }.isFailure)
+        assertEquals(3, dao.contasComSaldo().first().size)
+    }
+}

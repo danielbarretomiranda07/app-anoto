@@ -43,6 +43,7 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 - **Data e Apagar em Anotar:** a data fica em uma linha "Hoje" com "Trocar", junto da conta. Ao trocar, há os atalhos "Hoje" e "Ontem", além de "Outro dia". Apagar fica no alto, só ao editar. A tela rola em celulares pequenos, com Salvar sempre visível.
 - **Origem dos valores e palavras simples:** cada tela mostra de onde veio cada valor importante e usa palavras do dia a dia. No Início, "Não entra no livre para gastar" aparece embaixo de "Guardado".
 - **Corrigir e apagar:** toda anotação pode ser editada ou apagada, com opção de desfazer. Tocar em uma anotação abre Anotar preenchido, com a opção Apagar. Depois de editar ou apagar, aparece "Desfazer" por alguns segundos. "Ver todas", no Início, abre uma lista simples com todas as anotações. Apagar uma compra parcelada apaga também as parcelas dela.
+- **Valores digitados:** a vírgula separa os centavos, e o ponto separa os milhares: "12,50" é aceito, e "12.50" é recusado. Cada valor pode ir até R$ 999.999.999,99. Gasto e renda precisam ser maiores que zero; uma conta pode começar com R$ 0,00.
 - **Virada de mês e de ano:** o saldo continua de um mês para o outro, inclusive na virada do ano. Nada zera.
 - **Base do app:** Android nativo (feito só para Android, com as ferramentas do próprio sistema), porque o app precisa de autorização do Android para ler as notificações. Os dados ficam no celular, guardados com o Room (a ferramenta do próprio Android para isso), para funcionar sem internet. A cópia automática do Android fica desligada; até o backup da etapa 4, quem perder ou trocar o celular perde as anotações.
 - **Etapa 1 em três partes:** 1A, 1B e 1C. O que entra em cada uma está em "Ordem sugerida".
@@ -124,6 +125,21 @@ A etapa 1 e a divisão dela em 1A, 1B e 1C estão decididas. A ordem das etapas 
 Ficam para depois: conexão direta com bancos e metas.
 
 Ideias novas vão para [ideias.md](ideias.md) e só entram neste plano entre uma parte e outra.
+
+## Andamento da 1A
+
+Um pedaço por vez, cada um testado no celular antes do próximo.
+
+- [x] 1. **Base:** identificação, Android 8 ou mais novo, cores fixas, letra, logo e cópia automática desligada.
+- [x] 2. **Contas de dinheiro:** valores em centavos, formato R$ e cálculo do livre para gastar, com testes automáticos.
+- [x] 3. **Dados no celular:** contas, categorias prontas e anotações, com Room e testes automáticos.
+- [ ] 4. **Primeiro uso:** uma ou mais contas, guardado e conta negativa. Antes de programar, mostrar o desenho dos campos de guardado e de "Estou devendo nesta conta", que faltam no rascunho.
+- [ ] 5. **Início:** topo azul ou cinza, Guardado, menu de baixo e "Em breve".
+- [ ] 6. **Anotar:** gasto e renda, "Mais", data e troca de conta. As últimas anotações aparecem no Início.
+- [ ] 7. **Corrigir:** editar, apagar e desfazer.
+- [ ] 8. **Ver todas**, com a linha "Começou com".
+- [ ] 9. **Repetir com um toque.**
+- [ ] 10. **Conferência final** com o revisor, antes do commit da 1A.
 
 ## Em aberto
 

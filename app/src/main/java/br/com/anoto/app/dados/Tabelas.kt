@@ -1,0 +1,67 @@
+package br.com.anoto.app.dados
+
+import androidx.room.ColumnInfo
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.PrimaryKey
+import br.com.anoto.app.dinheiro.SaldoDaConta
+import java.time.LocalDate
+
+// Os nomes destas opções ficam gravados no banco: mudar um nome exige atualizar os dados já salvos.
+enum class Tipo { Gasto, Renda }
+
+enum class NecessidadeOuDesejo { Necessidade, Desejo }
+
+/** Os valores iniciais são o ponto de partida, em centavos (decisão 034). `null` quando a conta não tem a parte. */
+@Entity(tableName = "contas")
+data class Conta(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val nome: String,
+    val inicialParaGastar: Long?,
+    val inicialGuardado: Long? = null
+)
+
+@Entity(tableName = "categorias")
+data class Categoria(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val nome: String,
+    val tipo: Tipo,
+    val ordem: Int
+)
+
+/** O valor é sempre positivo; o tipo diz se ele entra ou sai. */
+@Entity(
+    tableName = "anotacoes",
+    foreignKeys = [
+        ForeignKey(entity = Conta::class, parentColumns = ["id"], childColumns = ["contaId"]),
+        ForeignKey(entity = Categoria::class, parentColumns = ["id"], childColumns = ["categoriaId"])
+    ]
+)
+data class Anotacao(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val tipo: Tipo,
+    val valor: Long,
+    @ColumnInfo(index = true) val categoriaId: Long,
+    @ColumnInfo(index = true) val contaId: Long,
+    val dia: LocalDate,
+    val descricao: String? = null,
+    val necessidadeOuDesejo: NecessidadeOuDesejo? = null
+)
+
+/** Tem uma única linha, criada ao terminar o Primeiro uso. */
+@Entity(
+    tableName = "configuracao",
+    foreignKeys = [
+        ForeignKey(entity = Conta::class, parentColumns = ["id"], childColumns = ["contaDeGastosId"]),
+        ForeignKey(entity = Conta::class, parentColumns = ["id"], childColumns = ["contaDeRendasId"])
+    ]
+)
+data class Configuracao(
+    @PrimaryKey val id: Int = 1,
+    @ColumnInfo(index = true) val contaDeGastosId: Long,
+    @ColumnInfo(index = true) val contaDeRendasId: Long,
+    val comecouEm: LocalDate
+)
+
+data class ContaComSaldo(val id: Long, val nome: String, @Embedded val saldo: SaldoDaConta)

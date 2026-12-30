@@ -1,0 +1,88 @@
+package br.com.anoto.app.dados
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Upsert
+import br.com.anoto.app.dinheiro.MAIOR_VALOR_EM_CENTAVOS
+import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
+
+@Dao
+abstract class AnotoDao {
+    /** `null` enquanto o Primeiro uso não terminar. */
+    @Query("SELECT * FROM configuracao")
+    abstract fun configuracao(): Flow<Configuracao?>
+
+    @Query("SELECT * FROM categorias WHERE tipo = :tipo ORDER BY ordem")
+    abstract fun categorias(tipo: Tipo): Flow<List<Categoria>>
+
+    @Query("SELECT * FROM anotacoes ORDER BY dia DESC, id DESC")
+    abstract fun anotacoes(): Flow<List<Anotacao>>
+
+    /** O saldo é sempre refeito a partir do valor inicial, então editar ou apagar não deixa diferença. */
+    @Query(
+        """
+        SELECT c.id, c.nome,
+            c.inicialParaGastar
+                + COALESCE(SUM(CASE a.tipo WHEN 'Renda' THEN a.valor ELSE -a.valor END), 0) AS paraGastar,
+            c.inicialGuardado AS guardado
+        FROM contas c LEFT JOIN anotacoes a ON a.contaId = c.id
+        GROUP BY c.id ORDER BY c.id
+        """
+    )
+    abstract fun contasComSaldo(): Flow<List<ContaComSaldo>>
+
+    /** Termina o Primeiro uso. A primeira conta vira a principal de gastos e de rendas (decisão 007). */
+    @Transaction
+    open suspend fun comecar(contas: List<Conta>, hoje: LocalDate) {
+        require(contas.isNotEmpty()) { "É preciso ter uma conta" }
+        require(contas.first().inicialParaGastar != null) { "A primeira conta precisa da parte para gastar" }
+        contas.forEach {
+            require(it.nome.isNotBlank()) { "A conta precisa de um nome" }
+            require(it.inicialParaGastar != null || it.inicialGuardado != null) { "A conta precisa de uma parte" }
+            require((it.inicialParaGastar ?: 0) in -MAIOR_VALOR_EM_CENTAVOS..MAIOR_VALOR_EM_CENTAVOS)
+            require((it.inicialGuardado ?: 0) in 0..MAIOR_VALOR_EM_CENTAVOS) { "O guardado não pode ser negativo" }
+        }
+        val principal = contas.map { inserir(it) }.first()
+        inserir(Configuracao(contaDeGastosId = principal, contaDeRendasId = principal, comecouEm = hoje))
+    }
+
+    /** Cria, edita ou, com o mesmo `id`, devolve uma anotação apagada (para desfazer). */
+    @Transaction
+    open suspend fun salvar(anotacao: Anotacao, hoje: LocalDate) {
+        require(anotacao.valor in 1..MAIOR_VALOR_EM_CENTAVOS) { "Valor fora do limite" }
+        require((anotacao.tipo == Tipo.Gasto) == (anotacao.necessidadeOuDesejo != null)) {
+            "Só gasto tem necessidade ou desejo"
+        }
+        require(tipoDaCategoria(anotacao.categoriaId) == anotacao.tipo) { "A categoria é de outro tipo" }
+        require(temParaGastar(anotacao.contaId) == true) { "A conta não tem a parte para gastar" }
+        val inicio = requireNotNull(comecouEm()) { "O Primeiro uso não terminou" }
+        require(anotacao.dia >= inicio) { "O dia é anterior ao Primeiro uso" }
+        require(anotacao.dia <= hoje) { "O dia ainda não chegou" }
+        gravar(anotacao.copy(descricao = anotacao.descricao?.trim()?.ifEmpty { null }))
+    }
+
+    @Delete
+    abstract suspend fun apagar(anotacao: Anotacao)
+
+    @Insert
+    protected abstract suspend fun inserir(conta: Conta): Long
+
+    @Insert
+    protected abstract suspend fun inserir(configuracao: Configuracao)
+
+    @Upsert
+    protected abstract suspend fun gravar(anotacao: Anotacao)
+
+    @Query("SELECT tipo FROM categorias WHERE id = :id")
+    protected abstract suspend fun tipoDaCategoria(id: Long): Tipo?
+
+    @Query("SELECT inicialParaGastar IS NOT NULL FROM contas WHERE id = :id")
+    protected abstract suspend fun temParaGastar(id: Long): Boolean?
+
+    @Query("SELECT comecouEm FROM configuracao")
+    protected abstract suspend fun comecouEm(): LocalDate?
+}

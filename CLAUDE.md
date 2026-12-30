@@ -41,14 +41,14 @@ Se não houver `java` no PATH, aponte `JAVA_HOME` para a pasta `jbr` do Android 
 
 ```bash
 ./gradlew assembleDebug testDebugUnitTest lintDebug
-./gradlew testDebugUnitTest --tests "com.example.app_anoto.ExampleUnitTest"   # um só teste
+./gradlew testDebugUnitTest --tests "br.com.anoto.app.NomeDoTest"   # um só teste
 ./gradlew connectedDebugAndroidTest                                           # precisa de aparelho ou emulador
 ```
 
 ## Projeto
 
-Kotlin, Jetpack Compose e Material 3, em um único módulo (`:app`). Ainda é o modelo inicial do Android Studio; na etapa 1, o `applicationId` passa a ser `br.com.anoto.app` e o `minSdk`, 26.
+Kotlin, Jetpack Compose e Material 3, em um único módulo (`:app`). O `applicationId` é `br.com.anoto.app` e o `minSdk`, 26. O andamento da 1A está em `docs/plano-anoto.md`.
 
 - Versões ficam em `gradle/libs.versions.toml`. O AGP 9 já inclui Kotlin: não adicione `org.jetbrains.kotlin.android`.
-- `AppanotoTheme` usa `dynamicColor = true` por padrão, o que troca as cores do app pelas do papel de parede no Android 12+.
+- `AnotoTheme` usa cores fixas, sempre claras. Use as cores de `Cores` (`ui/theme/Color.kt`), sem cores do papel de parede.
 - O repositório é público: use só bancos, nomes e valores fictícios e não coloque nele avisos de banco sem anonimizar nem chaves.

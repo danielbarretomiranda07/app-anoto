@@ -463,3 +463,39 @@ Embaixo de "Passou R$ X", o Início mostra "Suas contas somam menos que zero".
 - **Data da resposta:** 30/12/2026
 - **Motivo (da recomendação):** serve para quem gastou demais e para quem já começou devendo (043).
 - **Outras opções:** "Você gastou mais do que tinha para gastar".
+
+### 050. Valor máximo
+
+Cada valor digitado pode ir até R$ 999.999.999,99. Acima disso, o app não aceita.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** evita que as somas passem do limite que o app consegue guardar.
+
+### 051. Ponto e vírgula nos valores
+
+A vírgula separa os centavos, e o ponto separa os milhares. "12,50" e "1.234,56" são aceitos; "12.50" é recusado, sem virar outro valor.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** é a forma usada no Brasil, e recusar evita guardar um valor diferente do que a pessoa quis digitar.
+
+### 052. Ferramentas do banco de dados
+
+O KSP gera o código do Room. O Robolectric testa o banco no computador, sem emulador, e não vai dentro do app.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** o Room precisa do KSP, e o emulador esgota a memória do computador.
+
+### 053. Anotação de R$ 0,00
+
+Gasto e renda precisam ter valor maior que zero. Ao tocar em Salvar com zero, o app não salva e destaca o valor com uma frase simples, como "Digite o valor". Uma conta ainda pode começar com R$ 0,00.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** uma anotação de zero não muda o saldo, costuma ser engano e poderia aparecer em "Repetir com um toque".
