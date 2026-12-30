@@ -13,13 +13,16 @@
     <string name="quanto_deve">Quanto você está devendo nela?</string>
     <string name="quanto_guardado">Quanto está guardado?</string>
     <string name="comeca_com">Esta conta começa com %1$s.</string>
-    <string name="fora_do_livre">Não entra no livre para gastar</string>
     <string name="estou_devendo">Estou devendo nesta conta</string>
     <string name="so_guardado">Só tem dinheiro guardado</string>
     <string name="tenho_guardado">Também tenho dinheiro guardado</string>
     <string name="nao_tenho_guardado">Não tenho dinheiro guardado</string>
-    <string name="adicionar_conta">Adicionar outra conta</string>
+    <string name="adicionar_conta">+ Adicionar outra conta</string>
+    <string name="tirar">Tirar</string>
     <string name="tirar_conta">Tirar esta conta</string>
+    <string name="conta_principal">Conta principal</string>
+    <string name="titulo_outra_conta">Outra conta</string>
+    <string name="conta_sem_nome">Conta sem nome</string>
     <string name="alterar">Alterar</string>
     <string name="alterar_conta">Alterar %1$s</string>
     <string name="principal">principal</string>
@@ -29,7 +32,9 @@
     <string name="comecar">Começar</string>
     <string name="digite_nome">Digite o nome da conta</string>
     <string name="digite_valor">Digite o valor. Pode ser 0</string>
-    <string name="valor_invalido">Digite um valor como 1.234,56</string>
+    <string name="nome_repetido">Você já tem uma conta com esse nome</string>
+    <string name="valor_grande">O valor máximo é %1$s</string>
+    <string name="nao_salvou">Não deu para salvar. Tente de novo</string>
 
     <!-- Provisório, até existir o Início -->
     <string name="livre_para_gastar">Livre para gastar</string>

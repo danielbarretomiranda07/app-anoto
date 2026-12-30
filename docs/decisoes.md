@@ -478,6 +478,7 @@ Cada valor digitado pode ir até R$ 999.999.999,99. Acima disso, o app não acei
 A vírgula separa os centavos, e o ponto separa os milhares. "12,50" e "1.234,56" são aceitos; "12.50" é recusado, sem virar outro valor.
 
 - **Situação:** Validada
+- **Substituída por:** 058
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
 - **Motivo:** é a forma usada no Brasil, e recusar evita guardar um valor diferente do que a pessoa quis digitar.
@@ -509,6 +510,7 @@ Gasto e renda precisam ter valor maior que zero. Ao tocar em Salvar com zero, o 
 Completa as decisões 040, 041 e 043.
 
 - **Situação:** Validada
+- **Mudou em parte:** o link "Tirar esta conta" virou "Tirar" (056), e a frase "Não entra no livre para gastar" saiu desta tela (059)
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
 - **Motivo:** não registrado
@@ -522,3 +524,45 @@ Se faltar o valor de uma conta, o app não começa: destaca o campo com "Digite 
 - **Data da resposta:** 30/12/2026
 - **Motivo (da recomendação):** evita começar com o saldo errado sem perceber.
 - **Outras opções:** contar o campo vazio como R$ 0,00.
+
+### 056. Blocos de conta no Primeiro uso
+
+Cada conta fica em um bloco de fundo cinza-claro, com os campos em branco. O título é "Conta principal" ou "Outra conta", e "Tirar" fica dentro do bloco. "+ Adicionar outra conta" é um botão tracejado, fora dos blocos. Uma conta nova já abre com o cursor no nome. Completa a decisão 054.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** com tudo em fundo branco, não dava para ver o que pertencia a cada conta.
+- **Outras opções:** fundo branco, só com contorno.
+
+### 057. Avisos do Primeiro uso
+
+- **Não conseguiu salvar:** "Não deu para salvar. Tente de novo". O que foi digitado continua na tela.
+- **Valor acima do limite (050):** "O valor máximo é R$ 999.999.999,99".
+- **Nome repetido:** duas contas não podem ter o mesmo nome, sem diferenciar maiúsculas de minúsculas. Mostra "Você já tem uma conta com esse nome".
+- **Resumo de uma conta ainda sem nome:** mostra "Conta sem nome".
+
+Registro:
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** a pessoa entende o que houve e o que fazer, e nomes diferentes evitam confusão ao escolher a conta em Anotar.
+
+### 058. Valores digitados da direita para a esquerda
+
+Todo campo de dinheiro recebe só números, que entram pela direita, como nos apps de banco. "12" vira R$ 0,12, e "1200" vira R$ 12,00. O app coloca a vírgula e os pontos sozinho. Substitui a decisão 051.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** é como a pessoa já digita nos apps de banco.
+
+### 059. Primeiro uso sem "livre para gastar"
+
+O campo "Quanto está guardado?" não mostra mais a frase "Não entra no livre para gastar". No Início, ela continua embaixo de "Guardado". Muda parte da decisão 054.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** no Primeiro uso, a pessoa ainda não sabe o que é "livre para gastar".

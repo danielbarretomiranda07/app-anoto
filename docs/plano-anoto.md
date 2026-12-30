@@ -24,9 +24,10 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
   - Prontas de renda: Trabalho, Extra, Venda, Investimento, Governo, Presente, Reembolso e Outros.
   - Anotar mostra as duas primeiras de cada lista e o botão "Mais", no lugar de "Outras". Ele abre a lista completa, e a categoria escolhida aparece marcada em Anotar.
 - **Saldo inicial:** o valor informado no Primeiro uso é o ponto de partida de cada conta. Não é anotação nem renda. No fim de "Ver todas", uma linha "Começou com" mostra esse valor para cada parte de cada conta. Tocar nela permite corrigir o valor, com opção de desfazer, mas não apagar. A correção refaz o saldo e não cria "Gastos sem anotação" nem "Renda sem anotação".
-- **Dinheiro guardado no Primeiro uso:** é informado separado do valor para gastar, sem mostrar a soma. É reserva: não entra no livre para gastar e aparece à parte, em "Guardado", no Início.
+- **Dinheiro guardado no Primeiro uso:** é informado separado do valor para gastar, sem mostrar a soma. É reserva: não entra no livre para gastar e aparece à parte, em "Guardado", no Início. O Primeiro uso não fala em "livre para gastar", que a pessoa ainda não conhece.
 - **Conta só com dinheiro guardado:** a primeira conta precisa ter a parte "para gastar", mesmo com R$ 0,00. As outras podem ter só "guardado" e, nesse caso, não aparecem no "Trocar" de Anotar. Gasto e renda mexem só na parte "para gastar".
 - **Começar com a conta negativa:** no Primeiro uso, a opção "Estou devendo nesta conta" torna negativo o valor da parte "para gastar". A parte "guardado" não pode ser negativa.
+- **Nome das contas:** duas contas não podem ter o mesmo nome, sem diferenciar maiúsculas de minúsculas.
 - **Valor vazio no Primeiro uso:** o app não começa e destaca o campo com "Digite o valor. Pode ser 0".
 - **Livre para gastar:** a soma das partes "para gastar", menos a fatura aberta do cartão.
 - **Compra no cartão:** diminui o livre para gastar na hora. As parcelas futuras aparecem só na tela Cartão.
@@ -44,7 +45,7 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 - **Data e Apagar em Anotar:** a data fica em uma linha "Hoje" com "Trocar", junto da conta. Ao trocar, há os atalhos "Hoje" e "Ontem", além de "Outro dia". Apagar fica no alto, só ao editar. A tela rola em celulares pequenos, com Salvar sempre visível.
 - **Origem dos valores e palavras simples:** cada tela mostra de onde veio cada valor importante e usa palavras do dia a dia. No Início, "Não entra no livre para gastar" aparece embaixo de "Guardado".
 - **Corrigir e apagar:** toda anotação pode ser editada ou apagada, com opção de desfazer. Tocar em uma anotação abre Anotar preenchido, com a opção Apagar. Depois de editar ou apagar, aparece "Desfazer" por alguns segundos. "Ver todas", no Início, abre uma lista simples com todas as anotações. Apagar uma compra parcelada apaga também as parcelas dela.
-- **Valores digitados:** a vírgula separa os centavos, e o ponto separa os milhares: "12,50" é aceito, e "12.50" é recusado. Cada valor pode ir até R$ 999.999.999,99. Gasto e renda precisam ser maiores que zero; uma conta pode começar com R$ 0,00.
+- **Valores digitados:** os números entram da direita para a esquerda, como nos apps de banco: "12" vira R$ 0,12, e "1200" vira R$ 12,00. O app coloca a vírgula e os pontos sozinho. Cada valor pode ir até R$ 999.999.999,99. Gasto e renda precisam ser maiores que zero; uma conta pode começar com R$ 0,00.
 - **Virada de mês e de ano:** o saldo continua de um mês para o outro, inclusive na virada do ano. Nada zera.
 - **Base do app:** Android nativo (feito só para Android, com as ferramentas do próprio sistema), porque o app precisa de autorização do Android para ler as notificações. Os dados ficam no celular, guardados com o Room (a ferramenta do próprio Android para isso), para funcionar sem internet. A cópia automática do Android fica desligada; até o backup da etapa 4, quem perder ou trocar o celular perde as anotações.
 - **Etapa 1 em três partes:** 1A, 1B e 1C. O que entra em cada uma está em "Ordem sugerida".
@@ -134,7 +135,7 @@ Um pedaço por vez, cada um testado no celular antes do próximo.
 - [x] 1. **Base:** identificação, Android 8 ou mais novo, cores fixas, letra, logo e cópia automática desligada.
 - [x] 2. **Contas de dinheiro:** valores em centavos, formato R$ e cálculo do livre para gastar, com testes automáticos.
 - [x] 3. **Dados no celular:** contas, categorias prontas e anotações, com Room e testes automáticos.
-- [x] 4. **Primeiro uso:** uma ou mais contas, guardado e conta negativa. Antes de programar, mostrar o desenho dos campos de guardado e de "Estou devendo nesta conta", que faltam no rascunho.
+- [x] 4. **Primeiro uso:** uma ou mais contas, guardado e conta negativa. Cada conta em um bloco cinza-claro, com avisos simples no que faltar.
 - [ ] 5. **Início:** topo azul ou cinza, Guardado, menu de baixo e "Em breve".
 - [ ] 6. **Anotar:** gasto e renda, "Mais", data e troca de conta. As últimas anotações aparecem no Início.
 - [ ] 7. **Corrigir:** editar, apagar e desfazer.

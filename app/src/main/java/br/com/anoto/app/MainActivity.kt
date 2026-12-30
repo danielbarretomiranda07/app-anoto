@@ -16,11 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -30,11 +26,9 @@ import br.com.anoto.app.dados.AnotoDao
 import br.com.anoto.app.dinheiro.livreParaGastar
 import br.com.anoto.app.dinheiro.textoDoLivre
 import br.com.anoto.app.telas.Marca
-import br.com.anoto.app.telas.PrimeiroUso
 import br.com.anoto.app.telas.TelaPrimeiroUso
 import br.com.anoto.app.ui.theme.AnotoTheme
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
@@ -58,26 +52,9 @@ private fun Anoto(dao: AnotoDao) {
     val jaComecou by remember { dao.configuracao().map { it != null } }.collectAsState(initial = null)
     when (jaComecou) {
         null -> Unit
-        false -> Comeco(dao)
+        false -> TelaPrimeiroUso { contas -> dao.comecar(contas, LocalDate.now()) }
         true -> InicioProvisorio(dao)
     }
-}
-
-@Composable
-private fun Comeco(dao: AnotoDao) {
-    val escopo = rememberCoroutineScope()
-    var estado by rememberSaveable { mutableStateOf(PrimeiroUso()) }
-    var salvando by remember { mutableStateOf(false) }
-    TelaPrimeiroUso(
-        estado = estado,
-        aoMudar = { estado = it },
-        aoComecar = {
-            if (!salvando) {
-                salvando = true
-                escopo.launch { dao.comecar(estado.contas.map { it.paraConta() }, LocalDate.now()) }
-            }
-        }
-    )
 }
 
 /** Mostra só o que foi salvo, até existir o Início (pedaço 5 da 1A). */

@@ -40,6 +40,7 @@ abstract class AnotoDao {
     open suspend fun comecar(contas: List<Conta>, hoje: LocalDate) {
         require(contas.isNotEmpty()) { "É preciso ter uma conta" }
         require(contas.first().inicialParaGastar != null) { "A primeira conta precisa da parte para gastar" }
+        require(contas.distinctBy { it.nome.trim().lowercase() }.size == contas.size) { "Há contas com o mesmo nome" }
         contas.forEach {
             require(it.nome.isNotBlank()) { "A conta precisa de um nome" }
             require(it.inicialParaGastar != null || it.inicialGuardado != null) { "A conta precisa de uma parte" }

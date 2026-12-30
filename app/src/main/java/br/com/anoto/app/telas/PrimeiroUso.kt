@@ -1,12 +1,12 @@
 package br.com.anoto.app.telas
 
 import br.com.anoto.app.dados.Conta
-import br.com.anoto.app.dinheiro.lerReais
+import br.com.anoto.app.dinheiro.lerCentavos
 import java.io.Serializable
 
-enum class ErroDeCampo { NomeVazio, ValorVazio, ValorInvalido }
+enum class ErroDeCampo { NomeVazio, NomeRepetido, ValorVazio, ValorGrande }
 
-/** Uma conta como a pessoa digitou, antes de virar [Conta]. */
+/** Uma conta como a pessoa digitou, antes de virar [Conta]. [valor] e [guardado] têm só dígitos, em centavos. */
 data class ContaDigitada(
     val nome: String = "",
     val valor: String = "",
@@ -17,20 +17,18 @@ data class ContaDigitada(
 ) : Serializable {
     val pedeGuardado get() = soGuardado || tambemGuardado
 
-    val erroNoNome get() = if (nome.isBlank()) ErroDeCampo.NomeVazio else null
     val erroNoValor get() = if (soGuardado) null else erroEm(valor)
     val erroNoGuardado get() = if (pedeGuardado) erroEm(guardado) else null
-    val completa get() = erroNoNome == null && erroNoValor == null && erroNoGuardado == null
 
     /** Em centavos, já negativo se a pessoa estiver devendo. `null` quando não há essa parte ou falta o valor. */
-    val paraGastar get() = if (soGuardado) null else lerReais(valor)?.let { if (devendo) -it else it }
-    val valorGuardado get() = if (pedeGuardado) lerReais(guardado) else null
+    val paraGastar get() = if (soGuardado) null else lerCentavos(valor)?.let { if (devendo) -it else it }
+    val valorGuardado get() = if (pedeGuardado) lerCentavos(guardado) else null
 
     fun paraConta() = Conta(nome = nome.trim(), inicialParaGastar = paraGastar, inicialGuardado = valorGuardado)
 
     private fun erroEm(texto: String) = when {
-        texto.isBlank() -> ErroDeCampo.ValorVazio
-        lerReais(texto) == null -> ErroDeCampo.ValorInvalido
+        texto.isEmpty() -> ErroDeCampo.ValorVazio
+        lerCentavos(texto) == null -> ErroDeCampo.ValorGrande
         else -> null
     }
 }
@@ -42,12 +40,27 @@ data class PrimeiroUso(
     val mostrarErros: Boolean = false,
     val tentativas: Int = 0
 ) : Serializable {
-    val pronto get() = contas.all { it.completa }
+    val pronto get() = contas.indices.all(::completa)
+
+    fun completa(indice: Int) =
+        erroNoNome(indice) == null && contas[indice].erroNoValor == null && contas[indice].erroNoGuardado == null
+
+    fun erroNoNome(indice: Int) = when {
+        contas[indice].nome.isBlank() -> ErroDeCampo.NomeVazio
+        nomeRepetido(indice) -> ErroDeCampo.NomeRepetido
+        else -> null
+    }
+
+    /** Entre duas contas com o mesmo nome, o aviso fica na que está aberta ou, se nenhuma estiver, na segunda. */
+    private fun nomeRepetido(indice: Int) = contas.indices.any { outra ->
+        val mesmoNome = contas[outra].nome.trim().equals(contas[indice].nome.trim(), ignoreCase = true)
+        outra != indice && mesmoNome && (indice == aberta || (outra != aberta && outra < indice))
+    }
 
     fun mudar(conta: ContaDigitada) =
         copy(contas = contas.mapIndexed { i, atual -> if (i == aberta) conta else atual })
 
-    fun abrir(indice: Int) = copy(aberta = indice, mostrarErros = !contas[indice].completa)
+    fun abrir(indice: Int) = copy(aberta = indice).let { it.copy(mostrarErros = !it.completa(indice)) }
 
     /** Só abre uma conta nova depois que as outras estiverem preenchidas. */
     fun adicionar() =
@@ -60,7 +73,7 @@ data class PrimeiroUso(
         else copy(contas = contas.filterIndexed { i, _ -> i != aberta }, aberta = aberta - 1, mostrarErros = false)
 
     fun mostrarOQueFalta(): PrimeiroUso {
-        val falta = if (contas[aberta].completa) contas.indexOfFirst { !it.completa } else aberta
-        return if (falta < 0) this else copy(aberta = falta, mostrarErros = true, tentativas = tentativas + 1)
+        val falta = if (completa(aberta)) contas.indices.firstOrNull { !completa(it) } else aberta
+        return if (falta == null) this else copy(aberta = falta, mostrarErros = true, tentativas = tentativas + 1)
     }
 }

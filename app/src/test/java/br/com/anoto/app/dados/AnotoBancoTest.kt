@@ -186,6 +186,7 @@ class AnotoBancoTest {
         recusa { dao.comecar(listOf(conta.copy(inicialParaGastar = MAIOR_VALOR_EM_CENTAVOS + 1)), inicio) }
         recusa { dao.comecar(listOf(conta.copy(inicialParaGastar = -MAIOR_VALOR_EM_CENTAVOS - 1)), inicio) }
         recusa { dao.comecar(listOf(conta.copy(nome = " ")), inicio) }
+        recusa { dao.comecar(listOf(conta, conta.copy(nome = "banco a ")), inicio) }
         assertTrue(dao.contasComSaldo().first().isEmpty())
     }
 

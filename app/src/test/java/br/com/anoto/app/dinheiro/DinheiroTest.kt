@@ -32,28 +32,33 @@ class DinheiroTest {
     }
 
     @Test
-    fun leValoresDigitados() {
-        assertEquals(1200L, lerReais("12"))
-        assertEquals(1250L, lerReais("12,5"))
-        assertEquals(1205L, lerReais("12,05"))
-        assertEquals(123_456L, lerReais("1234,56"))
-        assertEquals(123_456L, lerReais("1.234,56"))
-        assertEquals(123_400L, lerReais("1.234"))
-        assertEquals(0L, lerReais("0"))
-        assertEquals(1200L, lerReais(" 12 "))
+    fun digitosEntramPelaDireitaComoCentavos() {
+        assertEquals(1L, lerCentavos(soDigitos("1")))
+        assertEquals(12L, lerCentavos(soDigitos("12")))
+        assertEquals(1200L, lerCentavos(soDigitos("1200")))
+        assertEquals(123_456L, lerCentavos(soDigitos("R$ 1.234,56")))
+        assertEquals("0,12", formatarSemSinal(12))
+        assertEquals("1.234,56", formatarSemSinal(123_456))
     }
 
     @Test
-    fun recusaOQueNaoEntende() {
-        listOf("", " ", "abc", "12,", ",50", "12,345", "12.50", "0.500", "000.123", "1.23,00", "1,2,3", "-5", "1 2").forEach {
-            assertNull("Deveria recusar \"$it\"", lerReais(it))
-        }
+    fun zerosNaFrenteNaoContam() {
+        assertEquals("0", soDigitos("0"))
+        assertEquals("0", soDigitos("000"))
+        assertEquals("12", soDigitos("0012"))
+        assertEquals(0L, lerCentavos("0"))
+    }
+
+    @Test
+    fun semNumerosFicaVazio() {
+        listOf("", " ", "abc", ",", "-").forEach { assertEquals("", soDigitos(it)) }
+        assertNull(lerCentavos(""))
     }
 
     @Test
     fun recusaValorGrandeDemais() {
-        assertEquals(MAIOR_VALOR_EM_CENTAVOS, lerReais("999.999.999,99"))
-        assertNull(lerReais("1.000.000.000"))
-        assertNull(lerReais("9".repeat(30)))
+        assertEquals(MAIOR_VALOR_EM_CENTAVOS, lerCentavos("99999999999"))
+        assertNull(lerCentavos("100000000000"))
+        assertNull(lerCentavos(soDigitos("9".repeat(30))))
     }
 }

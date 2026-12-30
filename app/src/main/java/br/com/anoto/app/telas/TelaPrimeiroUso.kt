@@ -1,5 +1,6 @@
 package br.com.anoto.app.telas
 
+import android.database.SQLException
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -26,37 +27,104 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.com.anoto.app.R
+import br.com.anoto.app.dados.Conta
+import br.com.anoto.app.dinheiro.MAIOR_VALOR_EM_CENTAVOS
 import br.com.anoto.app.dinheiro.formatarReais
+import br.com.anoto.app.dinheiro.formatarSemSinal
+import br.com.anoto.app.dinheiro.soDigitos
 import br.com.anoto.app.ui.theme.AnotoTheme
 import br.com.anoto.app.ui.theme.Cores
+import kotlinx.coroutines.launch
 
 private val Canto = RoundedCornerShape(14.dp)
+private val CantoDoBloco = RoundedCornerShape(18.dp)
 
-/** Pergunta quanto a pessoa tem hoje, para começar (decisões 040, 041, 043, 054 e 055). */
+/** Mostra os dígitos como dinheiro: "1200" aparece como "12,00". */
+private val ValorEmReais = VisualTransformation { digitos ->
+    val valor = digitos.text.toLongOrNull()?.let(::formatarSemSinal).orEmpty()
+    TransformedText(AnnotatedString(valor), object : OffsetMapping {
+        override fun originalToTransformed(offset: Int) = valor.length
+        override fun transformedToOriginal(offset: Int) = digitos.length
+    })
+}
+
+/** Pergunta quanto a pessoa tem hoje, para começar (decisões 040, 041, 043 e 054 a 059). */
 @Composable
-fun TelaPrimeiroUso(estado: PrimeiroUso, aoMudar: (PrimeiroUso) -> Unit, aoComecar: () -> Unit) {
+fun TelaPrimeiroUso(salvar: suspend (List<Conta>) -> Unit) {
+    val escopo = rememberCoroutineScope()
+    var estado by rememberSaveable { mutableStateOf(PrimeiroUso()) }
+    var salvando by remember { mutableStateOf(false) }
+    var naoSalvou by remember { mutableStateOf(false) }
+    ConteudoPrimeiroUso(
+        estado = estado,
+        naoSalvou = naoSalvou,
+        aoMudar = { estado = it; naoSalvou = false },
+        aoComecar = {
+            // Depois de salvar, continua travado: a tela some, e um segundo toque não repete as contas.
+            if (!salvando) {
+                salvando = true
+                naoSalvou = false
+                escopo.launch {
+                    try {
+                        salvar(estado.contas.map { it.paraConta() })
+                    } catch (_: SQLException) {
+                        naoSalvou = true
+                        salvando = false
+                    }
+                }
+            }
+        }
+    )
+}
+
+@Composable
+fun ConteudoPrimeiroUso(
+    estado: PrimeiroUso,
+    naoSalvou: Boolean,
+    aoMudar: (PrimeiroUso) -> Unit,
+    aoComecar: () -> Unit
+) {
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Column(
             modifier = Modifier
@@ -79,11 +147,23 @@ fun TelaPrimeiroUso(estado: PrimeiroUso, aoMudar: (PrimeiroUso) -> Unit, aoComec
                     if (indice == estado.aberta) {
                         CamposDaConta(estado, conta, aoMudar)
                     } else {
-                        ResumoDaConta(conta, principal = indice == 0) { aoMudar(estado.abrir(indice)) }
+                        ResumoDaConta(conta, estado.completa(indice), principal = indice == 0) {
+                            aoMudar(estado.abrir(indice))
+                        }
                     }
                 }
             }
-            Link(R.string.adicionar_conta) { aoMudar(estado.adicionar()) }
+            BotaoAdicionar { aoMudar(estado.adicionar()) }
+        }
+        if (naoSalvou) {
+            Text(
+                text = stringResource(R.string.nao_salvou),
+                modifier = Modifier
+                    .padding(start = 24.dp, end = 24.dp, top = 12.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                color = Cores.Gastar,
+                fontWeight = FontWeight.SemiBold
+            )
         }
         Button(
             onClick = { if (estado.pronto) aoComecar() else aoMudar(estado.mostrarOQueFalta()) },
@@ -115,22 +195,46 @@ private fun CamposDaConta(estado: PrimeiroUso, conta: ContaDigitada, aoMudar: (P
     fun mudar(nova: ContaDigitada) = aoMudar(estado.mudar(nova))
     fun visivel(erro: ErroDeCampo?) = erro.takeIf { estado.mostrarErros }
 
-    // Leva a pessoa até o primeiro campo que falta.
+    val erroNoNome = estado.erroNoNome(estado.aberta)
+
+    // Leva a pessoa até o primeiro campo que falta ou, em uma conta nova, até o nome.
     LaunchedEffect(estado.tentativas) {
-        if (estado.mostrarErros) when {
-            conta.erroNoNome != null -> focoNome.requestFocus()
+        if (!estado.mostrarErros) {
+            if (!primeira && conta.nome.isEmpty()) focoNome.requestFocus()
+        } else when {
+            erroNoNome != null -> focoNome.requestFocus()
             conta.erroNoValor != null -> focoValor.requestFocus()
             conta.erroNoGuardado != null -> focoGuardado.requestFocus()
         }
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Cores.FundoSuave, CantoDoBloco)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(if (primeira) R.string.conta_principal else R.string.titulo_outra_conta),
+                modifier = Modifier.weight(1f).semantics { heading() },
+                fontSize = 18.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+            if (!primeira) {
+                val descricao = stringResource(R.string.tirar_conta)
+                Link(R.string.tirar, Modifier.semantics { contentDescription = descricao }) {
+                    aoMudar(estado.tirarAberta())
+                }
+            }
+        }
         Campo(
             pergunta = if (primeira) R.string.conta_mais_usada else R.string.outra_conta,
             texto = conta.nome,
             aoDigitar = { mudar(conta.copy(nome = it)) },
             foco = focoNome,
-            erro = visivel(conta.erroNoNome)
+            erro = visivel(erroNoNome)
         )
         if (!primeira) {
             Caixa(R.string.so_guardado, conta.soGuardado) { mudar(conta.copy(soGuardado = it)) }
@@ -159,7 +263,6 @@ private fun CamposDaConta(estado: PrimeiroUso, conta: ContaDigitada, aoMudar: (P
                 aoDigitar = { mudar(conta.copy(guardado = it)) },
                 foco = focoGuardado,
                 erro = visivel(conta.erroNoGuardado),
-                nota = stringResource(R.string.fora_do_livre),
                 dinheiro = true
             )
         }
@@ -168,22 +271,22 @@ private fun CamposDaConta(estado: PrimeiroUso, conta: ContaDigitada, aoMudar: (P
                 mudar(conta.copy(tambemGuardado = !conta.tambemGuardado))
             }
         }
-        if (!primeira) Link(R.string.tirar_conta) { aoMudar(estado.tirarAberta()) }
     }
 }
 
 @Composable
-private fun ResumoDaConta(conta: ContaDigitada, principal: Boolean, aoAlterar: () -> Unit) {
+private fun ResumoDaConta(conta: ContaDigitada, completa: Boolean, principal: Boolean, aoAlterar: () -> Unit) {
+    val nome = conta.nome.trim().ifEmpty { stringResource(R.string.conta_sem_nome) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Cores.FundoSuave, Canto)
+            .background(Cores.FundoSuave, CantoDoBloco)
             .padding(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(conta.nome.trim(), Modifier.weight(1f, fill = false), fontWeight = FontWeight.Bold)
+                Text(nome, Modifier.weight(1f, fill = false), fontWeight = FontWeight.Bold)
                 if (principal) {
                     Text(
                         text = stringResource(R.string.principal),
@@ -196,7 +299,7 @@ private fun ResumoDaConta(conta: ContaDigitada, principal: Boolean, aoAlterar: (
                     )
                 }
             }
-            if (conta.completa) {
+            if (completa) {
                 conta.paraGastar?.let {
                     Text(stringResource(R.string.para_gastar_valor, formatarReais(it)), color = Cores.TextoSuave)
                 }
@@ -207,7 +310,7 @@ private fun ResumoDaConta(conta: ContaDigitada, principal: Boolean, aoAlterar: (
                 Text(stringResource(R.string.falta_preencher), color = Cores.Gastar)
             }
         }
-        val descricao = stringResource(R.string.alterar_conta, conta.nome.trim())
+        val descricao = stringResource(R.string.alterar_conta, nome)
         Link(R.string.alterar, Modifier.semantics { contentDescription = descricao }, aoAlterar)
     }
 }
@@ -223,6 +326,8 @@ private fun Campo(
     dinheiro: Boolean = false
 ) {
     val titulo = stringResource(pergunta)
+    var nome by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(texto)) }
+    val nomeDigitado = if (nome.text == texto) nome else TextFieldValue(texto, TextRange(texto.length))
     // A altura da linha acompanha a letra; se for menor, o cursor fica fora do lugar.
     val estilo = if (dinheiro) {
         TextStyle(fontSize = 30.sp, lineHeight = 42.sp, fontWeight = FontWeight.ExtraBold)
@@ -232,19 +337,29 @@ private fun Campo(
     val fonte = LocalTextStyle.current.merge(estilo)
     val aviso = when (erro) {
         ErroDeCampo.NomeVazio -> stringResource(R.string.digite_nome)
+        ErroDeCampo.NomeRepetido -> stringResource(R.string.nome_repetido)
+        ErroDeCampo.ValorGrande -> stringResource(R.string.valor_grande, formatarReais(MAIOR_VALOR_EM_CENTAVOS))
         ErroDeCampo.ValorVazio -> stringResource(R.string.digite_valor)
-        ErroDeCampo.ValorInvalido -> stringResource(R.string.valor_invalido)
         null -> nota
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(text = titulo, fontWeight = FontWeight.SemiBold)
         OutlinedTextField(
-            value = texto,
-            onValueChange = aoDigitar,
+            // No dinheiro, o cursor fica sempre no fim: os números entram pela direita.
+            value = if (dinheiro) TextFieldValue(texto, TextRange(texto.length)) else nomeDigitado,
+            onValueChange = {
+                if (dinheiro) {
+                    aoDigitar(soDigitos(it.text))
+                } else {
+                    nome = it
+                    if (it.text != texto) aoDigitar(it.text)
+                }
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(foco)
-                .semantics { contentDescription = titulo },
+                // Só com o campo vazio: depois, o leitor de tela precisa falar o que foi digitado.
+                .semantics { if (texto.isEmpty()) contentDescription = titulo },
             textStyle = fonte,
             prefix = if (dinheiro) ({ Text("R$ ", style = fonte) }) else null,
             placeholder = if (dinheiro) ({ Text("0,00", style = fonte) }) else null,
@@ -252,12 +367,16 @@ private fun Campo(
             isError = erro != null,
             keyboardOptions = KeyboardOptions(
                 capitalization = if (dinheiro) KeyboardCapitalization.None else KeyboardCapitalization.Words,
-                keyboardType = if (dinheiro) KeyboardType.Decimal else KeyboardType.Text,
+                keyboardType = if (dinheiro) KeyboardType.Number else KeyboardType.Text,
                 imeAction = ImeAction.Next
             ),
+            visualTransformation = if (dinheiro) ValorEmReais else VisualTransformation.None,
             singleLine = true,
             shape = Canto,
             colors = OutlinedTextFieldDefaults.colors(
+                unfocusedContainerColor = Cores.Fundo,
+                focusedContainerColor = Cores.Fundo,
+                errorContainerColor = Cores.Fundo,
                 unfocusedPlaceholderColor = Cores.EmBreve,
                 focusedPlaceholderColor = Cores.EmBreve,
                 errorPlaceholderColor = Cores.EmBreve
@@ -297,10 +416,34 @@ private fun Link(@StringRes texto: Int, modifier: Modifier = Modifier, aoTocar: 
     }
 }
 
+/** Tracejado, para não se confundir com os blocos das contas. */
+@Composable
+private fun BotaoAdicionar(aoTocar: () -> Unit) {
+    TextButton(
+        onClick = aoTocar,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .drawBehind {
+                val traco = 2.dp.toPx()
+                drawRoundRect(
+                    color = Cores.BordaCampo,
+                    topLeft = Offset(traco / 2, traco / 2),
+                    size = Size(size.width - traco, size.height - traco),
+                    cornerRadius = CornerRadius(14.dp.toPx()),
+                    style = Stroke(traco, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx())))
+                )
+            },
+        shape = Canto
+    ) {
+        Text(text = stringResource(R.string.adicionar_conta), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
 @Preview(showBackground = true, heightDp = 844, widthDp = 390)
 @Composable
 private fun TelaPrimeiroUsoPreview() {
     AnotoTheme {
-        TelaPrimeiroUso(PrimeiroUso(), aoMudar = {}, aoComecar = {})
+        ConteudoPrimeiroUso(PrimeiroUso(), naoSalvou = false, aoMudar = {}, aoComecar = {})
     }
 }
