@@ -173,40 +173,45 @@ Cada anotação, fora os ajustes de Acertar saldo, tem tipo, categoria, descriç
 
 Transferência entre contas próprias não é gasto nem renda. Os dois avisos viram uma só transferência.
 
-- **Situação:** Proposta
+- **Situação:** Validada
 - **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
 - **Motivo:** não registrado
 
 ### 021. Mandar para "guardado"
 
 Mandar dinheiro para uma parte "guardado" conta como guardar, no mesmo banco ou em outro.
 
-- **Situação:** Proposta
+- **Situação:** Validada
 - **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
 - **Motivo:** não registrado
 
 ### 022. Pagar a fatura
 
 Pagar a fatura diminui a conta e zera a fatura, sem contar o gasto de novo.
 
-- **Situação:** Proposta
+- **Situação:** Validada
 - **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
 - **Motivo:** não registrado
 
 ### 023. Avisos lidos entram no saldo
 
 O que foi lido do banco entra no saldo na hora, marcado como a confirmar.
 
-- **Situação:** Proposta
+- **Situação:** Validada
 - **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
 - **Motivo:** não registrado
 
 ### 024. Avisos repetidos
 
 Quando dois avisos parecem ser do mesmo gasto, o app pergunta se é repetido.
 
-- **Situação:** Proposta
+- **Situação:** Validada
 - **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
 - **Motivo:** não registrado
 
 ### 025. Sugestão de categoria
@@ -230,16 +235,18 @@ Cada tela mostra de onde veio cada valor importante e usa palavras do dia a dia.
 
 Uma compra parcelada gera uma parcela por mês, cada uma na fatura certa. Os centavos que sobram da divisão entram na última parcela, para a soma bater com o valor da compra.
 
-- **Situação:** Proposta
+- **Situação:** Validada
 - **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
 - **Motivo:** não registrado
 
 ### 028. Fatura
 
 Cada cartão tem seu dia de fechamento e de vencimento.
 
-- **Situação:** Proposta
+- **Situação:** Validada
 - **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
 - **Motivo:** não registrado
 
 ### 029. Corrigir e apagar
@@ -256,8 +263,9 @@ Toda anotação pode ser editada ou apagada, com opção de desfazer. Tocar em u
 
 Guardar e resgatar mudam o saldo das partes, mas não contam como gasto nem renda.
 
-- **Situação:** Proposta
+- **Situação:** Validada
 - **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
 - **Motivo:** não registrado
 
 ### 031. Virada de ano
@@ -332,3 +340,126 @@ O app é Android nativo (feito só para Android, com as ferramentas do próprio 
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
 - **Motivo:** o app precisa de autorização do Android para ler as notificações, e os dados no celular permitem funcionar sem internet.
+
+### 038. Categoria e necessidade ou desejo em Anotar
+
+Em uma anotação nova, nada vem marcado: a pessoa escolhe a categoria e, nos gastos, também necessidade ou desejo. Renda não mostra necessidade ou desejo.
+
+- **Salvar sem escolher:** o app não salva, não apaga o que já foi preenchido, destaca o que falta e mostra uma frase simples, como "Escolha a categoria". O botão Salvar fica sempre com a mesma aparência.
+- **Trocar entre Gasto e Renda:** a categoria é desmarcada, porque as listas são diferentes. O valor, a descrição e a data continuam. Ao mudar para Gasto, a pessoa também escolhe necessidade ou desejo.
+- **Editar:** abre com o que foi salvo.
+- **Repetir com um toque:** continua vindo preenchido, como na decisão 035.
+
+Registro:
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** custa 2 toques em um gasto e 1 em uma renda, mas evita erros que ninguém percebe. Os gastos frequentes continuam rápidos por Repetir com um toque.
+- **Outras opções:** já vir com a última categoria e a última necessidade ou desejo usadas; escolher só a categoria e o app marcar necessidade ou desejo de acordo com ela.
+
+### 039. Cinza-escuro do topo do Início
+
+O topo do Início usa `#4a515b`, com texto branco, quando o livre para gastar está zerado ou negativo. Completa a decisão 003.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** já aparece no rascunho, tem bom contraste com o branco (cerca de 8 para 1) e é mais claro e menos colorido que o azul `#073763`. Também é mais escuro que os cinzas de "Em breve" (`#6b727c` e `#a4aab3`).
+- **Outras opções:** `#2b3038`, mais escuro; `#5a616b`, mais claro.
+
+### 040. Dinheiro guardado no Primeiro uso
+
+Quem toca em "Também tenho dinheiro guardado" informa dois valores separados: "Quanto é para gastar?" e "Quanto está guardado?". A tela não mostra a soma. O guardado nunca entra no livre para gastar e aparece à parte, em "Guardado", no Início.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** o dinheiro guardado é reserva e não fica disponível para gastar.
+- **Outras opções:** mostrar também a soma dos dois; informar o total da conta e quanto dele é guardado.
+
+### 041. Conta que só tem dinheiro guardado
+
+A primeira conta, que vira a principal, precisa ter a parte "para gastar", mesmo com R$ 0,00. As outras podem ter só "guardado" e, nesse caso, não aparecem no "Trocar" de Anotar. Gasto e renda mexem só na parte "para gastar".
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** uma conta usada só como reserva não aparece em Anotar com R$ 0,00 para gastar.
+- **Outras opções:** toda conta tem as duas partes.
+
+### 042. Data e Apagar em Anotar
+
+A data fica em uma linha "Hoje" com "Trocar", junto da conta. Apagar aparece no alto, só ao editar. A tela rola em celulares pequenos, com Salvar sempre visível. Completa as decisões 019 e 029.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** longe de Salvar, há menos risco de tocar em Apagar sem querer.
+- **Outras opções:** data no alto e Apagar embaixo, perto de Salvar.
+
+### 043. Começar com a conta negativa
+
+No Primeiro uso, a opção "Estou devendo nesta conta" torna negativo o valor da parte "para gastar". A parte "guardado" não pode ser negativa. Se a soma ficar negativa, o Início já abre com "Passou R$ X".
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** sem isso, o livre para gastar ficaria maior que o real para quem está usando o limite da conta.
+- **Outras opções:** aceitar só zero ou mais.
+
+### 044. Cópia automática do Android
+
+Fica desligada: o Android não copia os dados do app para a conta Google nem para outro celular. O backup do próprio app continua previsto para a etapa 4. Até lá, quem perder ou trocar o celular perde as anotações.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** os dados ficam só no celular, e nada sai dele sem a pessoa escolher isso no app.
+- **Outras opções:** deixar ligada.
+
+### 045. Adicionar conta
+
+A tela Contas tem o botão "Adicionar conta", na 1B.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** não registrado
+
+### 046. Atalhos para trocar o dia
+
+Ao trocar o dia em Anotar, há os atalhos "Hoje" e "Ontem", além de "Outro dia". Completa as decisões 019 e 042.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** não registrado
+
+### 047. Banco de dados
+
+O app guarda os dados no celular com o Room, a ferramenta do próprio Android para isso.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** não registrado
+
+### 048. Tela sempre clara na 1A
+
+Na 1A, o app fica sempre claro, mesmo com o celular no modo escuro.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** o rascunho só tem telas claras.
+
+### 049. Frase do topo com o livre negativo
+
+Embaixo de "Passou R$ X", o Início mostra "Suas contas somam menos que zero".
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** serve para quem gastou demais e para quem já começou devendo (043).
+- **Outras opções:** "Você gastou mais do que tinha para gastar".

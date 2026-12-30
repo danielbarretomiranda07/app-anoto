@@ -2,7 +2,7 @@
 
 Atualizado em 30 de dezembro de 2026. O que ainda é sugestão está marcado como proposta.
 
-[Telas e logo](telas-anoto.html) (baixe e abra no navegador)
+[Telas e logo](telas-anoto.html) (baixe e abra no navegador). As versões anteriores ficam em [antigo](antigo/).
 
 ## O que o app resolve
 
@@ -14,7 +14,7 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 
 - **Nome:** Anotô, por enquanto. A identificação interna é `br.com.anoto.app`.
 - **Logo:** o sinal de certo, com um traço vermelho e um azul, em versão grossa.
-- **Cores:** gastar é vermelho (#a30000) e receber é azul (#073763). O topo do Início é azul quando há dinheiro livre para gastar e cinza-escuro quando está zerado ou negativo. Se estiver negativo, mostra "Passou R$ X".
+- **Cores:** gastar é vermelho (#a30000) e receber é azul (#073763). O topo do Início é azul quando há dinheiro livre para gastar e cinza-escuro (#4a515b) quando está zerado ou negativo. Se estiver negativo, mostra "Passou R$ X" e, embaixo, "Suas contas somam menos que zero". Na 1A, o app fica sempre claro, mesmo com o celular no modo escuro.
 - **Celular:** Android 8 ou mais novo.
 - **Contas livres:** cada pessoa cadastra as contas que usa. Nenhum banco é fixo no app.
 - **Duas partes por conta:** cada conta pode ter uma parte "para gastar" e uma parte "guardado". Assim, quem usa um banco só para tudo é atendido, e quem separa por banco também.
@@ -24,9 +24,13 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
   - Prontas de renda: Trabalho, Extra, Venda, Investimento, Governo, Presente, Reembolso e Outros.
   - Anotar mostra as duas primeiras de cada lista e o botão "Mais", no lugar de "Outras". Ele abre a lista completa, e a categoria escolhida aparece marcada em Anotar.
 - **Saldo inicial:** o valor informado no Primeiro uso é o ponto de partida de cada conta. Não é anotação nem renda. No fim de "Ver todas", uma linha "Começou com" mostra esse valor para cada parte de cada conta. Tocar nela permite corrigir o valor, com opção de desfazer, mas não apagar. A correção refaz o saldo e não cria "Gastos sem anotação" nem "Renda sem anotação".
+- **Dinheiro guardado no Primeiro uso:** é informado separado do valor para gastar, sem mostrar a soma. É reserva: não entra no livre para gastar e aparece à parte, em "Guardado", no Início.
+- **Conta só com dinheiro guardado:** a primeira conta precisa ter a parte "para gastar", mesmo com R$ 0,00. As outras podem ter só "guardado" e, nesse caso, não aparecem no "Trocar" de Anotar. Gasto e renda mexem só na parte "para gastar".
+- **Começar com a conta negativa:** no Primeiro uso, a opção "Estou devendo nesta conta" torna negativo o valor da parte "para gastar". A parte "guardado" não pode ser negativa.
 - **Livre para gastar:** a soma das partes "para gastar", menos a fatura aberta do cartão.
 - **Compra no cartão:** diminui o livre para gastar na hora. As parcelas futuras aparecem só na tela Cartão.
 - **Transferir:** um botão em Contas serve para mover dinheiro entre contas, guardar e resgatar. Anotar mantém a opção Guardar.
+- **Adicionar conta:** depois do Primeiro uso, é um botão na tela Contas, na 1B.
 - **Acertar saldo:** fica em Contas e no menu lateral. A pessoa informa quanto tem de verdade, e o app registra a diferença: se faltar dinheiro, como "Gastos sem anotação"; se sobrar, como "Renda sem anotação". Esses ajustes não têm categoria nem necessidade ou desejo e aparecem separados na tela Mês.
 - **Volta depois de uma pausa:** a tela aparece sozinha após 7 dias sem anotar, sem depender do menu.
 - **Repetir com um toque:** mostra até 3 gastos: os mais anotados nos últimos 30 dias, com o mesmo nome e a mesma categoria, a partir de 2 vezes. Em caso de empate, vem primeiro o mais recente. Tocar abre Anotar já preenchido com o valor, a categoria, a conta e a necessidade ou desejo da última vez, e com a data de hoje. Nada é salvo até tocar em Salvar. Enquanto não houver nenhum, a seção não aparece no Início.
@@ -35,10 +39,12 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 - **Funções que ainda não existem:** aparecem em cinza e, ao tocar, mostram "Em breve".
 - **Telas:** o rascunho é o ponto de partida e pode mudar durante a criação.
 - **Dados de cada anotação:** cada uma, fora os ajustes de Acertar saldo, tem tipo, categoria, descrição, data, valor, conta e, nos gastos, necessidade ou desejo. A data já vem como hoje e pode ser trocada por um dia anterior, a partir do dia do Primeiro uso. A descrição é opcional; sem ela, aparece o nome da categoria.
+- **Escolhas em Anotar:** em uma anotação nova, a categoria e a necessidade ou desejo não vêm marcadas. Salvar sem escolher não salva nem apaga nada: o app destaca o que falta, com uma frase como "Escolha a categoria". Trocar entre Gasto e Renda desmarca a categoria e mantém o resto. Editar e Repetir com um toque já vêm preenchidos.
+- **Data e Apagar em Anotar:** a data fica em uma linha "Hoje" com "Trocar", junto da conta. Ao trocar, há os atalhos "Hoje" e "Ontem", além de "Outro dia". Apagar fica no alto, só ao editar. A tela rola em celulares pequenos, com Salvar sempre visível.
 - **Origem dos valores e palavras simples:** cada tela mostra de onde veio cada valor importante e usa palavras do dia a dia. No Início, "Não entra no livre para gastar" aparece embaixo de "Guardado".
 - **Corrigir e apagar:** toda anotação pode ser editada ou apagada, com opção de desfazer. Tocar em uma anotação abre Anotar preenchido, com a opção Apagar. Depois de editar ou apagar, aparece "Desfazer" por alguns segundos. "Ver todas", no Início, abre uma lista simples com todas as anotações. Apagar uma compra parcelada apaga também as parcelas dela.
 - **Virada de mês e de ano:** o saldo continua de um mês para o outro, inclusive na virada do ano. Nada zera.
-- **Base do app:** Android nativo (feito só para Android, com as ferramentas do próprio sistema), porque o app precisa de autorização do Android para ler as notificações. Os dados ficam no celular, para funcionar sem internet.
+- **Base do app:** Android nativo (feito só para Android, com as ferramentas do próprio sistema), porque o app precisa de autorização do Android para ler as notificações. Os dados ficam no celular, guardados com o Room (a ferramenta do próprio Android para isso), para funcionar sem internet. A cópia automática do Android fica desligada; até o backup da etapa 4, quem perder ou trocar o celular perde as anotações.
 - **Etapa 1 em três partes:** 1A, 1B e 1C. O que entra em cada uma está em "Ordem sugerida".
 
 > ℹ️ Os bancos, nomes e valores das telas são fictícios.
@@ -73,17 +79,20 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 | Cartões | Dia de fechamento e de vencimento | 3 |
 | Backup | Conta Google e restauração | 4 |
 
-## Regras propostas
+## Regras decididas
 
 - Transferência entre contas próprias não é gasto nem renda. Os dois avisos viram uma só transferência.
 - Mandar dinheiro para uma parte "guardado" conta como guardar, no mesmo banco ou em outro.
 - Pagar a fatura diminui a conta e zera a fatura, sem contar o gasto de novo.
 - O que foi lido do banco entra no saldo na hora, marcado como a confirmar.
 - Quando dois avisos parecem ser do mesmo gasto, o app pergunta se é repetido.
-- A categoria é sugerida pelo que a pessoa já escolheu antes, sem usar IA.
 - **Parcelas:** uma compra parcelada gera uma parcela por mês, cada uma na fatura certa. Os centavos que sobram da divisão entram na última parcela, para a soma bater com o valor da compra.
 - **Fatura:** cada cartão tem seu dia de fechamento e de vencimento.
 - **Dinheiro guardado:** guardar e resgatar mudam o saldo das partes, mas não contam como gasto nem renda.
+
+## Regras propostas
+
+- A categoria é sugerida pelo que a pessoa já escolheu antes, sem usar IA.
 - **Restaurar backup:** o app não duplica o que já existe e mostra o que não conseguiu ler, sem apagar nada.
 
 ## Como construir (proposta)
@@ -105,7 +114,7 @@ A etapa 1 e a divisão dela em 1A, 1B e 1C estão decididas. A ordem das etapas 
      - Usa só as categorias que já vêm prontas.
      - Quem cadastrar mais de uma conta no Primeiro uso escolhe entre elas em uma lista simples, no "Trocar" de Anotar.
      - Guardar, Ver contas e o menu lateral aparecem em cinza, com "Em breve", até a parte de cada um.
-   - **1B:** Contas, detalhes da conta, Transferir, Guardar e Acertar saldo. Tocar em uma conta na tela Contas abre os detalhes dela.
+   - **1B:** Contas, detalhes da conta, Transferir, Guardar, Acertar saldo e o botão "Adicionar conta". Tocar em uma conta na tela Contas abre os detalhes dela.
    - **1C:** Categorias (criar, renomear e esconder), menu lateral e Volta depois de uma pausa.
 2. Leitura dos avisos do primeiro banco e tela Para confirmar.
 3. Cartão com parcelas e tela Mês.
@@ -118,7 +127,7 @@ Ideias novas vão para [ideias.md](ideias.md) e só entram neste plano entre uma
 
 ## Em aberto
 
-- **Antes de programar Anotar (1A):** a categoria e a opção necessidade ou desejo já vêm marcadas, ou a pessoa precisa escolher?
-- **Antes da 1B:** como adicionar uma conta depois do Primeiro uso? Hoje isso só está previsto em Minhas contas, no menu lateral (1C).
+- **Antes da 1B:** em uma conta adicionada depois do Primeiro uso, a partir de que dia dá para anotar? Se for desde o Primeiro uso, um gasto antigo pode ser descontado de novo do saldo informado.
+- **Antes da etapa 3:** entre o fechamento e o pagamento, a fatura fechada continua descontada do livre para gastar? Hoje a regra só fala da fatura aberta.
 - Juntar exemplos de avisos de cada banco, sempre sem nomes nem dados pessoais, para ensinar o app a ler.
-- Definir os dias de fechamento e vencimento do cartão, se o app precisa de dinheiro de terceiros e se a reserva de emergência fica separada da de investimento.
+- Definir se o app precisa de dinheiro de terceiros e se a reserva de emergência fica separada da de investimento.
