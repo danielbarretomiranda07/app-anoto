@@ -2,36 +2,50 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Commands
+O Anotô é um app Android de finanças pessoais, para o dono do projeto e amigos próximos anotarem o dinheiro que entra e sai com o mínimo de esforço. Por enquanto, o app não será publicado na Play Store; o código é público, como portfólio.
 
-`./gradlew` needs a JDK. If `java` is not on the PATH, point `JAVA_HOME` at the one bundled with Android Studio (`<android-studio>/jbr`).
+## Como trabalhar
+
+- Responda em português.
+- Faça uma etapa do plano por vez. Mostre o que pretende fazer antes de programar.
+- Se algo estiver em dúvida, pergunte.
+- Ao terminar uma etapa, confira se o app compila e diga o que testar no celular.
+
+## Consulte antes de mexer
+
+- `docs/plano-anoto.md`: decisões, regras, ordem das etapas e pontos em aberto. Leia antes de criar ou mudar uma tela ou regra.
+- `docs/telas-anoto.html`: rascunho das telas e logo. Consulte antes de criar ou mudar uma tela. Os valores e bancos são só exemplos.
+
+O plano separa "decidido" de "proposta". Pergunte antes de contrariar algo decidido ou de resolver um ponto em aberto.
+
+## Regras principais
+
+- **Contas:** cada uma pode ter uma parte "para gastar" e uma parte "guardado". Há uma conta principal para gastos e uma para rendas, que podem ser a mesma.
+- **Livre para gastar** = soma das partes "para gastar" − fatura aberta do cartão (a fatura só entra na etapa 3).
+- **Transferir entre contas próprias, guardar e resgatar** mudam saldos, mas não são gasto nem renda.
+- **Cartão:** a compra diminui o livre para gastar na hora; pagar a fatura não conta o gasto de novo; parcelas futuras aparecem só na tela Cartão.
+- **Nenhum banco é fixo no código.** Contas e categorias são da pessoa.
+- **Toda anotação** pode ser editada ou apagada, com opção de desfazer.
+- **Dados no celular:** o app funciona sem internet. Avisos de apps que não sejam dos bancos escolhidos são descartados sem guardar nem registrar em log.
+- **Dinheiro** é guardado em centavos, como número inteiro (`Long`), nunca `Double` ou `Float`.
+- **Função que ainda não existe:** aparece em cinza e mostra "Em breve" ao tocar.
+- **Cores:** gastar é sempre vermelho `#a30000`, receber é sempre azul `#073763`. O topo do Início também é azul quando há dinheiro livre para gastar; a cor para quando não há está em aberto no plano.
+- **Telas:** devem ser entendidas só de olhar, com palavras simples e a origem de cada valor importante.
+
+## Comandos
+
+Se não houver `java` no PATH, aponte `JAVA_HOME` para a pasta `jbr` do Android Studio.
 
 ```bash
-./gradlew assembleDebug                # build debug APK
-./gradlew installDebug                 # install on a connected device/emulator
-./gradlew lintDebug                    # Android lint
-./gradlew testDebugUnitTest            # JVM unit tests (app/src/test)
-./gradlew connectedDebugAndroidTest    # instrumented/Compose UI tests (app/src/androidTest), needs a device
-
-# Single test class or method
-./gradlew testDebugUnitTest --tests "com.example.app_anoto.ExampleUnitTest"
-./gradlew testDebugUnitTest --tests "com.example.app_anoto.ExampleUnitTest.addition_isCorrect"
-./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.app_anoto.ExampleInstrumentedTest
+./gradlew assembleDebug testDebugUnitTest lintDebug
+./gradlew testDebugUnitTest --tests "com.example.app_anoto.ExampleUnitTest"   # um só teste
+./gradlew connectedDebugAndroidTest                                           # precisa de aparelho ou emulador
 ```
 
-## Architecture
+## Projeto
 
-Single-module (`:app`) Android app using Kotlin, Jetpack Compose and Material 3. It is still the Android Studio starter template: `MainActivity` hosts all UI through `setContent`, wrapped in `AppanotoTheme`. There is no navigation, ViewModel, persistence or DI layer yet.
+Kotlin, Jetpack Compose e Material 3, em um único módulo (`:app`). Ainda é o modelo inicial do Android Studio; na etapa 1, o `applicationId` passa a ser `br.com.anoto.app` e o `minSdk`, 26.
 
-- **Naming differs by context:** the directory is `appanoto`, the Gradle root project is `app-anoto`, the package/applicationId is `com.example.app_anoto`, and the theme is `AppanotoTheme` / `Theme.Appanoto`.
-- **Theme colors:** `AppanotoTheme` defaults to `dynamicColor = true`, so on Android 12+ the wallpaper-derived palette overrides the colors in `ui/theme/Color.kt`.
-- **Edge-to-edge** is enabled in `MainActivity`; screens must apply the `Scaffold` inner padding.
-
-## Build configuration
-
-- Dependencies and versions are declared in `gradle/libs.versions.toml`. Compose artifacts have no version there because the Compose BOM sets it.
-- AGP 9 has built-in Kotlin support, so only the Compose compiler plugin is applied. Do not add `org.jetbrains.kotlin.android`.
-- Repositories can only be declared in `settings.gradle.kts` (`FAIL_ON_PROJECT_REPOS`).
-- Release builds run R8 through the `optimization` block, limited by `packageScope` to `androidx`, `kotlin` and `kotlinx`. Keep rules go in `app/src/main/keepRules/`, not `proguard-rules.pro`.
-- `minSdk` is 24 and core library desugaring is not enabled, so APIs such as `java.time` (API 26) are not safe to use without adding it.
-- The configuration cache is on, so custom build logic must be compatible with it.
+- Versões ficam em `gradle/libs.versions.toml`. O AGP 9 já inclui Kotlin: não adicione `org.jetbrains.kotlin.android`.
+- `AppanotoTheme` usa `dynamicColor = true` por padrão, o que troca as cores do app pelas do papel de parede no Android 12+.
+- O repositório é público: use só bancos, nomes e valores fictícios e não coloque nele avisos de banco sem anonimizar nem chaves.
