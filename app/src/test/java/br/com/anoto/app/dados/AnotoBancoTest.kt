@@ -2,6 +2,7 @@ package br.com.anoto.app.dados
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import br.com.anoto.app.dinheiro.MAIOR_VALOR_EM_CENTAVOS
 import br.com.anoto.app.dinheiro.livreParaGastar
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -125,6 +126,19 @@ class AnotoBancoTest {
     }
 
     @Test
+    fun trocarContaOuTipoAoEditarRefazOSaldo() = runBlocking {
+        comecar()
+        salvar(gasto(1_000))
+        val salva = dao.anotacoes().first().single()
+
+        salvar(salva.copy(contaId = contaId("Banco B")))
+        assertEquals(listOf(15_000L, -3_000L, null), paraGastar())
+
+        salvar(renda(1_000).copy(id = salva.id))
+        assertEquals(listOf(16_000L, -2_000L, null), paraGastar())
+    }
+
+    @Test
     fun dadosContinuamDepoisDeFechar() = runBlocking {
         comecar()
         salvar(gasto(1_000).copy(descricao = "  Lanche "))
@@ -151,6 +165,7 @@ class AnotoBancoTest {
         val gasto = gasto(1_000)
         recusa { salvar(gasto.copy(valor = -1)) }
         recusa { salvar(gasto.copy(valor = 0)) }
+        recusa { salvar(gasto.copy(valor = MAIOR_VALOR_EM_CENTAVOS + 1)) }
         recusa { salvar(gasto.copy(necessidadeOuDesejo = null)) }
         recusa { salvar(renda(1_000).copy(necessidadeOuDesejo = NecessidadeOuDesejo.Desejo)) }
         recusa { salvar(gasto.copy(categoriaId = renda(1).categoriaId)) }
@@ -167,6 +182,9 @@ class AnotoBancoTest {
         recusa { dao.comecar(listOf(conta.copy(inicialParaGastar = null, inicialGuardado = 1)), inicio) }
         recusa { dao.comecar(listOf(conta, conta.copy(inicialParaGastar = null)), inicio) }
         recusa { dao.comecar(listOf(conta.copy(inicialGuardado = -1)), inicio) }
+        recusa { dao.comecar(listOf(conta.copy(inicialGuardado = MAIOR_VALOR_EM_CENTAVOS + 1)), inicio) }
+        recusa { dao.comecar(listOf(conta.copy(inicialParaGastar = MAIOR_VALOR_EM_CENTAVOS + 1)), inicio) }
+        recusa { dao.comecar(listOf(conta.copy(inicialParaGastar = -MAIOR_VALOR_EM_CENTAVOS - 1)), inicio) }
         recusa { dao.comecar(listOf(conta.copy(nome = " ")), inicio) }
         assertTrue(dao.contasComSaldo().first().isEmpty())
     }

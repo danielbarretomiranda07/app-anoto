@@ -27,6 +27,7 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 - **Dinheiro guardado no Primeiro uso:** é informado separado do valor para gastar, sem mostrar a soma. É reserva: não entra no livre para gastar e aparece à parte, em "Guardado", no Início.
 - **Conta só com dinheiro guardado:** a primeira conta precisa ter a parte "para gastar", mesmo com R$ 0,00. As outras podem ter só "guardado" e, nesse caso, não aparecem no "Trocar" de Anotar. Gasto e renda mexem só na parte "para gastar".
 - **Começar com a conta negativa:** no Primeiro uso, a opção "Estou devendo nesta conta" torna negativo o valor da parte "para gastar". A parte "guardado" não pode ser negativa.
+- **Valor vazio no Primeiro uso:** o app não começa e destaca o campo com "Digite o valor. Pode ser 0".
 - **Livre para gastar:** a soma das partes "para gastar", menos a fatura aberta do cartão.
 - **Compra no cartão:** diminui o livre para gastar na hora. As parcelas futuras aparecem só na tela Cartão.
 - **Transferir:** um botão em Contas serve para mover dinheiro entre contas, guardar e resgatar. Anotar mantém a opção Guardar.
@@ -133,7 +134,7 @@ Um pedaço por vez, cada um testado no celular antes do próximo.
 - [x] 1. **Base:** identificação, Android 8 ou mais novo, cores fixas, letra, logo e cópia automática desligada.
 - [x] 2. **Contas de dinheiro:** valores em centavos, formato R$ e cálculo do livre para gastar, com testes automáticos.
 - [x] 3. **Dados no celular:** contas, categorias prontas e anotações, com Room e testes automáticos.
-- [ ] 4. **Primeiro uso:** uma ou mais contas, guardado e conta negativa. Antes de programar, mostrar o desenho dos campos de guardado e de "Estou devendo nesta conta", que faltam no rascunho.
+- [x] 4. **Primeiro uso:** uma ou mais contas, guardado e conta negativa. Antes de programar, mostrar o desenho dos campos de guardado e de "Estou devendo nesta conta", que faltam no rascunho.
 - [ ] 5. **Início:** topo azul ou cinza, Guardado, menu de baixo e "Em breve".
 - [ ] 6. **Anotar:** gasto e renda, "Mais", data e troca de conta. As últimas anotações aparecem no Início.
 - [ ] 7. **Corrigir:** editar, apagar e desfazer.

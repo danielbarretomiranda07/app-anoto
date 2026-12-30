@@ -2,4 +2,35 @@
 <resources>
     <string name="app_name">Anotô</string>
     <string name="em_construcao">O app ainda está sendo feito.</string>
+
+    <!-- Primeiro uso -->
+    <string name="comeco_titulo">Comece de onde você está hoje</string>
+    <string name="comeco_explicacao">Não precisa preencher nada do passado. Diga qual conta você mais usa e já pode anotar.</string>
+    <string name="conta_mais_usada">Qual conta você mais usa?</string>
+    <string name="outra_conta">Qual é a outra conta?</string>
+    <string name="quanto_tem">Quanto você tem nela agora?</string>
+    <string name="quanto_para_gastar">Quanto é para gastar?</string>
+    <string name="quanto_deve">Quanto você está devendo nela?</string>
+    <string name="quanto_guardado">Quanto está guardado?</string>
+    <string name="comeca_com">Esta conta começa com %1$s.</string>
+    <string name="fora_do_livre">Não entra no livre para gastar</string>
+    <string name="estou_devendo">Estou devendo nesta conta</string>
+    <string name="so_guardado">Só tem dinheiro guardado</string>
+    <string name="tenho_guardado">Também tenho dinheiro guardado</string>
+    <string name="nao_tenho_guardado">Não tenho dinheiro guardado</string>
+    <string name="adicionar_conta">Adicionar outra conta</string>
+    <string name="tirar_conta">Tirar esta conta</string>
+    <string name="alterar">Alterar</string>
+    <string name="alterar_conta">Alterar %1$s</string>
+    <string name="principal">principal</string>
+    <string name="para_gastar_valor">Para gastar: %1$s</string>
+    <string name="guardado_valor">Guardado: %1$s</string>
+    <string name="falta_preencher">Falta preencher</string>
+    <string name="comecar">Começar</string>
+    <string name="digite_nome">Digite o nome da conta</string>
+    <string name="digite_valor">Digite o valor. Pode ser 0</string>
+    <string name="valor_invalido">Digite um valor como 1.234,56</string>
+
+    <!-- Provisório, até existir o Início -->
+    <string name="livre_para_gastar">Livre para gastar</string>
 </resources>

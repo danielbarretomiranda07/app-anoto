@@ -365,7 +365,7 @@ O topo do Início usa `#4a515b`, com texto branco, quando o livre para gastar es
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
-- **Motivo (da recomendação):** já aparece no rascunho, tem bom contraste com o branco (cerca de 8 para 1) e é mais claro e menos colorido que o azul `#073763`. Também é mais escuro que os cinzas de "Em breve" (`#6b727c` e `#a4aab3`).
+- **Motivo (da recomendação):** já aparece no rascunho, tem bom contraste com o branco (cerca de 8 para 1) e é mais claro e menos colorido que o azul `#073763`. Também é mais escuro que os cinzas de "Em breve" (`#6b727c` e `#8b919b`).
 - **Outras opções:** `#2b3038`, mais escuro; `#5a616b`, mais claro.
 
 ### 040. Dinheiro guardado no Primeiro uso
@@ -499,3 +499,26 @@ Gasto e renda precisam ter valor maior que zero. Ao tocar em Salvar com zero, o 
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
 - **Motivo (da recomendação):** uma anotação de zero não muda o saldo, costuma ser engano e poderia aparecer em "Repetir com um toque".
+
+### 054. Desenho da tela Primeiro uso
+
+- **Devendo:** a caixa "Estou devendo nesta conta" fica embaixo do valor. Marcada, a pergunta vira "Quanto você está devendo nela?", e uma frase mostra com quanto a conta começa.
+- **Guardado:** "Também tenho dinheiro guardado" abre o campo "Quanto está guardado?", com a frase "Não entra no livre para gastar". A outra pergunta vira "Quanto é para gastar?". Um link permite voltar atrás.
+- **Outra conta:** a conta preenchida vira um resumo com "Alterar". As contas depois da primeira têm a caixa "Só tem dinheiro guardado" e o link "Tirar esta conta".
+
+Completa as decisões 040, 041 e 043.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** não registrado
+
+### 055. Valor vazio no Primeiro uso
+
+Se faltar o valor de uma conta, o app não começa: destaca o campo com "Digite o valor. Pode ser 0".
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** evita começar com o saldo errado sem perceber.
+- **Outras opções:** contar o campo vazio como R$ 0,00.
