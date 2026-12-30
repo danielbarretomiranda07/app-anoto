@@ -1,0 +1,40 @@
+# Gradle / build
+.gradle/
+.kotlin/
+build/
+.externalNativeBuild/
+.cxx/
+/captures/
+*.apk
+*.aab
+*.hprof
+
+# Machine-specific configuration (SDK path)
+local.properties
+
+# Signing keys and secrets
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+secrets.properties
+.env
+.env.*
+google-services.json
+*service-account*.json
+
+# Android Studio / IntelliJ: share only the code style
+*.iml
+/.idea/*
+!/.idea/codeStyles/
+
+# Claude Code: personal settings and third-party skills (see skills-lock.json)
+.claude/settings.local.json
+CLAUDE.local.md
+.claude/skills/
+
+# Operating system / logs
+.DS_Store
+Thumbs.db
+*.log
