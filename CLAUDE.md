@@ -9,11 +9,13 @@ O Anotô é um app Android de finanças pessoais, para o dono do projeto e amigo
 - Responda em português.
 - Faça uma etapa do plano por vez. Mostre o que pretende fazer antes de programar.
 - Se algo estiver em dúvida, pergunte.
+- Programe só com base em decisões validadas. Se faltar uma, use o agente arquiteto e me pergunte antes.
 - Ao terminar uma etapa, confira se o app compila e diga o que testar no celular.
 
 ## Consulte antes de mexer
 
 - `docs/plano-anoto.md`: decisões, regras, ordem das etapas e pontos em aberto. Leia antes de criar ou mudar uma tela ou regra.
+- `docs/decisoes.md`: situação de cada decisão (Proposta, Validada ou Recusada).
 - `docs/telas-anoto.html`: rascunho das telas e logo. Consulte antes de criar ou mudar uma tela. Os valores e bancos são só exemplos.
 
 O plano separa "decidido" de "proposta". Pergunte antes de contrariar algo decidido ou de resolver um ponto em aberto.
@@ -29,7 +31,7 @@ O plano separa "decidido" de "proposta". Pergunte antes de contrariar algo decid
 - **Dados no celular:** o app funciona sem internet. Avisos de apps que não sejam dos bancos escolhidos são descartados sem guardar nem registrar em log.
 - **Dinheiro** é guardado em centavos, como número inteiro (`Long`), nunca `Double` ou `Float`.
 - **Função que ainda não existe:** aparece em cinza e mostra "Em breve" ao tocar.
-- **Cores:** gastar é sempre vermelho `#a30000`, receber é sempre azul `#073763`. O topo do Início também é azul quando há dinheiro livre para gastar; a cor para quando não há está em aberto no plano.
+- **Cores:** gastar é sempre vermelho `#a30000`, receber é sempre azul `#073763`. O topo do Início também é azul quando há dinheiro livre para gastar e cinza-escuro quando está zerado ou negativo.
 - **Telas:** devem ser entendidas só de olhar, com palavras simples e a origem de cada valor importante.
 
 ## Comandos

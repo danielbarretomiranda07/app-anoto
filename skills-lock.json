@@ -6,27 +6,6 @@
       "skillPath": "skills/kotlin-coroutines-flows/SKILL.md",
       "source": "affaan-m/ECC",
       "sourceType": "github"
-    },
-    "kotlin-patterns": {
-      "commit": "b5aa19e15c8fd370319ea22f8d1104d42aa0af34",
-      "computedHash": "440a4d922cbffb97e99f9de1668acf5b50ab4bc838a1c951c562bf08acd43235",
-      "skillPath": "skills/kotlin-patterns/SKILL.md",
-      "source": "affaan-m/ECC",
-      "sourceType": "github"
-    },
-    "security-review": {
-      "commit": "b5aa19e15c8fd370319ea22f8d1104d42aa0af34",
-      "computedHash": "5a283b1b0370ec45a9d4e68be4cbc5a94a60130cdb036e66527350a4e4189fca",
-      "skillPath": "skills/security-review/SKILL.md",
-      "source": "affaan-m/ECC",
-      "sourceType": "github"
-    },
-    "tdd-workflow": {
-      "commit": "b5aa19e15c8fd370319ea22f8d1104d42aa0af34",
-      "computedHash": "b5cde94f6a19940d9c49da2f2118c625706a9f39fe822c992455a40e2453d1ea",
-      "skillPath": "skills/tdd-workflow/SKILL.md",
-      "source": "affaan-m/ECC",
-      "sourceType": "github"
     }
   },
   "version": 2
