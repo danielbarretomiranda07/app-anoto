@@ -35,7 +35,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -45,6 +44,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -53,10 +53,11 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -87,20 +88,17 @@ import br.com.anoto.app.ui.theme.Cores
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlinx.coroutines.delay
 
-private val CantoDaBandeja = RoundedCornerShape(12.dp)
 private val CantoDaOpcao = RoundedCornerShape(9.dp)
 private val CantoRedondo = RoundedCornerShape(22.dp)
 
-/** Abaixo desta altura, o teclado de números rola junto com a tela; Salvar continua sempre visível (decisão 042). */
-private val AlturaParaTecladoFixo = 520.dp
-
 fun corDoTipo(tipo: Tipo) = if (tipo == Tipo.Gasto) Cores.Gastar else Cores.Receber
 
-private enum class Painel { Categorias, Contas, Dias, Calendario, Descartar, Apagar }
+private enum class Painel { Categorias, Contas, Dias, Calendario, Descartar, Apagar, ExplicaAntes, ExplicaAgendada, ExplicaNecessidade }
 
 /**
- * Responde "O que entrou ou saiu agora?" (decisões 019, 033, 038, 041, 042, 046, 053, 058, 064, 068, 069, 078, 081 e 086).
+ * Responde "O que entrou ou saiu agora?" (decisões 019, 033, 038, 041, 042, 046, 053, 058, 064, 068, 069, 078, 081, 086, 088, 090 e 091).
  * Com [editando], abre preenchida e com a opção Apagar.
  */
 @Composable
@@ -220,6 +218,9 @@ fun TelaAnotar(
             fechar()
             editando?.let { salvamento.apagar(it, apagar) }
         }
+        Painel.ExplicaAntes -> ExplicacaoDeAntesDoComeco(estado.tipo, fechar)
+        Painel.ExplicaAgendada -> ExplicacaoDeAgendada(fechar)
+        Painel.ExplicaNecessidade -> ExplicacaoDeNecessidade(fechar)
         null -> Unit
     }
 }
@@ -247,11 +248,14 @@ private fun Conteudo(
     val verCategoria = remember { BringIntoViewRequester() }
     val verNecessidade = remember { BringIntoViewRequester() }
     val verDia = remember { BringIntoViewRequester() }
+    val irParaDescricao = remember { FocusRequester() }
     var escrevendo by remember { mutableStateOf(false) }
+    var esperandoTeclado by remember { mutableStateOf(false) }
     var tecladoAberto by rememberSaveable { mutableStateOf(aoApagar == null) }
     val mostrarTeclado = tecladoAberto && !escrevendo
     val aoEscrever = { focado: Boolean ->
         escrevendo = focado
+        esperandoTeclado = focado
         // Não volta sozinho quando a pessoa termina de escrever: só ao tocar no valor (decisão 087).
         if (focado) tecladoAberto = false
     }
@@ -267,8 +271,19 @@ private fun Conteudo(
     val tecladoDoCelular = WindowInsets.isImeVisible
     LaunchedEffect(tecladoDoCelular) { if (!tecladoDoCelular && escrevendo) foco.clearFocus() }
 
+    // Evita que "Salvar" pisque enquanto o teclado do celular abre. Com teclado físico, ele não abre, e "Salvar" volta.
+    LaunchedEffect(escrevendo) {
+        // Se ele demorar menos, "Salvar" segue escondido porque o teclado já está na tela.
+        delay(1_500)
+        esperandoTeclado = false
+    }
+
     // Leva a pessoa até o primeiro item que falta.
+    // Só uma vez em cada tentativa: girar o celular refaz a tela e não pode abrir o teclado de novo.
+    var tentativaVista by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(estado.tentativas) {
+        if (tentativaVista == estado.tentativas) return@LaunchedEffect
+        tentativaVista = estado.tentativas
         if (estado.mostrarErros) when {
             estado.erroNoValor != null -> {
                 tecladoAberto = true
@@ -289,98 +304,124 @@ private fun Conteudo(
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
-        val tecladoFixo = maxHeight >= AlturaParaTecladoFixo
-        Column {
-            Cabecalho(aoSair, aoApagar)
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(9.dp)
-            ) {
-                Bandeja {
-                    Opcao(R.string.gasto, estado.tipo == Tipo.Gasto, Cores.Gastar) {
-                        aoMudar(estado.trocarTipo(Tipo.Gasto))
+    val teclado = @Composable {
+        Teclado(
+            aoDigitar = { aoMudar(estado.digitar(it)) },
+            aoApagar = { aoMudar(estado.apagarNumero()) },
+            // A descrição recebe o foco e fecha este teclado (decisão 091).
+            aoConfirmar = {
+                if (estado.descricao.isBlank()) irParaDescricao.requestFocus() else tecladoAberto = false
+            },
+            aoFechar = { tecladoAberto = false }
+        )
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val tecladoFixo = cabeTecladoFixo()
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+            Column {
+                Cabecalho(aoSair, aoApagar)
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Bandeja {
+                        Opcao(R.string.gasto, estado.tipo == Tipo.Gasto, Cores.Gastar) {
+                            aoMudar(estado.trocarTipo(Tipo.Gasto))
+                        }
+                        Opcao(R.string.renda, estado.tipo == Tipo.Renda, Cores.Receber) {
+                            aoMudar(estado.trocarTipo(Tipo.Renda))
+                        }
+                        OpcaoEmBreve(R.string.guardar, emBreve)
                     }
-                    Opcao(R.string.renda, estado.tipo == Tipo.Renda, Cores.Receber) {
-                        aoMudar(estado.trocarTipo(Tipo.Renda))
-                    }
-                    OpcaoEmBreve(R.string.guardar, emBreve)
-                }
-                Valor(estado, Modifier.bringIntoViewRequester(verValor), abrirTeclado.takeUnless { mostrarTeclado })
-                if (!tecladoFixo && mostrarTeclado) Teclado(estado, aoMudar) { tecladoAberto = false }
-                Descricao(estado.descricao, aoEscrever) { aoMudar(estado.copy(descricao = it)) }
-                ComErro(
-                    erro = R.string.escolha_categoria.takeIf { estado.mostrarErros && estado.faltaCategoria },
-                    modifier = Modifier.bringIntoViewRequester(verCategoria)
-                ) { falta ->
-                    Categorias(estado, categorias, falta, aoMudar) { aoAbrir(Painel.Categorias) }
-                }
-                if (estado.tipo == Tipo.Gasto) {
+                    Valor(estado, Modifier.bringIntoViewRequester(verValor), abrirTeclado.takeUnless { mostrarTeclado })
+                    if (!tecladoFixo && mostrarTeclado) teclado()
+                    Descricao(estado.descricao, Modifier.focusRequester(irParaDescricao), aoEscrever) { aoMudar(estado.copy(descricao = it)) }
                     ComErro(
-                        erro = R.string.necessidade_ou_desejo
-                            .takeIf { estado.mostrarErros && estado.faltaNecessidadeOuDesejo },
-                        modifier = Modifier.bringIntoViewRequester(verNecessidade)
+                        erro = R.string.escolha_categoria.takeIf { estado.mostrarErros && estado.faltaCategoria },
+                        modifier = Modifier.bringIntoViewRequester(verCategoria)
                     ) { falta ->
-                        Bandeja(falta) {
-                            NecessidadeOuDesejo.entries.forEach { opcao ->
-                                Opcao(textoDe(opcao), estado.necessidadeOuDesejo == opcao, Cores.Texto) {
-                                    aoMudar(estado.copy(necessidadeOuDesejo = opcao))
+                        Categorias(estado, categorias, falta, aoMudar) { aoAbrir(Painel.Categorias) }
+                    }
+                    if (estado.tipo == Tipo.Gasto) {
+                        ComErro(
+                            erro = R.string.necessidade_ou_desejo
+                                .takeIf { estado.mostrarErros && estado.faltaNecessidadeOuDesejo },
+                            modifier = Modifier.bringIntoViewRequester(verNecessidade)
+                        ) { falta ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Bandeja(Modifier.weight(1f), falta) {
+                                    NecessidadeOuDesejo.entries.forEach { opcao ->
+                                        Opcao(textoDe(opcao), estado.necessidadeOuDesejo == opcao, Cores.Texto) {
+                                            aoMudar(estado.copy(necessidadeOuDesejo = opcao))
+                                        }
+                                    }
                                 }
+                                BotaoDeExplicacao(R.string.explicar_necessidade) { aoAbrir(Painel.ExplicaNecessidade) }
+                            }
+                        }
+                        Bandeja {
+                            Opcao(R.string.conta, marcada = true, Cores.Texto) {}
+                            OpcaoEmBreve(R.string.cartao, emBreve)
+                        }
+                    }
+                    val contaId = estado.contaEscolhida(configuracao)
+                    LinhaComTrocar(
+                        titulo = if (estado.tipo == Tipo.Gasto) R.string.sai_de else R.string.entra_em,
+                        valor = contas.firstOrNull { it.id == contaId }?.nome.orEmpty(),
+                        descricaoDoTrocar = R.string.trocar_conta,
+                        aoTrocar = { aoAbrir(Painel.Contas) }.takeIf { contas.size > 1 }
+                    )
+                    Column(Modifier.bringIntoViewRequester(verDia), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        val dia = estado.dia ?: hoje
+                        LinhaComTrocar(
+                            titulo = R.string.dia,
+                            valor = nomeDoDia(dia, hoje),
+                            descricaoDoTrocar = R.string.trocar_dia,
+                            aoTrocar = { aoAbrir(Painel.Dias) }
+                        )
+                        if (dia > hoje) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = if (dia == hoje.plusDays(1)) stringResource(R.string.so_muda_amanha)
+                                    else stringResource(R.string.so_muda_em, diaPorExtenso(dia, hoje)),
+                                    modifier = Modifier.weight(1f),
+                                    color = Cores.TextoSuave,
+                                    fontSize = 14.sp
+                                )
+                                BotaoDeExplicacao(R.string.explicar_agendada) { aoAbrir(Painel.ExplicaAgendada) }
+                            }
+                        }
+                        if (estado.antesDoComeco(configuracao)) {
+                            MudaOValor(estado, estado.mostrarErros && estado.faltaMudaSaldo(configuracao), aoMudar) {
+                                aoAbrir(Painel.ExplicaAntes)
                             }
                         }
                     }
-                    Bandeja {
-                        Opcao(R.string.conta, marcada = true, Cores.Texto) {}
-                        OpcaoEmBreve(R.string.cartao, emBreve)
-                    }
                 }
-                val contaId = estado.contaEscolhida(configuracao)
-                LinhaComTrocar(
-                    titulo = if (estado.tipo == Tipo.Gasto) R.string.sai_de else R.string.entra_em,
-                    valor = contas.firstOrNull { it.id == contaId }?.nome.orEmpty(),
-                    descricaoDoTrocar = R.string.trocar_conta,
-                    aoTrocar = { aoAbrir(Painel.Contas) }.takeIf { contas.size > 1 }
-                )
-                Column(Modifier.bringIntoViewRequester(verDia), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    val dia = estado.dia ?: hoje
-                    LinhaComTrocar(
-                        titulo = R.string.dia,
-                        valor = nomeDoDia(dia, hoje),
-                        descricaoDoTrocar = R.string.trocar_dia,
-                        aoTrocar = { aoAbrir(Painel.Dias) }
-                    )
-                    if (dia > hoje) {
-                        Text(
-                            text = if (dia == hoje.plusDays(1)) stringResource(R.string.so_muda_amanha)
-                            else stringResource(R.string.so_muda_em, diaPorExtenso(dia, hoje)),
-                            color = Cores.TextoSuave,
-                            fontSize = 14.sp
-                        )
-                    }
-                    if (estado.antesDoComeco(configuracao)) {
-                        MudaOValor(estado, estado.mostrarErros && estado.faltaMudaSaldo(configuracao), aoMudar)
-                    }
-                }
-            }
-            Column(
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(9.dp)
-            ) {
-                if (tecladoFixo && mostrarTeclado) Teclado(estado, aoMudar) { tecladoAberto = false }
-                if (erro != null) TextoDeErro(stringResource(erro))
-                Button(
-                    onClick = aoSalvar,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    shape = Canto
+                Column(
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
-                    Text(stringResource(R.string.salvar), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    if (tecladoFixo && mostrarTeclado) teclado()
+                    if (erro != null) TextoDeErro(stringResource(erro))
+                    // Com um teclado aberto, sai da tela para não se confundir com o "OK" (decisão 090).
+                    if (!mostrarTeclado && !tecladoDoCelular && !esperandoTeclado) {
+                        Button(
+                            onClick = aoSalvar,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                            shape = Canto
+                        ) {
+                            Text(stringResource(R.string.salvar), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
+            AvisoCurto(aviso, Modifier.align(Alignment.BottomCenter).padding(bottom = 68.dp))
         }
-        AvisoCurto(aviso, Modifier.align(Alignment.BottomCenter).padding(bottom = 68.dp))
     }
 }
 
@@ -456,7 +497,12 @@ private fun Valor(estado: AnotacaoDigitada, modifier: Modifier, aoAbrirTeclado: 
 }
 
 @Composable
-private fun Descricao(texto: String, aoFocar: (Boolean) -> Unit, aoDigitar: (String) -> Unit) {
+private fun Descricao(
+    texto: String,
+    modifier: Modifier,
+    aoFocar: (Boolean) -> Unit,
+    aoDigitar: (String) -> Unit
+) {
     val foco = LocalFocusManager.current
     val titulo = stringResource(R.string.o_que_foi)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -464,7 +510,7 @@ private fun Descricao(texto: String, aoFocar: (Boolean) -> Unit, aoDigitar: (Str
         OutlinedTextField(
             value = texto,
             onValueChange = aoDigitar,
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxWidth()
                 .onFocusChanged { aoFocar(it.isFocused) }
                 // Só com o campo vazio: depois, o leitor de tela precisa falar o que foi digitado.
@@ -525,9 +571,13 @@ private fun RowScope.Pilula(texto: String, marcada: Boolean, falta: Boolean, aoT
 }
 
 @Composable
-private fun Bandeja(falta: Boolean = false, opcoes: @Composable RowScope.() -> Unit) {
+private fun Bandeja(
+    modifier: Modifier = Modifier,
+    falta: Boolean = false,
+    opcoes: @Composable RowScope.() -> Unit
+) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .background(Cores.FundoSuave, CantoDaBandeja)
             .contorno(falta, CantoDaBandeja)
@@ -568,11 +618,21 @@ private fun RowScope.TextoDaOpcao(@StringRes texto: Int, cor: Color, modifier: M
 
 /** Só para dias anteriores ao Primeiro uso, que podem já estar no valor inicial (decisões 073 e 074). */
 @Composable
-private fun MudaOValor(estado: AnotacaoDigitada, falta: Boolean, aoMudar: (AnotacaoDigitada) -> Unit) {
+private fun MudaOValor(
+    estado: AnotacaoDigitada,
+    falta: Boolean,
+    aoMudar: (AnotacaoDigitada) -> Unit,
+    aoExplicar: () -> Unit
+) {
     ComErro(R.string.escolha_sim_ou_nao.takeIf { falta }, Modifier) {
-        Text(stringResource(R.string.muda_o_valor), fontSize = 15.sp, fontWeight = FontWeight.Bold)
-        Text(stringResource(R.string.antes_do_comeco), color = Cores.TextoSuave, fontSize = 14.sp)
-        Bandeja(falta) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.muda_o_valor), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.antes_do_comeco), color = Cores.TextoSuave, fontSize = 14.sp)
+            }
+            BotaoDeExplicacao(R.string.explicar_antes, aoExplicar)
+        }
+        Bandeja(falta = falta) {
             Opcao(R.string.sim, estado.mudaSaldo == true, Cores.Texto) { aoMudar(estado.copy(mudaSaldo = true)) }
             Opcao(R.string.nao, estado.mudaSaldo == false, Cores.Texto) { aoMudar(estado.copy(mudaSaldo = false)) }
         }
@@ -607,46 +667,6 @@ private fun LinhaComTrocar(
         if (aoTrocar != null) {
             val descricao = stringResource(descricaoDoTrocar)
             Link(R.string.trocar, Modifier.semantics { contentDescription = descricao }, aoTrocar)
-        }
-    }
-}
-
-private val Teclas = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("00", "0", "⌫"))
-
-@Composable
-private fun Teclado(estado: AnotacaoDigitada, aoMudar: (AnotacaoDigitada) -> Unit, aoFechar: () -> Unit) {
-    val apagar = stringResource(R.string.apagar_numero)
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(CantoDaBandeja)
-                .clickable(role = Role.Button, onClick = aoFechar)
-                .heightIn(min = 36.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(painterResource(R.drawable.fechar_teclado), stringResource(R.string.fechar_teclado), tint = Cores.TextoSuave)
-        }
-        Teclas.forEach { linha ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                linha.forEach { tecla ->
-                    val apaga = tecla == "⌫"
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(CantoDaBandeja)
-                            .background(Cores.FundoSuave)
-                            .clickable(role = Role.Button) {
-                                aoMudar(if (apaga) estado.apagarNumero() else estado.digitar(tecla))
-                            }
-                            .semantics { if (apaga) contentDescription = apagar }
-                            .heightIn(min = 44.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(tecla, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
         }
     }
 }
@@ -843,7 +863,7 @@ private fun paraDia(milissegundos: Long): LocalDate =
     Instant.ofEpochMilli(milissegundos).atZone(ZoneOffset.UTC).toLocalDate()
 
 @Composable
-private fun BotaoEscuro(@StringRes texto: Int, modifier: Modifier, aoTocar: () -> Unit) {
+internal fun BotaoEscuro(@StringRes texto: Int, modifier: Modifier, aoTocar: () -> Unit) {
     Button(onClick = aoTocar, modifier = modifier.heightIn(min = 52.dp), shape = Canto) {
         Text(stringResource(texto), fontSize = 16.sp, fontWeight = FontWeight.Bold)
     }

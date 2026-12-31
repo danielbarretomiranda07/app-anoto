@@ -12,6 +12,7 @@
     <string name="quanto_para_gastar">Quanto é para gastar?</string>
     <string name="quanto_deve">Quanto você está devendo nela?</string>
     <string name="quanto_guardado">Quanto está guardado?</string>
+    <string name="campo_vazio">Vazio</string>
     <string name="comeca_com">Esta conta começa com %1$s.</string>
     <string name="estou_devendo">Estou devendo nesta conta</string>
     <string name="so_guardado">Só tem dinheiro guardado</string>
@@ -92,6 +93,7 @@
     <string name="categorias_de_gasto">Categorias de gasto</string>
     <string name="categorias_de_renda">Categorias de renda</string>
     <string name="adicionar_categoria">+ Adicionar categoria</string>
+    <string name="ok">OK</string>
     <string name="fechar_teclado">Fechar teclado</string>
     <string name="abrir_teclado">Abrir o teclado de números</string>
     <string name="qual_conta">Qual conta?</string>
@@ -116,4 +118,23 @@
     <string name="sair_sem_salvar_pergunta">Sair sem salvar as mudanças?</string>
     <string name="continuar_editando">Continuar editando</string>
     <string name="sair_sem_salvar">Sair sem salvar</string>
+
+    <!-- Explicações do "i" -->
+    <string name="entendi">Entendi</string>
+    <string name="explicar_antes">Explicar se muda o valor para gastar</string>
+    <string name="explicar_agendada">Explicar anotação agendada</string>
+    <string name="explicar_necessidade">Explicar necessidade ou desejo</string>
+    <string name="explica_valor_do_comeco">Quando você começou no app, informou quanto tinha na conta.</string>
+    <string name="explica_gasto_nao">o gasto já tinha saído da conta. Fica só anotado.</string>
+    <string name="explica_gasto_sim">o gasto ainda não tinha saído da conta. O app desconta agora.</string>
+    <string name="explica_gasto_exemplo">Exemplo: você gastou R$\u00A020,00 e, no dia seguinte, começou no app com o que sobrou. Escolha “Não”.</string>
+    <string name="explica_renda_nao">o dinheiro já tinha entrado na conta. Fica só anotado.</string>
+    <string name="explica_renda_sim">o dinheiro ainda não tinha entrado na conta. O app soma agora.</string>
+    <string name="explica_renda_exemplo">Exemplo: você recebeu R$\u00A020,00 e, no dia seguinte, começou no app com esse dinheiro já na conta. Escolha “Não”.</string>
+    <string name="explica_agendada">O que é uma anotação agendada?</string>
+    <string name="explica_agendada_quando">Ela fica em “Agendadas”, no Início. No dia marcado, o app muda o valor para gastar sozinho.</string>
+    <string name="explica_agendada_so_anota">O app só anota: ele não faz o pagamento.</string>
+    <string name="explica_necessidade">Necessidade ou desejo?</string>
+    <string name="explica_o_que_e_necessidade">Necessidade é o que você precisa, como mercado e remédio.</string>
+    <string name="explica_o_que_e_desejo">Desejo é o que você quer, mas pode esperar, como um passeio.</string>
 </resources>

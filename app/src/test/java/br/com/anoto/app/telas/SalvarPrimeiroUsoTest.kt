@@ -25,7 +25,7 @@ class SalvarPrimeiroUsoTest {
     private fun abrirPreenchida(salvar: suspend () -> Unit) {
         tela.setContent { TelaPrimeiroUso { vezes++; salvar() } }
         tela.onNodeWithContentDescription("Qual conta você mais usa?").performTextInput("Banco A")
-        tela.onNodeWithContentDescription("Quanto você tem nela agora?").performTextInput("15000")
+        tela.digitarValor("Quanto você tem nela agora?", "15000")
     }
 
     private fun comecar() = tela.onNodeWithText("Começar").performClick()

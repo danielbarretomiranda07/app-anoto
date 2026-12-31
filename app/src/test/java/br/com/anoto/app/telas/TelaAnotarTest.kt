@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -16,6 +18,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import br.com.anoto.app.dados.Anotacao
 import br.com.anoto.app.dados.Categoria
@@ -75,7 +80,10 @@ class TelaAnotarTest {
         }
     }
 
-    private fun tocar(texto: String) = tela.onNodeWithText(texto).performClick()
+    private fun tocar(texto: String) {
+        if (texto == "Salvar") tela.fecharTecladoParaSalvar()
+        tela.onNodeWithText(texto).performClick()
+    }
     private fun rolarETocar(texto: String) = tela.onNodeWithText(texto).performScrollTo().performClick()
     private fun mostra(texto: String) = tela.onNodeWithText(texto).assertIsDisplayed()
     private fun naoMostra(texto: String) = tela.onNodeWithText(texto).assertDoesNotExist()
@@ -444,6 +452,62 @@ class TelaAnotarTest {
         mostra("7")
     }
 
+    /** O Robolectric não abre o teclado do celular: avisa a tela como o Android faria. */
+    private fun tecladoDoCelular(aberto: Boolean) {
+        tela.runOnUiThread {
+            val teclado = WindowInsetsCompat.Type.ime()
+            ViewCompat.dispatchApplyWindowInsets(
+                tela.activity.window.decorView,
+                WindowInsetsCompat.Builder()
+                    .setInsets(teclado, Insets.of(0, 0, 0, if (aberto) 200 else 0))
+                    .setVisible(teclado, aberto)
+                    .build()
+            )
+        }
+        tela.waitForIdle()
+    }
+
+    private fun explicar(oQue: String) =
+        tela.onNodeWithContentDescription("Explicar $oQue").performScrollTo().performClick()
+
+    @Test
+    fun explicaNecessidadeSemMudarNada() {
+        abrir()
+        explicar("necessidade ou desejo")
+        mostra("Necessidade ou desejo?")
+        girar.emulateSavedInstanceStateRestore()
+        tocar("Entendi")
+        naoMostra("Necessidade ou desejo?")
+        tela.onNodeWithText("Necessidade").assertIsNotSelected()
+        rolarETocar("Renda")
+        tela.onNodeWithContentDescription("Explicar necessidade ou desejo").assertDoesNotExist()
+    }
+
+    @Test
+    fun explicaODiaFuturo() {
+        abrir()
+        tela.onNodeWithContentDescription("Explicar anotação agendada").assertDoesNotExist()
+        trocar("o dia")
+        tocar("Amanhã")
+        explicar("anotação agendada")
+        mostra("O que é uma anotação agendada?")
+        tocar("Entendi")
+        naoMostra("O que é uma anotação agendada?")
+    }
+
+    @Test
+    fun explicaODiaAntesDoComecoConformeOTipo() {
+        abrir(inicio = hoje)
+        trocar("o dia")
+        tocar("Ontem")
+        explicar("se muda o valor para gastar")
+        mostra("Não: o gasto já tinha saído da conta. Fica só anotado.")
+        tocar("Entendi")
+        rolarETocar("Renda")
+        explicar("se muda o valor para gastar")
+        mostra("Sim: o dinheiro ainda não tinha entrado na conta. O app soma agora.")
+    }
+
     @Test
     fun tocarDuasVezesSalvaUmaSo() {
         abrir { awaitCancellation() }
@@ -502,12 +566,66 @@ class TelaAnotarTest {
 
     @Test
     @Config(qualifiers = "w320dp-h480dp-xhdpi")
-    fun emCelularPequenoSalvarContinuaVisivel() {
+    fun emCelularPequenoOTecladoRolaESalvarVolta() {
         abrir()
-        mostra("Salvar")
+        naoMostra("Salvar")
         rolarETocar("7")
         tela.onNodeWithText("R$\u00A00,07").performScrollTo().assertIsDisplayed()
+        rolarETocar("OK")
+        tela.onNodeWithContentDescription("O que foi? (opcional)").performImeAction()
+        mostra("Salvar")
         tela.onNodeWithContentDescription("Trocar o dia").performScrollTo().assertIsDisplayed()
         mostra("Salvar")
+    }
+
+    @Test
+    fun comTecladoFisicoSalvarVoltaSozinho() {
+        abrir()
+        tocar("5")
+        tocar("OK")
+        naoMostra("Salvar")
+        // O teclado do celular não abre, e a descrição continua em uso.
+        tela.esperarTecladoDoCelular()
+        mostra("Salvar")
+        tela.onNodeWithContentDescription("O que foi? (opcional)").assertIsFocused()
+    }
+
+    @Test
+    fun girarNaoAbreDeNovoOTecladoFechado() {
+        abrir()
+        tocar("Salvar")
+        mostra("OK")
+        fecharTeclado()
+        girar.emulateSavedInstanceStateRestore()
+        naoMostra("OK")
+        mostra("Salvar")
+    }
+
+    @Test
+    fun okLevaADescricaoSemSalvar() {
+        abrir()
+        naoMostra("Salvar")
+        tocar("5")
+        tocar("OK")
+        naoMostra("OK")
+        naoMostra("Salvar")
+        val descricao = tela.onNodeWithContentDescription("O que foi? (opcional)")
+        descricao.assertIsFocused()
+
+        // Com o teclado do celular aberto, "Salvar" continua escondido.
+        tecladoDoCelular(aberto = true)
+        tela.esperarTecladoDoCelular()
+        naoMostra("Salvar")
+        descricao.performTextInput("Lanche")
+        tecladoDoCelular(aberto = false)
+        mostra("Salvar")
+        mostra("R$\u00A00,05")
+
+        // Com a descrição já escrita, "OK" só fecha.
+        tocar("R$\u00A00,05")
+        tocar("OK")
+        mostra("Salvar")
+        tela.onNodeWithText("Lanche").assertIsNotFocused()
+        tela.runOnIdle { assertEquals(emptyList<Anotacao>(), salvas) }
     }
 }

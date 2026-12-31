@@ -403,6 +403,7 @@ A data fica em uma linha "Hoje" com "Trocar", junto da conta. Apagar aparece no 
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
+- **Mudou em parte:** com um teclado aberto, Salvar fica escondido (090)
 - **Motivo (da recomendação):** longe de Salvar, há menos risco de tocar em Apagar sem querer.
 - **Outras opções:** data no alto e Apagar embaixo, perto de Salvar.
 
@@ -866,12 +867,15 @@ Quando algo falha, a mensagem é "Não foi possível salvar. Tente de novo", "N�
 Os campos de dinheiro do Primeiro uso usam o teclado de números do app, o mesmo de Anotar, e não o do celular. O nome da conta continua com o teclado do celular.
 
 - **Abrir:** só ao tocar em um campo de dinheiro. A tela começa sem teclado.
-- **Fechar:** na setinha acima dos números ou no voltar do celular.
+- **Fechar:** na setinha acima dos números, no voltar do celular, ao tocar no nome da conta ou no "OK", se não houver outro campo vazio (090 e 091).
+- **Faltou o valor:** o app destaca o campo, com o aviso, e não abre o teclado sozinho.
+- **Botão "Começar":** fica escondido enquanto o teclado do app está aberto, para sobrar espaço para os campos.
 - **"Começou com":** a correção do valor inicial, no pedaço 8 da 1A, funciona do mesmo jeito.
 
 - **Situação:** Validada
 - **Data:** 31/12/2026
 - **Data da resposta:** 31/12/2026
+- **Mudou em parte:** o teclado também abre pelo "OK" do campo anterior (091)
 - **Motivo:** ao testar no celular, a pessoa notou que ali abria o teclado do celular, e não o do app.
 - **Outras opções:** manter o do celular, que era a recomendação.
 
@@ -911,3 +915,55 @@ Em Anotar, tocar em "O que foi?" fecha o teclado de números. Ao terminar de esc
 - **Data:** 31/12/2026
 - **Data da resposta:** 31/12/2026
 - **Motivo:** ao testar no celular, a pessoa estranhou o teclado abrir sozinho depois do "ok" da descrição.
+
+### 088. Botão "i" com explicação
+
+Um "i" pequeno, em um círculo, abre uma janela curta com uma explicação e o botão "Entendi". Fica só em três lugares de Anotar, para não encher a tela:
+
+- **Dia antes do Primeiro uso,** ao lado de "Muda o valor para gastar?", que é também o título da janela: "Quando você começou no app, informou quanto tinha na conta." "Não: o gasto já tinha saído da conta. Fica só anotado." "Sim: o gasto ainda não tinha saído da conta. O app desconta agora." Traz também um exemplo. Em renda, o texto fala em dinheiro que entrou.
+- **Dia futuro,** ao lado de "Só muda o valor para gastar em...": "Ela fica em 'Agendadas', no Início. No dia marcado, o app muda o valor para gastar sozinho. O app só anota: ele não faz o pagamento."
+- **Necessidade ou desejo:** "Necessidade é o que você precisa, como mercado e remédio. Desejo é o que você quer, mas pode esperar, como um passeio."
+
+Completa as decisões 038 e 074. Entra ainda na 1A, a pedido da pessoa.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Motivo:** a pessoa ficou em dúvida ao ler a pergunta "Muda o valor para gastar?" pela primeira vez.
+- **Outras opções:** pôr também em "Guardado" e "Estou devendo nesta conta", que já têm explicação na tela; deixar para depois da 1A.
+
+### 089. Dias anteriores, depois de uma pausa
+
+Na Volta depois de uma pausa (1C), a pessoa informa quanto tem agora. Depois disso, ao anotar em um dia do período que ficou sem anotar, o app também pergunta "Muda o valor para gastar?", com o "i" que explica. Aquele gasto ou renda pode já estar no valor informado na volta.
+
+No uso normal, sem pausa, a pergunta não aparece: por enquanto, ela é para dias anteriores ao Primeiro uso (073) ou do período da pausa. Outros casos continuam em "Em aberto", no plano.
+
+Completa as decisões 073, 074 e 088.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Motivo:** sem a pergunta, um gasto antigo poderia ser descontado duas vezes.
+- **Continua em aberto:** os detalhes estão em "Antes da 1C", no plano.
+
+### 090. Tecla "OK" no teclado de números
+
+O teclado do app tem um "OK" escuro, embaixo, à direita, com o apagar logo acima. Ele confirma o valor e fecha o teclado, mas não salva nada. A setinha continua. Em Anotar, o botão "Salvar" fica escondido enquanto o teclado de números ou o do celular está aberto.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 042
+- **Mudou em parte:** o "OK" leva ao próximo campo vazio (091)
+- **Motivo:** ao testar no celular, a pessoa procurou o "OK" por instinto. Com ele, "Salvar" logo abaixo poderia confundir.
+- **Outras opções:** trocar a setinha pela palavra "OK", no alto do teclado.
+
+### 091. "OK" leva ao próximo campo
+
+No Primeiro uso, confirmar um campo abre o próximo que ainda está vazio: do nome para o valor e do valor para o guardado. A tela rola, se precisar, para mostrar o campo. Sem outro campo vazio, só fecha o teclado. Em Anotar, "OK" vai do valor para "O que foi?" e abre o teclado do celular. Se a descrição já estiver escrita, só fecha.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 083 e 090
+- **Motivo:** a pessoa sugeriu, para preencher vários campos sem precisar tocar em cada um. Em Anotar, é o caminho que ela sempre faz.

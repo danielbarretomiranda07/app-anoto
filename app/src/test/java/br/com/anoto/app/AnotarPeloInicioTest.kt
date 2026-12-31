@@ -11,6 +11,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import br.com.anoto.app.telas.digitarValor
+import br.com.anoto.app.telas.fecharTecladoParaSalvar
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,13 +29,16 @@ class AnotarPeloInicioTest {
         tela.onAllNodes(hasText(texto)).fetchSemanticsNodes().isNotEmpty()
     }
 
-    private fun tocar(texto: String) = tela.onNodeWithText(texto).performClick()
+    private fun tocar(texto: String) {
+        if (texto == "Salvar") tela.fecharTecladoParaSalvar()
+        tela.onNodeWithText(texto).performClick()
+    }
     private fun rolarETocar(texto: String) = tela.onNodeWithText(texto).performScrollTo().performClick()
 
     private fun comecar() {
         esperar("Começar")
         tela.onNodeWithContentDescription("Qual conta você mais usa?").performTextInput("Banco A")
-        tela.onNodeWithContentDescription("Quanto você tem nela agora?").performTextInput("15000")
+        tela.digitarValor("Quanto você tem nela agora?", "15000")
         tocar("Começar")
         esperar("Gastei")
     }
