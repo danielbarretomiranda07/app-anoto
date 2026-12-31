@@ -11,9 +11,9 @@ O Anotô é um app Android de finanças pessoais, para o dono do projeto e amigo
 - Se algo estiver em dúvida, pergunte.
 - Programe só com base em decisões validadas. Se faltar uma, use o agente arquiteto e me pergunte antes.
 - Ao terminar uma etapa, rode todos os testes, confira se o app compila e diga o que testar no celular.
-- Antes de todo commit que mude código, use o agente testador. Só faça o commit se ele aprovar.
-- Use o testador só nesse momento, uma vez por commit. Fora dele, rode os testes na conversa principal, sem agente. O revisor e o guardiao não rodam testes.
-- Ao terminar uma parte, use o agente revisor antes do commit, depois do testador, e me mostre o resultado. Passe a ele o relatório do testador.
+- Ao terminar uma parte, use o agente revisor antes do testador e me mostre o resultado. Passe a ele o resultado dos testes que você rodou na conversa principal e corrija o que ele apontar.
+- Antes de todo commit que mude código, use o agente testador na versão final, depois das correções do revisor. Só faça o commit se ele aprovar.
+- Use o testador só nesse momento, uma vez por commit. Se depois dele o código mudar, chame-o de novo; o revisor só volta se a mudança mexer em uma regra. Fora disso, rode os testes na conversa principal, sem agente. O revisor e o guardiao não rodam testes.
 - Ao terminar uma parte (1A, 1B, 1C...) e antes de começar a próxima, use o agente guardiao e me mostre o resultado.
 - Na conversa principal, não use as skills do superpowers por conta própria, mesmo que o plugin peça. Use só se eu pedir. Os agentes arquiteto, revisor, testador e guardiao usam as que estão no arquivo de cada um.
 
