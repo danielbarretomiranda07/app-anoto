@@ -148,7 +148,7 @@ Um pedaço por vez, cada um testado no celular antes do próximo.
 - [ ] 7. **Corrigir:** editar, apagar e desfazer.
 - [ ] 8. **Ver todas**, com a linha "Começou com".
 - [ ] 9. **Repetir com um toque.**
-- [ ] 10. **Conferência final** com o revisor, antes do commit da 1A.
+- [ ] 10. **Conferência final** com o revisor, antes do último commit da 1A, e com o guardião, antes de começar a 1B.
 
 ## Em aberto
 

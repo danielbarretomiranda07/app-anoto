@@ -12,6 +12,7 @@ O Anotô é um app Android de finanças pessoais, para o dono do projeto e amigo
 - Programe só com base em decisões validadas. Se faltar uma, use o agente arquiteto e me pergunte antes.
 - Ao terminar uma etapa, confira se o app compila e diga o que testar no celular.
 - Ao terminar uma parte, use o agente revisor antes do commit e me mostre o resultado.
+- Ao terminar uma parte (1A, 1B, 1C...) e antes de começar a próxima, use o agente guardiao e me mostre o resultado.
 
 ## Consulte antes de mexer
 
