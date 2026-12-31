@@ -27,3 +27,7 @@ Anote aqui as ideias novas. Elas só entram no [plano](plano-anoto.md) entre uma
   - **A decidir antes:**
     - Em tela grande, basta deixar o conteúdo centralizado, com largura máxima, ou mostrar duas partes lado a lado, como a lista e a anotação aberta?
     - Vale também para o celular deitado e para os que dobram?
+
+- **Animações suaves entre as telas** (31/12/2026): uma transição suave ao passar entre Início, Anotar, Cartão e Mês. Entra depois que as telas estiverem prontas. Cartão e Mês só chegam na etapa 3.
+  - **A decidir antes:**
+    - Qual movimento: a tela desliza para o lado, seguindo a ordem do menu de baixo, ou só aparece aos poucos?

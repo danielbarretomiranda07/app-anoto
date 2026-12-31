@@ -88,7 +88,8 @@ class VoltarDepoisDeEncerradoTest {
         abrirLanche()
         tocar("Necessidade")
         encerrarEVoltar()
-        tela.waitForIdle()
+        // A tela só volta depois de o banco responder.
+        esperar("Salvar")
         tocar("Salvar")
         esperar("Anotação corrigida")
         assertEquals(
@@ -108,5 +109,22 @@ class VoltarDepoisDeEncerradoTest {
         encerrarEVoltar()
         esperar("Lanche")
         esperar("Gastei")
+    }
+
+    @Test
+    fun aProximaNovaNaoVemComOQueJaFoiSalvo() {
+        tocar("Gastei")
+        esperar("R$\u00A00,00")
+        tocar("5")
+        esperar("R$\u00A00,05")
+        // Dá tempo de a tela reservar o número da anotação nova.
+        runBlocking { dao.proximoId(); delay(300) }
+        tela.waitForIdle()
+        runBlocking { dao.salvar(gasto.copy(id = dao.proximoId())) }
+        encerrarEVoltar()
+        esperar("Lanche")
+        tocar("Gastei")
+        esperar("Cancelar")
+        tela.onNodeWithText("R$\u00A00,05").assertDoesNotExist()
     }
 }

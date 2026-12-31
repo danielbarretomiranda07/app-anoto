@@ -43,8 +43,16 @@ class TelaInicioTest {
     private var agendadas = emptyList<AnotacaoNaLista>()
     private val abertos = mutableListOf<Tipo>()
 
-    private fun abrir(vararg contas: SaldoDaConta) =
-        tela.setContent { AnotoTheme { TelaInicio(contas.toList(), ultimas, agendadas, LocalDate.of(2027, 1, 2)) { abertos += it } } }
+    private val viuTodas = mutableListOf<Secao>()
+
+    private fun abrir(vararg contas: SaldoDaConta) = tela.setContent {
+        AnotoTheme {
+            TelaInicio(
+                contas.toList(), ultimas, agendadas, LocalDate.of(2027, 1, 2),
+                aoVerTodas = { viuTodas += it }
+            ) { abertos += it }
+        }
+    }
 
     private fun corDoTopo(): Int = tela.runOnIdle {
         val view = tela.activity.window.decorView
@@ -91,7 +99,7 @@ class TelaInicioTest {
         val anotacao = Anotacao(1, Tipo.Renda, 100, 1, 1, LocalDate.of(2027, 1, 2))
         ultimas = listOf(AnotacaoNaLista(anotacao, "Extra"))
         abrir(SaldoDaConta(17_000))
-        val itens = listOf("Ver contas", "Ver todas", "Cartão", "Mês").map { tela.onNodeWithText(it) } +
+        val itens = listOf("Ver contas", "Cartão", "Mês").map { tela.onNodeWithText(it) } +
             tela.onNodeWithContentDescription("Menu")
         itens.forEach {
             tela.onNodeWithText("Em breve").assertDoesNotExist()
@@ -112,19 +120,24 @@ class TelaInicioTest {
         mostra("Não muda o valor para gastar")
         mostra("Agendadas")
         mostra("5 de janeiro")
-        tela.onNodeWithText("Ver mais").assertDoesNotExist()
+        tela.onNodeWithContentDescription("Ver todas as agendadas").assertDoesNotExist()
     }
 
     @Test
-    fun verMaisMostraTodasAsAgendadas() {
+    fun comMaisDeTresAgendadasApareceVerTodas() {
         agendadas = (5..8).map { AnotacaoNaLista(Anotacao(1, Tipo.Renda, 100, 1, 1, LocalDate.of(2027, 1, it)), "Extra") }
         abrir(SaldoDaConta(17_000))
         mostra("7 de janeiro")
         tela.onNodeWithText("8 de janeiro").assertDoesNotExist()
-        tela.onNodeWithText("Ver mais").performScrollTo().performClick()
-        mostra("8 de janeiro")
-        tela.onNodeWithText("Ver menos").performScrollTo().performClick()
-        tela.onNodeWithText("8 de janeiro").assertDoesNotExist()
+        tela.onNodeWithContentDescription("Ver todas as agendadas").performScrollTo().performClick()
+        tela.runOnIdle { assertEquals(listOf(Secao.Agendadas), viuTodas) }
+    }
+
+    @Test
+    fun tocarEmComecouComLevaACorrigir() {
+        abrir(SaldoDaConta(17_000))
+        tela.onNodeWithText("Corrigir").performScrollTo().performClick()
+        tela.runOnIdle { assertEquals(listOf(Secao.JaAconteceram), viuTodas) }
     }
 
     @Test

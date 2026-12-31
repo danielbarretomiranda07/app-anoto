@@ -56,17 +56,66 @@
     <string name="anotar">Anotar</string>
     <string name="cartao">Cartão</string>
     <string name="mes">Mês</string>
-    <string name="ver_mais">Ver mais</string>
-    <string name="ver_menos">Ver menos</string>
     <string name="agendadas">Agendadas</string>
     <string name="nao_muda_o_valor">Não muda o valor para gastar</string>
     <string name="ver_todas">Ver todas</string>
+    <string name="ver_todas_as_agendadas">Ver todas as agendadas</string>
+    <string name="corrigir">Corrigir</string>
     <string name="valor_positivo">mais %1$s</string>
     <string name="editar">Editar</string>
     <string name="anotacao_corrigida">Anotação corrigida</string>
     <string name="anotacao_apagada">Anotação apagada</string>
     <string name="desfazer">Desfazer</string>
     <string name="nao_desfez">Não foi possível desfazer. Tente de novo</string>
+
+    <!-- Ver todas -->
+    <string name="todas_as_anotacoes">Todas as anotações</string>
+    <string name="voltar">Voltar</string>
+    <string name="ja_aconteceram">Já aconteceram</string>
+    <string name="titulo_com_quantidade">%1$s (%2$d)</string>
+    <string name="aberta">Aberta</string>
+    <string name="fechada">Fechada</string>
+    <string name="parte_para_gastar">%1$s, para gastar</string>
+    <string name="parte_guardado">%1$s, guardado</string>
+
+    <string name="limpar">Limpar</string>
+    <string name="nada_com_esse_filtro">Nenhuma anotação com esse filtro</string>
+
+    <!-- Filtrar -->
+    <string name="filtrar">Filtrar</string>
+    <string name="filtro_ligado">Filtro ligado</string>
+    <string name="filtro_desligado">Filtro desligado</string>
+    <string name="tudo">Tudo</string>
+    <string name="categorias">Categorias</string>
+    <string name="todas">Todas</string>
+    <string name="trocar_categorias">Trocar as categorias</string>
+    <string name="pode_marcar_varias">Pode marcar mais de uma</string>
+    <string name="explicar_categorias">Explicar como marcar categorias</string>
+    <string name="limpar_categorias">Limpar as categorias marcadas</string>
+    <string name="explica_varias_categorias">Com mais de uma marcada, a lista mostra as anotações de todas elas. Por exemplo, Alimentação e Lazer juntas.</string>
+    <string name="explica_nenhuma_categoria">Sem nenhuma marcada, valem todas as categorias.</string>
+    <string name="de_gasto">De gasto</string>
+    <string name="de_renda">De renda</string>
+    <string name="pronto">Pronto</string>
+    <string name="valor">Valor</string>
+    <string name="valor_de">De</string>
+    <string name="valor_ate">Até</string>
+    <string name="qualquer">Qualquer</string>
+    <string name="faixa_invertida">O “Até” não pode ser menor que o “De”</string>
+    <string name="ordem">Ordem</string>
+    <string name="inverter">Inverter</string>
+    <string name="mais_perto_de_hoje">Mais perto de hoje primeiro</string>
+    <string name="mais_longe_de_hoje">Mais longe de hoje primeiro</string>
+    <string name="menor_valor">Menor valor primeiro</string>
+    <string name="maior_valor">Maior valor primeiro</string>
+    <string name="mostrar">Mostrar</string>
+
+    <!-- Corrigir "Começou com" -->
+    <string name="quanto_tinha_em">Quanto você tinha em %1$s?</string>
+    <string name="quanto_devia_em">Quanto você devia em %1$s?</string>
+    <string name="quanto_guardado_em">Quanto estava guardado em %1$s?</string>
+    <string name="refaz_o_saldo">Mudar este valor refaz o seu saldo. Não vira gasto nem renda.</string>
+    <string name="valor_corrigido">Valor corrigido</string>
 
     <!-- Anotar -->
     <string name="cancelar">Cancelar</string>

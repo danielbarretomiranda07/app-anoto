@@ -16,6 +16,9 @@ abstract class AnotoDao {
     @Query("SELECT * FROM configuracao")
     abstract fun configuracao(): Flow<Configuracao?>
 
+    @Query("SELECT * FROM contas ORDER BY id")
+    abstract fun contas(): Flow<List<Conta>>
+
     @Query("SELECT * FROM categorias WHERE tipo = :tipo ORDER BY ordem")
     abstract fun categorias(tipo: Tipo): Flow<List<Categoria>>
 
@@ -29,6 +32,9 @@ abstract class AnotoDao {
         """
     )
     abstract fun ultimasAnotacoes(quantas: Int, hoje: LocalDate): Flow<List<AnotacaoNaLista>>
+
+    /** Todas, fora as agendadas. No SQLite, um limite negativo é o mesmo que não ter limite. */
+    fun jaAconteceram(hoje: LocalDate) = ultimasAnotacoes(-1, hoje)
 
     /** As de dias que ainda não chegaram, da mais próxima para a mais distante (decisão 074). */
     @Query(
@@ -95,6 +101,33 @@ abstract class AnotoDao {
 
     @Delete
     abstract suspend fun apagar(anotacao: Anotacao)
+
+    @Query("SELECT * FROM contas WHERE id = :id")
+    abstract suspend fun conta(id: Long): Conta?
+
+    /** Corrige o valor informado no Primeiro uso. O saldo muda junto, porque é refeito a partir dele (decisão 034). */
+    @Transaction
+    open suspend fun corrigir(comeco: Comeco) {
+        val menor = if (comeco.parte == Parte.ParaGastar) -MAIOR_VALOR_EM_CENTAVOS else 0
+        require(comeco.valor in menor..MAIOR_VALOR_EM_CENTAVOS) { "Valor fora do limite" }
+        val mudadas = when (comeco.parte) {
+            Parte.ParaGastar -> mudarInicialParaGastar(comeco.contaId, comeco.valor)
+            Parte.Guardado -> mudarInicialGuardado(comeco.contaId, comeco.valor)
+        }
+        require(mudadas == 1) { "A conta não tem essa parte" }
+    }
+
+    /** Volta uma anotação ou um valor inicial para como era antes. */
+    suspend fun devolver(registro: Registro) = when (registro) {
+        is Anotacao -> salvar(registro)
+        is Comeco -> corrigir(registro)
+    }
+
+    @Query("UPDATE contas SET inicialParaGastar = :valor WHERE id = :id AND inicialParaGastar IS NOT NULL")
+    protected abstract suspend fun mudarInicialParaGastar(id: Long, valor: Long): Int
+
+    @Query("UPDATE contas SET inicialGuardado = :valor WHERE id = :id AND inicialGuardado IS NOT NULL")
+    protected abstract suspend fun mudarInicialGuardado(id: Long, valor: Long): Int
 
     @Insert
     protected abstract suspend fun inserir(conta: Conta): Long

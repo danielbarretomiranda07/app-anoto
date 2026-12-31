@@ -342,11 +342,13 @@ private fun CamposDaConta(
         if (!conta.soGuardado) {
             val comeca = conta.paraGastar?.takeIf { it < 0 }
             CampoDeValor(
-                pergunta = when {
-                    conta.devendo -> R.string.quanto_deve
-                    conta.tambemGuardado -> R.string.quanto_para_gastar
-                    else -> R.string.quanto_tem
-                },
+                titulo = stringResource(
+                    when {
+                        conta.devendo -> R.string.quanto_deve
+                        conta.tambemGuardado -> R.string.quanto_para_gastar
+                        else -> R.string.quanto_tem
+                    }
+                ),
                 texto = conta.valor,
                 aberto = campoAberto == CampoDeDinheiro.Valor,
                 aoAbrir = { aoAbrirCampo(CampoDeDinheiro.Valor) },
@@ -359,7 +361,7 @@ private fun CamposDaConta(
         }
         if (conta.pedeGuardado) {
             CampoDeValor(
-                pergunta = R.string.quanto_guardado,
+                titulo = stringResource(R.string.quanto_guardado),
                 texto = conta.guardado,
                 aberto = campoAberto == CampoDeDinheiro.Guardado,
                 aoAbrir = { aoAbrirCampo(CampoDeDinheiro.Guardado) },
@@ -418,7 +420,7 @@ private fun ResumoDaConta(conta: ContaDigitada, completa: Boolean, principal: Bo
 }
 
 @Composable
-private fun textoDoErro(erro: ErroDeCampo) = when (erro) {
+internal fun textoDoErro(erro: ErroDeCampo) = when (erro) {
     ErroDeCampo.NomeVazio -> stringResource(R.string.digite_nome)
     ErroDeCampo.NomeRepetido -> stringResource(R.string.nome_repetido)
     ErroDeCampo.ValorGrande -> stringResource(R.string.valor_grande, formatarReais(MAIOR_VALOR_EM_CENTAVOS))
@@ -475,8 +477,8 @@ private fun CampoDeNome(
 
 /** Tocar abre o teclado de números do app (decisão 083). [texto] tem só dígitos, em centavos. */
 @Composable
-private fun CampoDeValor(
-    @StringRes pergunta: Int,
+internal fun CampoDeValor(
+    titulo: String,
     texto: String,
     aberto: Boolean,
     aoAbrir: () -> Unit,
@@ -485,7 +487,6 @@ private fun CampoDeValor(
     erro: ErroDeCampo?,
     nota: String? = null
 ) {
-    val titulo = stringResource(pergunta)
     val valor = formatarReais(texto.toLongOrNull() ?: 0)
     val vazio = stringResource(R.string.campo_vazio)
     val aviso = erro?.let { textoDoErro(it) }
@@ -541,7 +542,11 @@ private fun CampoDeValor(
 }
 
 @Composable
-private fun Caixa(@StringRes texto: Int, marcada: Boolean, aoMarcar: (Boolean) -> Unit) {
+internal fun Caixa(@StringRes texto: Int, marcada: Boolean, aoMarcar: (Boolean) -> Unit) =
+    Caixa(stringResource(texto), marcada, aoMarcar)
+
+@Composable
+internal fun Caixa(texto: String, marcada: Boolean, aoMarcar: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -551,7 +556,7 @@ private fun Caixa(@StringRes texto: Int, marcada: Boolean, aoMarcar: (Boolean) -
         verticalAlignment = Alignment.CenterVertically
     ) {
         Checkbox(checked = marcada, onCheckedChange = null)
-        Text(text = stringResource(texto), fontWeight = FontWeight.SemiBold)
+        Text(text = texto, fontWeight = FontWeight.SemiBold)
     }
 }
 

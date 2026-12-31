@@ -36,6 +36,8 @@ O plano separa "decidido" de "proposta". Pergunte antes de contrariar algo decid
 - **Dinheiro** é guardado em centavos, como número inteiro (`Long`), nunca `Double` ou `Float`.
 - **Função que ainda não existe:** aparece em cinza e mostra "Em breve" ao tocar.
 - **Cores:** gastar é sempre vermelho `#a30000`, receber é sempre azul `#073763`. O topo do Início também é azul quando há dinheiro para gastar, cinza-escuro quando está zerado e terracota `#b5483a` quando está negativo.
+- **Botões de sair ("Voltar", "Cancelar", "Fechar"), no alto de qualquer tela ou lista:** sempre com o desenho dos de Anotar, fundo cinza-claro e contorno fino. Use `BotaoDoAlto`.
+- **Campo em linha que abre uma escolha** (conta, dia, categorias): tocar em qualquer lugar da linha abre. "Trocar" aparece no canto só quando já há algo escolhido. Use `LinhaComTrocar`; só faça diferente se a pessoa pedir.
 - **Telas:** devem ser entendidas só de olhar, com palavras simples e a origem de cada valor importante.
 
 ## Comandos

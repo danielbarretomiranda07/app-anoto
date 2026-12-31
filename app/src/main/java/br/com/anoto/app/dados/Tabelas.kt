@@ -12,6 +12,9 @@ import java.time.LocalDate
 // Os nomes destas opções ficam gravados no banco: mudar um nome exige atualizar os dados já salvos.
 enum class Tipo { Gasto, Renda }
 
+/** O que a pessoa pode corrigir e desfazer: uma [Anotacao] ou um [Comeco]. */
+sealed interface Registro : Serializable
+
 enum class NecessidadeOuDesejo { Necessidade, Desejo }
 
 /** Os valores iniciais são o ponto de partida, em centavos (decisão 034). `null` quando a conta não tem a parte. */
@@ -21,7 +24,20 @@ data class Conta(
     val nome: String,
     val inicialParaGastar: Long?,
     val inicialGuardado: Long? = null
-)
+) {
+    /** Um valor para cada parte que a conta tem. */
+    val comecos get() = Parte.entries.mapNotNull { parte -> comeco(parte) }
+
+    fun comeco(parte: Parte): Comeco? {
+        val valor = if (parte == Parte.ParaGastar) inicialParaGastar else inicialGuardado
+        return valor?.let { Comeco(id, parte, it) }
+    }
+}
+
+enum class Parte { ParaGastar, Guardado }
+
+/** Com quanto uma parte de uma conta começou (decisão 034). */
+data class Comeco(val contaId: Long, val parte: Parte, val valor: Long) : Registro
 
 @Entity(tableName = "categorias")
 data class Categoria(
@@ -50,7 +66,7 @@ data class Anotacao(
     val necessidadeOuDesejo: NecessidadeOuDesejo? = null,
     /** `false` só no que é anterior ao Primeiro uso e já estava no valor inicial (decisões 073 e 074). */
     @ColumnInfo(defaultValue = "1") val mudaSaldo: Boolean = true
-) : Serializable
+) : Registro
 
 /** Tem uma única linha, criada ao terminar o Primeiro uso. */
 @Entity(

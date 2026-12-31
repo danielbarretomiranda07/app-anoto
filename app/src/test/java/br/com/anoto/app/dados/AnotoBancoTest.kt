@@ -259,4 +259,39 @@ class AnotoBancoTest {
         assertTrue(runCatching { comecar() }.isFailure)
         assertEquals(3, dao.contasComSaldo(hoje).first().size)
     }
+
+    @Test
+    fun corrigirOValorInicialRefazOSaldoEDesfazerDevolve() = runBlocking {
+        comecar()
+        salvar(gasto(1_000))
+        val antes = dao.contas().first()
+        val bancoB = antes[1]
+        dao.corrigir(Comeco(antes[0].id, Parte.ParaGastar, 18_000))
+        dao.corrigir(Comeco(bancoB.id, Parte.Guardado, 0))
+        assertEquals(listOf(17_000L, -2_000L, null), paraGastar())
+        assertEquals(listOf(null, 0L, 20_000L), dao.contasComSaldo(hoje).first().map { it.saldo.guardado })
+
+        antes.flatMap { it.comecos }.forEach { dao.devolver(it) }
+        assertEquals(antes, dao.contas().first())
+        assertEquals(listOf(14_000L, -2_000L, null), paraGastar())
+    }
+
+    @Test
+    fun valorInicialForaDaRegraERecusado() = runBlocking {
+        comecar()
+        val (a, b, d) = dao.contas().first().map { it.id }
+        recusa { dao.corrigir(Comeco(b, Parte.Guardado, -1)) }
+        recusa { dao.corrigir(Comeco(a, Parte.ParaGastar, MAIOR_VALOR_EM_CENTAVOS + 1)) }
+        // A conta não ganha uma parte que não tinha.
+        recusa { dao.corrigir(Comeco(a, Parte.Guardado, 100)) }
+        recusa { dao.corrigir(Comeco(d, Parte.ParaGastar, 100)) }
+    }
+
+    @Test
+    fun jaAconteceramTrazTodasMenosAsAgendadas() = runBlocking {
+        comecar()
+        (1L..5L).forEach { salvar(gasto(it * 100)) }
+        salvar(gasto(900, dia = hoje.plusDays(1)))
+        assertEquals(listOf(500L, 400L, 300L, 200L, 100L), dao.jaAconteceram(hoje).first().map { it.anotacao.valor })
+    }
 }

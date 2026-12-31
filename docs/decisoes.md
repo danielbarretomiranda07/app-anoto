@@ -309,6 +309,7 @@ O valor informado no Primeiro uso é o ponto de partida de cada conta. Não é a
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
+- **Mudou em parte:** "Começou com" fica no fim da parte "Já aconteceram" (102)
 - **Motivo (da recomendação):** um erro de digitação pode ser corrigido já na 1A, sem virar um gasto ou uma renda que não existiu.
 - **Outras opções:** trazer Acertar saldo para a 1A; só confirmar o valor no Primeiro uso e deixar a correção para a 1B.
 
@@ -403,7 +404,7 @@ A data fica em uma linha "Hoje" com "Trocar", junto da conta. Apagar aparece no 
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
-- **Mudou em parte:** com um teclado aberto, Salvar fica escondido (090)
+- **Mudou em parte:** com um teclado aberto, Salvar fica escondido (090); a linha do dia abre com um toque em qualquer lugar (112)
 - **Motivo (da recomendação):** longe de Salvar, há menos risco de tocar em Apagar sem querer.
 - **Outras opções:** data no alto e Apagar embaixo, perto de Salvar.
 
@@ -745,6 +746,7 @@ Enquanto não houver nenhuma anotação, "Últimas anotações" mostra a linha "
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
+- **Mudou em parte:** tocar na linha abre "Ver todas", e ela mostra "Corrigir" (095)
 - **Muda em parte:** 063 (sai a frase "Nada anotado ainda")
 - **Motivo:** pedido da pessoa, ao testar no celular. "Começou com" é o mesmo nome já usado em "Ver todas".
 
@@ -775,6 +777,7 @@ Completa a decisão 073.
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
+- **Mudou em parte:** "Ver mais" virou "Ver todas", que abre a tela "Ver todas", e "Ver menos" saiu (094)
 - **Motivo:** a pessoa preferiu as agendadas depois das últimas anotações, ainda sem certeza, e pediu uma pergunta mais curta que "Já tinha saído do valor que você informou no começo?".
 - **Outras opções:** "Agendadas" acima de "Últimas anotações"; tudo na mesma lista, com a palavra "agendado".
 
@@ -785,6 +788,7 @@ As agendadas aparecem no alto de "Ver todas", em uma parte separada, "Agendadas"
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
+- **Mudou em parte:** fica em cima a parte por onde a pessoa entrou (102), e cada uma abre e fecha sozinha (105)
 - **Motivo (da recomendação):** não se misturam com o que já mudou o valor para gastar.
 - **Outras opções:** misturadas por data; não aparecer.
 
@@ -829,6 +833,7 @@ Depois de editar, a mensagem é "Anotação corrigida". Depois de apagar, é "An
 - **Situação:** Validada
 - **Data:** 31/12/2026
 - **Data da resposta:** 31/12/2026
+- **Mudou em parte:** se a anotação foi aberta em "Ver todas", o app volta para a lista (092)
 - **Motivo:** não registrado
 
 ### 080. Tempo do "Desfazer"
@@ -838,6 +843,7 @@ Depois de editar, a mensagem é "Anotação corrigida". Depois de apagar, é "An
 - **Situação:** Validada
 - **Data:** 31/12/2026
 - **Data da resposta:** 31/12/2026
+- **Mudou em parte:** a contagem do "Desfazer" para enquanto "Filtrar" está aberta (111)
 - **Motivo:** não registrado
 - **Outras opções:** 6 segundos, que era a recomendação.
 
@@ -896,6 +902,7 @@ No alto de Anotar, "Apagar" e "Cancelar" têm fundo cinza-claro e contorno fino,
 - **Situação:** Validada
 - **Data:** 31/12/2026
 - **Data da resposta:** 31/12/2026
+- **Mudou em parte:** vale para todos os botões de sair no alto das telas (110)
 - **Motivo:** ao testar no celular, a pessoa achou que os dois precisavam de um pouco mais de destaque.
 
 ### 086. Confirmar antes de apagar
@@ -929,6 +936,7 @@ Completa as decisões 038 e 074. Entra ainda na 1A, a pedido da pessoa.
 - **Situação:** Validada
 - **Data:** 31/12/2026
 - **Data da resposta:** 31/12/2026
+- **Mudou em parte:** o "i" aparece também na lista de categorias do filtro (107)
 - **Motivo:** a pessoa ficou em dúvida ao ler a pergunta "Muda o valor para gastar?" pela primeira vez.
 - **Outras opções:** pôr também em "Guardado" e "Estou devendo nesta conta", que já têm explicação na tela; deixar para depois da 1A.
 
@@ -967,3 +975,287 @@ No Primeiro uso, confirmar um campo abre o próximo que ainda está vazio: do no
 - **Data da resposta:** 31/12/2026
 - **Muda em parte:** 083 e 090
 - **Motivo:** a pessoa sugeriu, para preencher vários campos sem precisar tocar em cada um. Em Anotar, é o caminho que ela sempre faz.
+
+### 092. Voltar para "Ver todas" depois de editar ou apagar
+
+Depois de editar ou apagar uma anotação aberta em "Ver todas", o app volta para a lista, na mesma altura em que estava antes, e não para o Início. A mensagem e o "Desfazer" aparecem ali, com os mesmos textos e o mesmo tempo do Início. Sair sem mudar nada também volta para a lista e, como no Início, não mostra mensagem, porque não há o que desfazer. Completa as decisões 029 e 080.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 079
+- **Motivo:** não registrado
+
+### 093. Mensagem depois de corrigir "Começou com"
+
+Depois de corrigir "Começou com", aparece "Valor corrigido", com "Desfazer" pelo mesmo tempo das anotações: 5 segundos, ou mais para quem pediu isso nas opções de acessibilidade do Android. Completa as decisões 034 e 080.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Mudou em parte:** a contagem do "Desfazer" para enquanto "Filtrar" está aberta (111)
+- **Motivo:** não registrado
+
+### 094. "Ver todas" na parte "Agendadas" do Início
+
+Na parte "Agendadas" do Início, o texto "Ver mais" vira "Ver todas". Tocar abre a tela "Ver todas", onde as agendadas já ficam no alto (075), em vez de mostrar o resto ali mesmo, e "Ver menos" deixa de existir. Continua aparecendo só quando há mais de 3 agendadas.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 074
+- **Motivo:** para a pessoa, não faz sentido "Agendadas" funcionar diferente da lista de anotações.
+
+### 095. Tocar em "Começou com" no Início
+
+Enquanto a linha "Começou com" aparece no Início (072), tocar nela abre "Ver todas" já na parte "Começou com", onde a pessoa escolhe a conta e corrige o valor (034). Funciona igual com uma ou mais contas. A linha mostra a palavra "Corrigir", para dar para ver que se toca nela.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 072
+- **Motivo (da recomendação):** quem errou no Primeiro uso percebe o erro nesse momento, e hoje "Ver todas" não aparece no Início sem anotações. A lista mostra cada conta e também o guardado, que a soma do Início não mostra.
+- **Outras opções:** abrir direto a correção quando só há um valor para corrigir e, nos outros casos, "Ver todas"; a linha não abrir nada, e "Ver todas" aparecer no Início também sem anotações.
+
+### 096. Sair da correção de "Começou com" sem salvar
+
+Vale a mesma regra das anotações (078). Se algo mudou, o app pergunta "Sair sem salvar as mudanças?", com "Continuar editando" e "Sair sem salvar". Se nada mudou, sai direto, e salvar sem mudar nada volta para "Ver todas" sem mensagem. Completa as decisões 034 e 078.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Motivo (da recomendação):** é o mesmo jeito que a pessoa já conhece das anotações.
+
+### 097. Pergunta na tela de correção de "Começou com"
+
+A pergunta muda conforme o que está sendo corrigido, com o dia em que a pessoa começou no app:
+
+- **Para gastar:** "Quanto você tinha em 2 de janeiro?".
+- **Para gastar, com "Estou devendo nesta conta" marcada:** "Quanto você devia em 2 de janeiro?".
+- **Guardado:** "Quanto estava guardado em 2 de janeiro?".
+
+Completa as decisões 034 e 076.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Motivo (da recomendação):** o rascunho só tinha a primeira pergunta, que não combina com dívida nem com dinheiro guardado.
+
+### 098. Filtro em "Ver todas"
+
+No alto de "Ver todas", ao lado de "Voltar", há um só botão a mais: um ícone de funil, sem texto. Ele abre a tela "Filtrar", com tudo opcional, nesta ordem:
+
+- **Tipo:** "Tudo", "Gasto" ou "Renda". Começa em "Tudo".
+- **Categorias:** caixas de marcar, para escolher uma ou várias. Sem nenhuma marcada, valem todas. A lista mostra só as do tipo escolhido. Em "Tudo", separa "De gasto" e "De renda", e "Presente" e "Outros" de cada tipo são categorias diferentes.
+- **Valor:** "De" e "Até", com o teclado de números do app, que só abre ao tocar no campo. Os dois valores entram no resultado. Vazio, que aparece como "Qualquer", ou zero quer dizer sem limite daquele lado. "OK" em "De" leva a "Até", se estiver vazio. Se "Até" for menor que "De", o app avisa ao tocar em "Mostrar": "O “Até” não pode ser menor que o “De”".
+- **Incluir:** duas caixas, "Já aconteceram" e "Agendadas", que começam marcadas. Sem nenhuma, o app avisa: "Escolha pelo menos uma".
+- **O que vem primeiro:** a ordem da lista (099).
+
+"Mostrar" aplica e fica escondido com o teclado aberto. "Cancelar" e o voltar do celular saem sem mudar o filtro e sem perguntar; com o teclado ou a lista de categorias aberta, o voltar do celular só fecha o que está aberto. O ícone não aparece se não houver nenhuma anotação. Descrição, período, conta e necessidade ou desejo ficam de fora. Completa as decisões 029, 083, 090 e 091.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Mudou em parte:** saem as caixas de "Incluir", "Já aconteceram" e "Agendadas" (102), e os campos de valor ficam menores (103); "O que vem primeiro" virou "Ordem" (104), e a lista de categorias ganhou o aviso, o "i" e "Limpar" (107); a linha "Categorias" abre a lista com um toque em qualquer lugar, e "Trocar" só aparece com alguma escolhida (112)
+- **Motivo:** a pessoa pediu um filtro simples, com um só botão, sem poluir a tela. Ela preferiu o ícone ao texto "Filtrar", quis marcar várias categorias e escolher se entram as agendadas, e achou que não precisa procurar pela descrição.
+- **Outras opções:** uma categoria por vez, que era a recomendação; procurar por parte da descrição; trocar "De" e "Até" sozinho quando estiverem invertidos, o que esconderia um erro de digitação.
+
+### 099. Ordem da lista em "Ver todas"
+
+Em "O que vem primeiro", a pessoa escolhe uma de quatro opções: "Mais perto de hoje", que é a ordem atual, "Mais longe de hoje", "Menor valor" ou "Maior valor". Inverter é escolher a opção contrária. O valor conta sem o sinal: um gasto e uma renda de R$ 10,00 são iguais. Em caso de empate, vem primeiro a mais perto de hoje.
+
+Quando as duas estão incluídas, "Agendadas" e "Já aconteceram" continuam em partes separadas, com "Agendadas" no alto, e cada parte segue a ordem escolhida. Uma parte sem resultado não aparece. Completa a decisão 075.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Mudou em parte:** fica em cima a parte por onde a pessoa entrou (102), e cada uma abre e fecha sozinha (105); as quatro opções viraram "Dia" ou "Valor", com "Inverter" (104)
+- **Motivo:** a pessoa pediu para inverter a lista e para ver uma faixa de valores começando pelo menor ou pelo maior.
+- **Outras opções:** ao ordenar por valor, juntar tudo em uma lista só, com a palavra "Agendada" na linha, o que mudaria em parte a 075.
+
+### 100. Filtro ligado em "Ver todas"
+
+- **Como aparece:** com filtro ou ordem diferente do normal, o ícone fica "aceso": fundo escuro e desenho branco. Uma linha embaixo do título resume o que foi escolhido, como "Gastos, de R$ 10,00 até R$ 50,00, menor valor primeiro", com "Limpar" ao lado. "Limpar" volta tudo ao normal, inclusive a ordem.
+- **Posição:** ao tocar em "Mostrar" ou "Limpar", a lista volta ao começo.
+- **"Começou com":** some enquanto houver filtro, porque não é anotação. Se só a ordem mudou, continua no fim.
+- **Nada combina:** "Nenhuma anotação com esse filtro". A linha com "Limpar" continua no alto.
+- **Quanto dura:** continua ao abrir uma anotação e voltar, na mesma altura (092). Ao sair de "Ver todas", é limpo.
+- **Anotação corrigida que deixa de combinar:** sai da lista. A mensagem "Anotação corrigida", com "Desfazer", já aparece ali (092) e basta.
+
+Completa as decisões 034 e 092.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Mudou em parte:** nomes iguais em gasto e renda dizem o tipo, e o resumo tem regras para muitas categorias e um limite só (108)
+- **Motivo:** a pessoa pediu o ícone aceso. A linha com o resumo evita pensar que as anotações sumiram.
+- **Outras opções:** só o ícone aceso, sem a linha; guardar o filtro para a próxima vez.
+
+### 101. Quando o filtro entra
+
+O filtro faz parte do pedaço 8 da 1A ("Ver todas").
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Motivo:** para a pessoa, o filtro faz parte de "Ver todas".
+- **Outras opções:** um pedaço próprio, logo depois do 8, que era a recomendação; depois da 1A, como manda a regra das ideias novas.
+
+### 102. Partes que abrem e fecham em "Ver todas"
+
+Os dois "Ver todas" do Início abrem a mesma tela, com duas partes: "Já aconteceram" e "Agendadas". A parte por onde a pessoa entrou fica em cima e aberta; a outra, embaixo e fechada. Essa ordem não muda até sair da tela.
+
+- **Uma aberta por vez:** tocar em qualquer um dos dois títulos fecha a parte aberta e abre a outra, desde o começo dela.
+- **Títulos sempre visíveis:** só as anotações da parte aberta rolam. Com uma lista comprida, o título da parte fechada fica preso embaixo da tela; com uma curta, logo depois dela.
+- **O que o título mostra:** o nome, a quantidade e uma setinha, como "Agendadas (9)". O leitor de tela lê o título como botão, com "aberta" ou "fechada".
+- **Só uma parte tem o que mostrar:** ela fica aberta, sem setinha, e a outra não aparece.
+- **"Começou com":** fica no fim de "Já aconteceram". Enquanto nada aconteceu, essa parte se chama "Começou com", sem quantidade. Tocar em "Corrigir", no Início (095), abre a tela com ela em cima e aberta.
+- **Filtro:** vale para as duas partes, e a quantidade é a do resultado. Saem as caixas de "Incluir", "Já aconteceram" e "Agendadas", e o aviso "Escolha pelo menos uma". "Mostrar" e "Limpar" mantêm a mesma parte aberta e voltam ao começo dela.
+- **A parte aberta ficou vazia,** pelo filtro ou por uma correção: a outra abre sozinha. Se a primeira voltar a ter anotações, como ao tocar em "Limpar" ou "Desfazer", ela abre de novo.
+- **Editar e voltar, ou girar o celular:** a mesma parte continua aberta, na mesma altura (092). Se a anotação mudou de parte ao trocar o dia, ela sai da lista aberta, e as quantidades mudam.
+
+Completa as decisões 029, 092, 094, 095 e 100.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 034 ("Começou com" fica no fim de "Já aconteceram", e não da tela toda), 075 e 099 ("Agendadas" deixa de ficar sempre no alto) e 098 (saem as caixas de "Incluir")
+- **Mudou em parte:** cada título abre e fecha só a sua parte, e as duas podem ficar abertas ou fechadas juntas (105); as duas partes rolam em uma lista só, o título de cima pode sair da tela, uma parte que fica vazia não muda o estado da outra, e "Mostrar" e "Limpar" voltam ao começo da lista toda (106)
+- **Motivo:** a pessoa sugeriu as partes que abrem e fecham, com a parte por onde entrou em cima e aberta.
+- **Motivo (da recomendação):** com uma aberta por vez e os títulos sempre visíveis, a parte fechada não se perde no fim de uma lista comprida. As caixas de "Incluir" ficam repetidas, porque os títulos já separam as duas partes.
+- **Outras opções:** manter as caixas de "Incluir"; deixar as duas partes abertas ao mesmo tempo; sem abrir e fechar, cada "Ver todas" abrir a lista já na sua parte, que era a primeira recomendação; uma tela separada para as agendadas; "Já aconteceram" sempre no alto.
+
+### 103. Campos de valor menores no filtro
+
+Na tela "Filtrar", os campos de valor ficam menores: "De" em uma linha e "Até" na linha de baixo. O resto do valor continua como na 098.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Mudou em parte:** os campos vão até o fim da tela (109)
+- **Muda em parte:** 098
+- **Motivo:** ao testar no celular, a pessoa achou melhor diminuir os campos.
+
+### 104. Ordem e arrumação da tela "Filtrar"
+
+O título "O que vem primeiro" vira "Ordem". No lugar dos quatro botões, há duas linhas:
+
+- **Escolha:** "Dia" ou "Valor", lado a lado, com o mesmo desenho de "Tudo", "Gasto" e "Renda". Começa em "Dia".
+- **Sentido:** uma linha com a ordem atual e, à direita, "Inverter". Em "Dia", começa com "Mais perto de hoje primeiro", e inverter mostra "Mais longe de hoje primeiro". Em "Valor", começa com "Menor valor primeiro", e inverter mostra "Maior valor primeiro".
+
+Trocar entre "Dia" e "Valor" volta ao sentido inicial de cada um; tocar no que já está escolhido não muda nada. Ao inverter, o leitor de tela lê a nova ordem.
+
+**Resumo do filtro (100):** não muda. A ordem inicial não aparece; as outras aparecem como "mais longe de hoje primeiro", "menor valor primeiro" ou "maior valor primeiro".
+
+**Arrumação:** de cima para baixo, tipo e categorias, juntos e sem título; "Valor"; uma linha fina; e "Ordem". Há mais espaço entre os blocos do que dentro deles. Os campos "De" e "Até" (103) têm a mesma largura, cerca de dois terços da tela, alinhados à esquerda, com a altura de hoje. Crescem se a letra do celular for grande, para não cortar o valor.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Mudou em parte:** os campos "De" e "Até" vão até o fim da tela (109)
+- **Muda em parte:** 098 (o título "O que vem primeiro") e 099 (as quatro opções viram uma escolha e "Inverter"; as ordens são as mesmas)
+- **Motivo:** ao testar no celular, a pessoa achou esquisito o jeito de escolher a ordem e a tela ainda um pouco desorganizada.
+- **Motivo (da recomendação):** separa duas perguntas que estavam misturadas, a frase cabe em uma linha, e "Inverter" é o que a pessoa pediu no começo. A linha fina separa o que esconde anotações do que só muda a ordem.
+- **Outras opções:** os quatro botões, um embaixo do outro; duas escolhas lado a lado, "Dia" ou "Valor" e, embaixo, os dois sentidos.
+
+### 105. Cada parte de "Ver todas" abre e fecha sozinha
+
+Tocar em um título abre ou fecha só a parte dele. As duas podem ficar abertas ou fechadas ao mesmo tempo.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 102
+- **Motivo:** não registrado
+
+### 106. Como a lista rola com as duas partes abertas
+
+- **Ao entrar:** como na 102. A parte por onde a pessoa entrou fica em cima e aberta; a outra, embaixo e fechada.
+- **Uma lista só:** as duas partes rolam juntas. Ao rolar, o título da parte que está na tela gruda no alto, até chegar o da outra.
+- **Título de baixo sempre à vista:** enquanto o título da segunda parte ainda não apareceu na lista, ele fica preso embaixo da tela. Tocar nele ali leva até a parte e a abre, se estiver fechada. Preso embaixo, ele nunca fecha a parte.
+- **Ao abrir ou fechar:** a lista vai até o título tocado, que fica no alto, se houver lista suficiente embaixo dele.
+- **As duas fechadas:** aparecem só os dois títulos, com as quantidades.
+- **Só uma parte tem o que mostrar:** ela aparece aberta, sem setinha. Quando a outra voltar a ter anotações, cada uma volta a ficar como a pessoa deixou.
+- **"Mostrar" e "Limpar", no filtro:** não abrem nem fecham nada, e a lista volta ao começo.
+- **Editar e voltar, ou girar o celular:** as partes continuam como estavam, e a lista, na mesma altura (092).
+
+Completa a decisão 105. O resto da 102 continua.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 102 (o título de cima pode sair da tela ao rolar pela segunda parte, e a parte vazia não faz a outra mudar de estado)
+- **Motivo (da recomendação):** rolar uma lista só é o mais simples de usar. Sem o título preso embaixo, quem tem uma lista comprida não veria que existem agendadas.
+- **Outras opções:** só os títulos que grudam no alto, mais simples de programar, mas para ver "Agendadas" seria preciso rolar até o fim ou fechar a parte de cima; duas listas, cada uma rolando na sua metade da tela.
+
+### 107. Marcar e limpar categorias no filtro
+
+No alto da lista de categorias do filtro, aparece "Pode marcar mais de uma", com o "i" ao lado. Ele abre a explicação: "Com mais de uma marcada, a lista mostra as anotações de todas elas. Por exemplo, Alimentação e Lazer juntas." "Sem nenhuma marcada, valem todas as categorias." Com alguma marcada, há também "Limpar", que desmarca todas.
+
+O aviso com o "i" vale para qualquer lugar em que der para escolher mais de uma categoria.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 088 e 098
+- **Motivo:** ao testar no celular, a pessoa achou importante avisar que dá para escolher mais de uma e poder limpar de uma vez.
+
+### 108. Nomes e resumo do filtro
+
+- **Nome que existe em gasto e em renda:** com "Tudo" escolhido, aparece "Presente (gasto)" ou "Presente (renda)", no resumo e na linha "Categorias". Vale para qualquer nome repetido nos dois tipos, como "Outros".
+- **Muitas categorias:** com três ou mais, o resumo mostra só a quantidade, como "3 categorias".
+- **Um limite só:** com "De", o resumo diz "a partir de R$ 10,00"; com "Até", "até R$ 50,00".
+- **Trocar o tipo dentro de "Filtrar":** as categorias marcadas continuam guardadas até tocar em "Mostrar". Aí as do outro tipo são descartadas.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 100
+- **Motivo:** com as duas marcadas, o resumo mostrava "Presente e Presente".
+
+### 109. Campos de valor até o fim da tela
+
+Em "Filtrar", "De" e "Até" continuam baixos e um em cada linha, mas ocupam a largura toda, como os outros campos.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 103 e 104
+- **Motivo:** ao testar no celular, a pessoa achou que o espaço vazio ao lado parecia faltar alguma coisa.
+
+### 110. Botões de sair iguais em todo o app
+
+Os botões "Voltar", "Cancelar" e "Fechar", no alto de qualquer tela ou das listas que sobem de baixo, têm sempre o mesmo desenho dos de Anotar: fundo cinza-claro e contorno fino.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 085
+- **Motivo:** a pessoa quer todos os botões desse tipo iguais.
+
+### 111. "Desfazer" com o filtro aberto
+
+A mensagem com "Desfazer" some enquanto "Filtrar" está aberta, e a contagem para. Ao sair do filtro, ela volta com o tempo que faltava.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 080 e 093
+- **Motivo (da recomendação):** a pessoa não perde a chance de desfazer.
+
+### 112. Abrir uma escolha com um toque na linha
+
+**Regra para todo campo em linha que abre uma escolha:** tocar em qualquer lugar da linha abre a escolha.
+
+- **Ainda sem escolha:** a linha mostra só o valor inicial, em cinza, como "Todas". Não aparece "Trocar".
+- **Com algo escolhido:** aparece "Trocar" no canto, para lembrar que dá para mudar.
+- **Onde já vale:** "Categorias", em "Filtrar", e a conta e o dia, em Anotar. Nesses dois, "Trocar" aparece sempre, porque já há uma conta e um dia escolhidos.
+- **Só uma opção:** com uma conta só, a linha não abre nada e não mostra "Trocar", como já era.
+
+Um campo só foge da regra se a pessoa pedir.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 042 e 098
+- **Motivo:** ao testar no celular, a pessoa achou melhor não precisar acertar o "Trocar" para entrar, e pediu que virasse regra.

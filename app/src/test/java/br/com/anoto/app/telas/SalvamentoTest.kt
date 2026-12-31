@@ -4,6 +4,7 @@ import android.database.SQLException
 import android.os.Looper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import br.com.anoto.app.dados.Anotacao
+import br.com.anoto.app.dados.Registro
 import br.com.anoto.app.dados.Tipo
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
@@ -19,7 +20,7 @@ import java.time.LocalDate
 class SalvamentoTest {
     private val salvamento = Salvamento()
     private val antes = Anotacao(1, Tipo.Renda, 100, 1, 1, LocalDate.of(2027, 1, 2))
-    private val gravadas = mutableListOf<Anotacao>()
+    private val gravadas = mutableListOf<Registro>()
 
     private fun esperar() = shadowOf(Looper.getMainLooper()).idle()
 

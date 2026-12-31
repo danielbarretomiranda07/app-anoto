@@ -91,6 +91,14 @@ internal fun ExplicacaoDeNecessidade(aoFechar: () -> Unit) = Explicacao(
     AnnotatedString(stringResource(R.string.explica_o_que_e_desejo))
 )
 
+@Composable
+internal fun ExplicacaoDeCategorias(aoFechar: () -> Unit) = Explicacao(
+    titulo = R.string.pode_marcar_varias,
+    aoFechar,
+    AnnotatedString(stringResource(R.string.explica_varias_categorias)),
+    AnnotatedString(stringResource(R.string.explica_nenhuma_categoria))
+)
+
 /** "**Não:** o gasto já tinha saído da conta." */
 @Composable
 private fun comDestaque(@StringRes resposta: Int, @StringRes texto: Int): AnnotatedString {

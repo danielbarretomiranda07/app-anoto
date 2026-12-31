@@ -2,6 +2,7 @@ package br.com.anoto.app.telas
 
 import android.database.SQLException
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -208,6 +209,16 @@ class TelaAnotarTest {
         abrir(contas = listOf(bancoA, soGuardado))
         tela.onNodeWithText("Banco A").assertExists()
         tela.onNodeWithContentDescription("Trocar a conta").assertDoesNotExist()
+        tela.onNodeWithText("Banco A").assertHasNoClickAction()
+    }
+
+    @Test
+    fun tocarNoNomeDaContaOuNoDiaAbreAEscolha() {
+        abrir()
+        rolarETocar("Banco A")
+        tocar("Fechar")
+        rolarETocar("Hoje")
+        mostra("Outro dia")
     }
 
     private fun escolherNoCalendario(dia: String) {

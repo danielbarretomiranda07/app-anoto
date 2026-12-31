@@ -4,15 +4,19 @@ import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -23,19 +27,25 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import br.com.anoto.app.dados.Anotacao
+import br.com.anoto.app.dados.Comeco
 import br.com.anoto.app.dados.AnotoDao
 import br.com.anoto.app.dados.Configuracao
 import br.com.anoto.app.dados.Tipo
+import br.com.anoto.app.telas.Filtro
 import br.com.anoto.app.telas.Salvamento
+import br.com.anoto.app.telas.Secao
 import br.com.anoto.app.telas.TelaAnotar
+import br.com.anoto.app.telas.TelaComecouCom
 import br.com.anoto.app.telas.TelaInicio
 import br.com.anoto.app.telas.TelaPrimeiroUso
+import br.com.anoto.app.telas.TelaVerTodas
 import br.com.anoto.app.telas.esperaParaConferirODia
 import br.com.anoto.app.telas.mensagemDeAnotado
 import br.com.anoto.app.ui.theme.AnotoTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -90,19 +100,42 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
         combine(dao.categorias(Tipo.Gasto), dao.categorias(Tipo.Renda)) { gasto, renda -> gasto + renda }
     }.collectAsState(null, Dispatchers.Main)
 
-    /** O tipo em que Anotar abriu, ou `null` no Início. */
+    /** "Ver todas" continua aberta por baixo de Anotar e da correção, para a pessoa voltar a ela (decisão 092). */
+    var vendoTodas by rememberSaveable { mutableStateOf(false) }
+    /** A parte por onde a pessoa entrou fica em cima (decisão 102). */
+    var secaoDeCima by rememberSaveable { mutableStateOf(Secao.JaAconteceram) }
+    var secoesAbertas by rememberSaveable { mutableStateOf(setOf(Secao.JaAconteceram)) }
+    var filtro by rememberSaveable { mutableStateOf(Filtro()) }
+    /** `false` depois de girar o celular ou de o Android encerrar o app: a lista já estava aberta. */
+    var abriuTodasAgora by remember { mutableStateOf(false) }
+    /** Fica aqui para a lista voltar na mesma altura. */
+    val altura = rememberLazyListState()
+    val jaAconteceram by remember(hoje, vendoTodas) {
+        if (vendoTodas) dao.jaAconteceram(hoje) else flowOf(null)
+    }.collectAsState(null, Dispatchers.Main)
+    val comecos by remember { dao.contas() }.collectAsState(null, Dispatchers.Main)
+    /** O valor inicial aberto para corrigir, como era antes. */
+    var corrigindo by rememberSaveable { mutableStateOf<Comeco?>(null) }
+
+    /** O tipo em que Anotar abriu, ou `null` no Início e em "Ver todas". */
     var anotando by rememberSaveable { mutableStateOf<Tipo?>(null) }
     /** A anotação aberta para corrigir, ou `null` em uma nova. */
     var editando by rememberSaveable { mutableStateOf<Anotacao?>(null) }
     /** Reservado ao abrir uma anotação nova: salvar de novo a mesma não cria outra. */
     var novoId by rememberSaveable { mutableStateOf<Long?>(null) }
     var anotado by remember { mutableStateOf<String?>(null) }
+    /**
+     * Muda a cada tela aberta. Se o Android encerrar o app e a tela não voltar, por já ter salvado, o que estava
+     * digitado nela sobra guardado. Sem um número novo, a próxima tela abriria com esses dados.
+     */
+    var abertura by rememberSaveable { mutableIntStateOf(0) }
 
     fun abrir(tipo: Tipo, anotacao: Anotacao? = null) {
         anotado = null
         salvamento.esquecerMudanca()
         editando = anotacao
         novoId = null
+        abertura++
         anotando = tipo
     }
 
@@ -112,8 +145,30 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
         if (salvamento.desfazendo) return
         escopo.launch {
             val salva = dao.anotacao(id)
-            if (salva != null && anotando == null && !salvamento.desfazendo) abrir(salva.tipo, salva)
+            if (salva != null && anotando == null && corrigindo == null && !salvamento.desfazendo) abrir(salva.tipo, salva)
         }
+    }
+
+    fun abrirParaCorrigir(comeco: Comeco) {
+        if (salvamento.desfazendo) return
+        escopo.launch {
+            val salvo = dao.conta(comeco.contaId)?.comeco(comeco.parte)
+            if (salvo != null && anotando == null && corrigindo == null && !salvamento.desfazendo) {
+                salvamento.esquecerMudanca()
+                abertura++
+                corrigindo = salvo
+            }
+        }
+    }
+    fun verTodas(secao: Secao) {
+        anotado = null
+        filtro = Filtro()
+        secaoDeCima = secao
+        secoesAbertas = setOf(secao)
+        altura.requestScrollToItem(0)
+        abertura++
+        abriuTodasAgora = true
+        vendoTodas = true
     }
 
     // O Android pode ter encerrado o app depois de gravar e antes de a tela saber. Ao voltar, confere o banco.
@@ -124,12 +179,64 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
         val continuaAberta = anotando != null && (editando?.id ?: novoId) == id
         if (jaGravou && continuaAberta && !salvamento.ocupado) anotando = null
     }
+    LaunchedEffect(Unit) {
+        val antes = corrigindo ?: return@LaunchedEffect
+        val jaGravou = dao.conta(antes.contaId)?.comeco(antes.parte) != antes
+        if (jaGravou && corrigindo == antes && !salvamento.ocupado) corrigindo = null
+    }
     LaunchedEffect(anotando) {
         if (anotando != null && editando == null && novoId == null) novoId = dao.proximoId()
     }
 
     val tipo = anotando
-    if (tipo == null) {
+    val comeco = corrigindo
+    val todas = jaAconteceram
+    if (comeco != null) {
+        val nomeDaConta = comecos?.firstOrNull { it.id == comeco.contaId }?.nome ?: return
+        key(abertura) {
+            TelaComecouCom(
+                comeco = comeco,
+                nomeDaConta = nomeDaConta,
+                comecouEm = configuracao.comecouEm,
+                hoje = hoje,
+                salvamento = salvamento,
+                gravar = { dao.corrigir(it) },
+                aoSair = { corrigindo = null },
+                aoSalvar = {
+                    salvamento.permitirDesfazer(comeco, apagou = false)
+                    corrigindo = null
+                }
+            )
+        }
+    } else if (tipo == null && vendoTodas && todas != null) {
+        val futuras = agendadas ?: return
+        val doComeco = comecos ?: return
+        val todasAsCategorias = categorias ?: return
+        key(abertura) {
+            TelaVerTodas(
+                agendadas = futuras,
+                jaAconteceram = todas,
+                contas = doComeco,
+                deCima = secaoDeCima,
+                abertas = secoesAbertas,
+                aoMudarAbertas = { secoesAbertas = it },
+                categorias = todasAsCategorias,
+                filtro = filtro,
+                aoFiltrar = { filtro = it },
+                hoje = hoje,
+                altura = altura,
+                mudanca = salvamento.mudanca,
+                aoDesfazer = { salvamento.desfazer { dao.devolver(it) } },
+                aoPassarOTempoDeDesfazer = salvamento::esquecerMudanca,
+                aoEditar = { abrirParaEditar(it.id) },
+                aoCorrigir = ::abrirParaCorrigir,
+                aoVoltar = { vendoTodas = false }
+            )
+        }
+    } else if (tipo == null && vendoTodas && !abriuTodasAgora) {
+        // A lista ainda está carregando: o Início não pode piscar no lugar dela.
+        BackHandler { vendoTodas = false }
+    } else if (tipo == null) {
         TelaInicio(
             contas = contas?.map { it.saldo } ?: return,
             ultimas = ultimas ?: return,
@@ -137,33 +244,38 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
             hoje = hoje,
             anotado = anotado,
             mudanca = salvamento.mudanca,
-            aoDesfazer = { salvamento.desfazer { dao.salvar(it) } },
+            aoDesfazer = { salvamento.desfazer { dao.devolver(it) } },
             aoPassarOTempoDeDesfazer = salvamento::esquecerMudanca,
             aoEditar = { abrirParaEditar(it.id) },
+            aoVerTodas = ::verTodas,
             aoAnotar = { abrir(it) }
         )
     } else {
-        TelaAnotar(
-            tipoInicial = tipo,
-            contas = contas ?: return,
-            categorias = categorias ?: return,
-            configuracao = configuracao,
-            hoje = hoje,
-            salvamento = salvamento,
-            gravar = { dao.salvar(if (editando == null) it.copy(id = novoId ?: 0) else it) },
-            aoSair = { anotando = null },
-            aoSalvar = { salva ->
-                val antes = editando
-                if (antes == null) anotado = mensagemDeAnotado(salva.tipo, salva.dia, hoje)
-                else salvamento.permitirDesfazer(antes, apagou = false)
-                anotando = null
-            },
-            editando = editando,
-            apagar = { dao.apagar(it) },
-            aoApagar = {
-                editando?.let { salvamento.permitirDesfazer(it, apagou = true) }
-                anotando = null
-            }
-        )
+        val comSaldo = contas ?: return
+        val todasAsCategorias = categorias ?: return
+        key(abertura) {
+            TelaAnotar(
+                tipoInicial = tipo,
+                contas = comSaldo,
+                categorias = todasAsCategorias,
+                configuracao = configuracao,
+                hoje = hoje,
+                salvamento = salvamento,
+                gravar = { dao.salvar(if (editando == null) it.copy(id = novoId ?: 0) else it) },
+                aoSair = { anotando = null },
+                aoSalvar = { salva ->
+                    val antes = editando
+                    if (antes == null) anotado = mensagemDeAnotado(salva.tipo, salva.dia, hoje)
+                    else salvamento.permitirDesfazer(antes, apagou = false)
+                    anotando = null
+                },
+                editando = editando,
+                apagar = { dao.apagar(it) },
+                aoApagar = {
+                    editando?.let { salvamento.permitirDesfazer(it, apagou = true) }
+                    anotando = null
+                }
+            )
+        }
     }
 }

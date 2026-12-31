@@ -69,6 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -124,7 +125,7 @@ fun TelaAnotar(
     LaunchedEffect(situacao) {
         if (situacao is Situacao.Salvou) {
             salvamento.limpar()
-            aoSalvar(situacao.anotacao)
+            (situacao.registro as? Anotacao)?.let(aoSalvar)
         } else if (situacao == Situacao.Apagou) {
             salvamento.limpar()
             aoApagar()
@@ -447,7 +448,7 @@ private fun Cabecalho(aoSair: () -> Unit, aoApagar: (() -> Unit)?) {
 
 /** Um fundo suave destaca o botão sem competir com Salvar (decisão 085). */
 @Composable
-private fun BotaoDoAlto(@StringRes texto: Int, aoTocar: () -> Unit) {
+internal fun BotaoDoAlto(@StringRes texto: Int, aoTocar: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(CantoDaBandeja)
@@ -571,7 +572,7 @@ private fun RowScope.Pilula(texto: String, marcada: Boolean, falta: Boolean, aoT
 }
 
 @Composable
-private fun Bandeja(
+internal fun Bandeja(
     modifier: Modifier = Modifier,
     falta: Boolean = false,
     opcoes: @Composable RowScope.() -> Unit
@@ -588,7 +589,7 @@ private fun Bandeja(
 }
 
 @Composable
-private fun RowScope.Opcao(@StringRes texto: Int, marcada: Boolean, cor: Color, aoTocar: () -> Unit) {
+internal fun RowScope.Opcao(@StringRes texto: Int, marcada: Boolean, cor: Color, aoTocar: () -> Unit) {
     TextoDaOpcao(
         texto = texto,
         cor = if (marcada) Cores.Fundo else Cores.Texto,
@@ -639,19 +640,31 @@ private fun MudaOValor(
     }
 }
 
+/**
+ * Tocar em qualquer lugar da linha abre a escolha (decisão 112). "Trocar" lembra que dá para mudar o que já foi
+ * [escolhido]. Sem [aoTrocar], não há o que escolher, e a linha só mostra o valor.
+ */
 @Composable
-private fun LinhaComTrocar(
+internal fun LinhaComTrocar(
     @StringRes titulo: Int,
     valor: String,
     @StringRes descricaoDoTrocar: Int,
+    escolhido: Boolean = true,
     aoTrocar: (() -> Unit)?
 ) {
+    val descricao = stringResource(descricaoDoTrocar)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(CantoDaBandeja)
+            .background(Cores.Fundo)
             .border(1.dp, Cores.Borda, CantoDaBandeja)
+            .then(
+                if (aoTrocar == null) Modifier
+                else Modifier.clickable(onClickLabel = descricao, role = Role.Button, onClick = aoTrocar)
+            )
             .heightIn(min = 48.dp)
-            .padding(start = 14.dp, end = 10.dp),
+            .padding(horizontal = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -659,14 +672,20 @@ private fun LinhaComTrocar(
         Text(
             text = valor,
             modifier = Modifier.weight(1f),
+            color = if (escolhido) Cores.Texto else Cores.TextoSuave,
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        if (aoTrocar != null) {
-            val descricao = stringResource(descricaoDoTrocar)
-            Link(R.string.trocar, Modifier.semantics { contentDescription = descricao }, aoTrocar)
+        if (aoTrocar != null && escolhido) {
+            Text(
+                text = stringResource(R.string.trocar),
+                modifier = Modifier.semantics { contentDescription = descricao },
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                textDecoration = TextDecoration.Underline
+            )
         }
     }
 }
@@ -680,7 +699,7 @@ private fun ComErro(@StringRes erro: Int?, modifier: Modifier, conteudo: @Compos
 }
 
 @Composable
-private fun TextoDeErro(texto: String) {
+internal fun TextoDeErro(texto: String) {
     Text(
         text = texto,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -700,7 +719,7 @@ private fun textoDe(opcao: NecessidadeOuDesejo) = when (opcao) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PainelDeBaixo(
+internal fun PainelDeBaixo(
     @StringRes titulo: Int,
     aoFechar: () -> Unit,
     aviso: Aviso? = null,
@@ -726,7 +745,7 @@ private fun PainelDeBaixo(
                         fontSize = 20.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
-                    Link(R.string.fechar, aoTocar = aoFechar)
+                    BotaoDoAlto(R.string.fechar, aoFechar)
                 }
                 conteudo()
             }
@@ -878,7 +897,7 @@ private fun BotaoClaro(@StringRes texto: Int, modifier: Modifier, aoTocar: () ->
 
 /** Um botão embaixo do outro e do mesmo tamanho: lado a lado, os textos não cabem. O escuro é sempre o que não perde nada. */
 @Composable
-private fun Pergunta(
+internal fun Pergunta(
     @StringRes titulo: Int,
     @StringRes continuar: Int,
     @StringRes confirmar: Int,

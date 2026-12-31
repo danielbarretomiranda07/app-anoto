@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.anoto.app.dados.Anotacao
+import br.com.anoto.app.dados.Registro
 import kotlinx.coroutines.launch
 
 sealed interface Situacao {
@@ -14,12 +15,12 @@ sealed interface Situacao {
     data object Salvando : Situacao
     data object Falhou : Situacao
     data object NaoApagou : Situacao
-    data class Salvou(val anotacao: Anotacao) : Situacao
+    data class Salvou(val registro: Registro) : Situacao
     data object Apagou : Situacao
 }
 
-/** O que dá para desfazer: [antes] é a anotação como era antes de editar ou apagar. */
-data class Mudanca(val antes: Anotacao, val apagou: Boolean, val naoDesfez: Boolean = false) {
+/** O que dá para desfazer: [antes] é a anotação ou o valor inicial como era antes de editar ou apagar. */
+data class Mudanca(val antes: Registro, val apagou: Boolean, val naoDesfez: Boolean = false) {
     /** Há quantos milissegundos está na tela. Fica aqui para girar o celular não recomeçar a contagem. */
     var mostradaPor = 0L
 }
@@ -40,8 +41,8 @@ class Salvamento : ViewModel() {
     val ocupado
         get() = situacao == Situacao.Salvando || situacao is Situacao.Salvou || situacao == Situacao.Apagou
 
-    fun salvar(anotacao: Anotacao, gravar: suspend (Anotacao) -> Unit) =
-        fazer(Situacao.Salvou(anotacao), Situacao.Falhou) { gravar(anotacao) }
+    fun <T : Registro> salvar(registro: T, gravar: suspend (T) -> Unit) =
+        fazer(Situacao.Salvou(registro), Situacao.Falhou) { gravar(registro) }
 
     fun apagar(anotacao: Anotacao, apagar: suspend (Anotacao) -> Unit) =
         fazer(Situacao.Apagou, Situacao.NaoApagou) { apagar(anotacao) }
@@ -63,7 +64,7 @@ class Salvamento : ViewModel() {
         situacao = Situacao.Parado
     }
 
-    fun permitirDesfazer(antes: Anotacao, apagou: Boolean) {
+    fun permitirDesfazer(antes: Registro, apagou: Boolean) {
         mudanca = Mudanca(antes, apagou)
     }
 
@@ -71,7 +72,7 @@ class Salvamento : ViewModel() {
         mudanca = null
     }
 
-    fun desfazer(gravar: suspend (Anotacao) -> Unit) {
+    fun desfazer(gravar: suspend (Registro) -> Unit) {
         if (desfazendo) return
         val desfeita = mudanca ?: return
         mudanca = null
@@ -80,7 +81,7 @@ class Salvamento : ViewModel() {
             try {
                 gravar(desfeita.antes)
             } catch (_: SQLException) {
-                // Se a pessoa já mudou outra anotação, vale o "Desfazer" dela.
+                // Se a pessoa já mudou outra coisa, vale o "Desfazer" dela.
                 if (mudanca == null) mudanca = desfeita.copy(naoDesfez = true)
             } finally {
                 desfazendo = false
