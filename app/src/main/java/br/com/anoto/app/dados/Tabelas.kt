@@ -6,6 +6,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import br.com.anoto.app.dinheiro.SaldoDaConta
+import java.io.Serializable
 import java.time.LocalDate
 
 // Os nomes destas opções ficam gravados no banco: mudar um nome exige atualizar os dados já salvos.
@@ -30,7 +31,7 @@ data class Categoria(
     val ordem: Int
 )
 
-/** O valor é sempre positivo; o tipo diz se ele entra ou sai. */
+/** O valor é sempre positivo; o tipo diz se ele entra ou sai. `Serializable` para a edição continuar ao girar o celular. */
 @Entity(
     tableName = "anotacoes",
     foreignKeys = [
@@ -49,7 +50,7 @@ data class Anotacao(
     val necessidadeOuDesejo: NecessidadeOuDesejo? = null,
     /** `false` só no que é anterior ao Primeiro uso e já estava no valor inicial (decisões 073 e 074). */
     @ColumnInfo(defaultValue = "1") val mudaSaldo: Boolean = true
-)
+) : Serializable
 
 /** Tem uma única linha, criada ao terminar o Primeiro uso. */
 @Entity(

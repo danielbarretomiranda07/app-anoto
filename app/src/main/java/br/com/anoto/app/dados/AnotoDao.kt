@@ -72,6 +72,13 @@ abstract class AnotoDao {
         inserir(Configuracao(contaDeGastosId = principal, contaDeRendasId = principal, comecouEm = hoje))
     }
 
+    @Query("SELECT * FROM anotacoes WHERE id = :id")
+    abstract suspend fun anotacao(id: Long): Anotacao?
+
+    /** O número da próxima anotação. Nunca repete o de uma apagada, que ainda pode voltar pelo "Desfazer". */
+    @Query("SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'anotacoes'), 0) + 1")
+    abstract suspend fun proximoId(): Long
+
     /** Cria, edita ou, com o mesmo `id`, devolve uma anotação apagada (para desfazer). */
     @Transaction
     open suspend fun salvar(anotacao: Anotacao) {

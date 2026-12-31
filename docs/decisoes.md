@@ -361,6 +361,7 @@ Registro:
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
+- **Mudou em parte:** ao voltar para um tipo, o que estava marcado nele continua (084)
 - **Motivo (da recomendação):** custa 2 toques em um gasto e 1 em uma renda, mas evita erros que ninguém percebe. Os gastos frequentes continuam rápidos por Repetir com um toque.
 - **Outras opções:** já vir com a última categoria e a última necessidade ou desejo usadas; escolher só a categoria e o app marcar necessidade ou desejo de acordo com ela.
 
@@ -557,6 +558,7 @@ Registro:
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
+- **Mudou em parte:** a mensagem agora é "Não foi possível salvar. Tente de novo" (082)
 - **Motivo (da recomendação):** a pessoa entende o que houve e o que fazer, e nomes diferentes evitam confusão ao escolher a conta em Anotar.
 
 ### 058. Valores digitados da direita para a esquerda
@@ -652,6 +654,7 @@ Registro:
 
 - **Situação:** Validada
 - **Data da resposta:** 30/12/2026
+- **Mudou em parte:** ao voltar para um tipo, a categoria que estava marcada nele continua (084)
 - **Muda:** nenhuma decisão validada. Completa as decisões 038 e 063
 - **Data:** 30/12/2026
 - **Motivo:** a pessoa aceitou que o menu abra em Gasto, desde que dê para trocar para renda ali.
@@ -730,6 +733,7 @@ O teclado de números abre junto com Anotar e pode ser fechado, para a tela apar
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
+- **Mudou em parte:** ao editar, o teclado começa fechado (081)
 - **Motivo:** no celular, a linha do dia ficava escondida atrás do teclado.
 - **Outras opções:** fazer tudo caber com o teclado aberto; o texto "Fechar teclado" no lugar da setinha, que a pessoa achou estranho no celular.
 
@@ -816,3 +820,94 @@ Apagar é só pelo botão "Apagar", no alto, com "Desfazer" (029 e 042). Em uma 
 - **Data da resposta:** 30/12/2026
 - **Motivo:** ao editar, "Descartar" parece que vai apagar a anotação.
 - **Outras opções:** "Descartar as mudanças?", com "Descartar"; sair direto, sem perguntar.
+
+### 079. Mensagem depois de editar ou apagar
+
+Depois de editar, a mensagem é "Anotação corrigida". Depois de apagar, é "Anotação apagada", como no rascunho. As duas têm o botão "Desfazer". Tocar em Salvar sem ter mudado nada volta ao Início sem mensagem, porque não há o que desfazer. Completa as decisões 029 e 078.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Motivo:** não registrado
+
+### 080. Tempo do "Desfazer"
+
+"Desfazer" fica na tela por 5 segundos. Quem pediu ao Android, nas opções de acessibilidade, mais tempo para tocar nas mensagens recebe esse tempo. Girar o celular não recomeça a contagem, e ela espera enquanto o app está em segundo plano. Completa a decisão 029, que dizia só "alguns segundos".
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Motivo:** não registrado
+- **Outras opções:** 6 segundos, que era a recomendação.
+
+### 081. Teclado de números ao editar
+
+Ao editar uma anotação, o teclado de números começa fechado. Tocar no valor abre. Em uma anotação nova, ele continua abrindo junto com a tela.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 071
+- **Motivo (da recomendação):** a pessoa pode querer mudar só a categoria ou o dia.
+
+### 082. Mensagens de erro mais formais
+
+Quando algo falha, a mensagem é "Não foi possível salvar. Tente de novo", "Não foi possível apagar. Tente de novo" ou "Não foi possível desfazer. Tente de novo".
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 057
+- **Motivo:** a pessoa quer mensagens de erro mais formais.
+- **Outras opções:** "Não deu para salvar. Tente de novo" e parecidas.
+
+### 083. Teclado de números no Primeiro uso
+
+Os campos de dinheiro do Primeiro uso usam o teclado de números do app, o mesmo de Anotar, e não o do celular. O nome da conta continua com o teclado do celular.
+
+- **Abrir:** só ao tocar em um campo de dinheiro. A tela começa sem teclado.
+- **Fechar:** na setinha acima dos números ou no voltar do celular.
+- **"Começou com":** a correção do valor inicial, no pedaço 8 da 1A, funciona do mesmo jeito.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Motivo:** ao testar no celular, a pessoa notou que ali abria o teclado do celular, e não o do app.
+- **Outras opções:** manter o do celular, que era a recomendação.
+
+### 084. Trocar o tipo e voltar
+
+Uma anotação de gasto pode virar renda, e o contrário também. Cada tipo lembra o que estava marcado: ao trocar de Gasto para Renda e voltar, a categoria e a necessidade ou desejo continuam marcadas. Na primeira troca, o outro tipo vem sem nada marcado. Ao sair de uma anotação nova, o que ficou marcado no outro tipo também conta como preenchido, e o app pergunta "Descartar esta anotação?" (068). Vale para anotações novas e para a edição.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 038 e 064
+- **Motivo:** ao testar no celular, a pessoa trocou o tipo, voltou e perdeu o que já tinha escolhido.
+
+### 085. Destaque de Apagar e Cancelar
+
+No alto de Anotar, "Apagar" e "Cancelar" têm fundo cinza-claro e contorno fino, no lugar do texto sublinhado. Completa a decisão 042.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Motivo:** ao testar no celular, a pessoa achou que os dois precisavam de um pouco mais de destaque.
+
+### 086. Confirmar antes de apagar
+
+Tocar em "Apagar" abre a pergunta "Apagar esta anotação?", com "Continuar editando" e "Apagar". Só apaga depois da confirmação, e o "Desfazer" continua aparecendo por 5 segundos. Completa as decisões 029, 042 e 078.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Motivo:** ao testar no celular, a pessoa achou bom ter uma janela para confirmar.
+
+### 087. Teclado de números depois da descrição
+
+Em Anotar, tocar em "O que foi?" fecha o teclado de números. Ao terminar de escrever, ele continua fechado e só volta ao tocar no valor ou se faltar o valor ao salvar. O valor digitado não muda. Completa a decisão 071.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Motivo:** ao testar no celular, a pessoa estranhou o teclado abrir sozinho depois do "ok" da descrição.

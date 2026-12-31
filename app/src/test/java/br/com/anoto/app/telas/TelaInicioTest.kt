@@ -3,6 +3,9 @@ package br.com.anoto.app.telas
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -13,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import br.com.anoto.app.dados.Anotacao
 import br.com.anoto.app.dados.AnotacaoNaLista
@@ -121,6 +125,60 @@ class TelaInicioTest {
         mostra("8 de janeiro")
         tela.onNodeWithText("Ver menos").performScrollTo().performClick()
         tela.onNodeWithText("8 de janeiro").assertDoesNotExist()
+    }
+
+    @Test
+    fun desfazerFicaCincoSegundos() {
+        val antes = Anotacao(1, Tipo.Renda, 100, 1, 1, LocalDate.of(2027, 1, 2))
+        var mudanca by mutableStateOf<Mudanca?>(Mudanca(antes, apagou = true))
+        var desfez = 0
+        tela.mainClock.autoAdvance = false
+        tela.setContent {
+            AnotoTheme {
+                TelaInicio(
+                    listOf(SaldoDaConta(100)), emptyList(), emptyList(), LocalDate.of(2027, 1, 2),
+                    mudanca = mudanca, aoDesfazer = { desfez++ }, aoPassarOTempoDeDesfazer = { mudanca = null }
+                ) {}
+            }
+        }
+        tela.mainClock.advanceTimeBy(4_500)
+        tela.onNodeWithText("Anotação apagada").assertIsDisplayed()
+        tela.onNodeWithText("Desfazer").performClick()
+        tela.mainClock.advanceTimeByFrame()
+        assertEquals(1, desfez)
+        tela.mainClock.advanceTimeBy(1_000)
+        tela.onNodeWithText("Desfazer").assertDoesNotExist()
+    }
+
+    @Test
+    fun aContagemDoDesfazerEsperaEmSegundoPlanoENaoRecomecaAoGirar() {
+        val antes = Anotacao(1, Tipo.Renda, 100, 1, 1, LocalDate.of(2027, 1, 2))
+        val mudanca = Mudanca(antes, apagou = true)
+        var naTela by mutableStateOf(true)
+        var passou = 0
+        tela.mainClock.autoAdvance = false
+        tela.setContent {
+            AnotoTheme {
+                if (naTela) TelaInicio(
+                    listOf(SaldoDaConta(100)), emptyList(), emptyList(), LocalDate.of(2027, 1, 2),
+                    mudanca = mudanca, aoPassarOTempoDeDesfazer = { passou++ }
+                ) {}
+            }
+        }
+        tela.mainClock.advanceTimeBy(3_000)
+        tela.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        tela.mainClock.advanceTimeBy(20_000)
+        assertEquals(0, passou)
+        tela.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+
+        // A tela é refeita, como ao girar: só falta o resto do tempo.
+        naTela = false
+        tela.mainClock.advanceTimeBy(100)
+        naTela = true
+        tela.mainClock.advanceTimeBy(1_000)
+        assertEquals(0, passou)
+        tela.mainClock.advanceTimeBy(1_500)
+        assertEquals(1, passou)
     }
 
     @Test

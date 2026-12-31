@@ -34,7 +34,7 @@
     <string name="digite_valor">Digite o valor. Pode ser 0</string>
     <string name="nome_repetido">Você já tem uma conta com esse nome</string>
     <string name="valor_grande">O valor máximo é %1$s</string>
-    <string name="nao_salvou">Não deu para salvar. Tente de novo</string>
+    <string name="nao_salvou">Não foi possível salvar. Tente de novo</string>
 
     <!-- Início -->
     <string name="para_gastar">Para gastar</string>
@@ -61,6 +61,11 @@
     <string name="nao_muda_o_valor">Não muda o valor para gastar</string>
     <string name="ver_todas">Ver todas</string>
     <string name="valor_positivo">mais %1$s</string>
+    <string name="editar">Editar</string>
+    <string name="anotacao_corrigida">Anotação corrigida</string>
+    <string name="anotacao_apagada">Anotação apagada</string>
+    <string name="desfazer">Desfazer</string>
+    <string name="nao_desfez">Não foi possível desfazer. Tente de novo</string>
 
     <!-- Anotar -->
     <string name="cancelar">Cancelar</string>
@@ -104,4 +109,11 @@
     <string name="descartar_pergunta">Descartar esta anotação?</string>
     <string name="descartar">Descartar</string>
     <string name="continuar_anotando">Continuar anotando</string>
+    <string name="editar_anotacao">Editar anotação</string>
+    <string name="apagar">Apagar</string>
+    <string name="apagar_pergunta">Apagar esta anotação?</string>
+    <string name="nao_apagou">Não foi possível apagar. Tente de novo</string>
+    <string name="sair_sem_salvar_pergunta">Sair sem salvar as mudanças?</string>
+    <string name="continuar_editando">Continuar editando</string>
+    <string name="sair_sem_salvar">Sair sem salvar</string>
 </resources>

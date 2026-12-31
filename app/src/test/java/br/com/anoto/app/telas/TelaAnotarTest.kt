@@ -5,11 +5,15 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -50,17 +54,23 @@ class TelaAnotarTest {
     private val salvas = mutableListOf<Anotacao>()
     private var saiu = 0
     private var concluiu = 0
+    private val apagadas = mutableListOf<Anotacao>()
+    private var apagou = 0
+    private val lanche = Anotacao(9, Tipo.Gasto, 1_000, 3, 2, hoje.minusDays(1), "Lanche", NecessidadeOuDesejo.Desejo)
 
     private fun abrir(
         tipo: Tipo = Tipo.Gasto,
         contas: List<ContaComSaldo> = listOf(bancoA, bancoB, soGuardado),
         inicio: LocalDate = hoje.minusDays(9),
+        editando: Anotacao? = null,
+        apagar: suspend () -> Unit = {},
         salvar: suspend () -> Unit = {}
     ) = girar.setContent {
         AnotoTheme {
             TelaAnotar(
                 tipo, contas, categorias, Configuracao(contaDeGastosId = 1, contaDeRendasId = 1, comecouEm = inicio), hoje,
-                salvamento = salvamento, gravar = { salvas += it; salvar() }, aoSair = { saiu++ }, aoSalvar = { concluiu++ }
+                salvamento = salvamento, gravar = { salvas += it; salvar() }, aoSair = { saiu++ }, aoSalvar = { concluiu++ },
+                editando = editando, apagar = { apagadas += it; apagar() }, aoApagar = { apagou++ }
             )
         }
     }
@@ -73,6 +83,9 @@ class TelaAnotarTest {
     private fun voltar() = tela.runOnUiThread { tela.activity.onBackPressedDispatcher.onBackPressed() }
 
     private fun fecharTeclado() = tela.onNodeWithContentDescription("Fechar teclado").performClick()
+
+    private fun confirmarApagar() =
+        tela.onNode(hasText("Apagar") and hasAnyAncestor(isDialog())).performClick()
 
     private fun preencherGasto() {
         tocar("1")
@@ -290,6 +303,148 @@ class TelaAnotarTest {
     }
 
     @Test
+    fun editarAbrePreenchidoESemTeclado() {
+        abrir(editando = lanche)
+        mostra("Editar anotação")
+        mostra("R$\u00A010,00")
+        mostra("Lanche")
+        mostra("Banco B")
+        mostra("Ontem")
+        tela.onNodeWithText("Casa").assertIsSelected()
+        tela.onNodeWithText("Desejo").assertIsSelected()
+        naoMostra("7")
+        tocar("R$\u00A010,00")
+        tocar("5")
+        tocar("Salvar")
+        tela.runOnIdle {
+            assertEquals(listOf(lanche.copy(valor = 10_005)), salvas)
+            assertEquals(1, concluiu)
+        }
+    }
+
+    @Test
+    fun editarSemMudarNadaSaiDireto() {
+        abrir(editando = lanche)
+        tocar("Cancelar")
+        voltar()
+        tocar("Salvar")
+        tela.runOnIdle {
+            assertEquals(3, saiu)
+            assertEquals(emptyList<Anotacao>(), salvas)
+        }
+    }
+
+    @Test
+    fun trocarOTipoEVoltarMantemAsEscolhas() {
+        abrir(editando = lanche)
+        rolarETocar("Renda")
+        tela.onNodeWithText("Extra").assertIsNotSelected()
+        // Girar o celular no meio da troca também não perde nada.
+        girar.emulateSavedInstanceStateRestore()
+        rolarETocar("Gasto")
+        tela.onNodeWithText("Casa").assertIsSelected()
+        tela.onNodeWithText("Desejo").assertIsSelected()
+        tocar("Cancelar")
+        tela.runOnIdle { assertEquals(1, saiu) }
+    }
+
+    @Test
+    fun sairDaEdicaoComMudancaPergunta() {
+        abrir(editando = lanche)
+        rolarETocar("Necessidade")
+        voltar()
+        mostra("Sair sem salvar as mudanças?")
+        naoMostra("Descartar")
+        tocar("Continuar editando")
+        tela.onNodeWithText("Necessidade").assertIsSelected()
+        tocar("Cancelar")
+        tocar("Sair sem salvar")
+        tela.runOnIdle {
+            assertEquals(1, saiu)
+            assertEquals(emptyList<Anotacao>(), salvas)
+        }
+    }
+
+    @Test
+    fun apagarSoExisteAoEditar() {
+        abrir()
+        naoMostra("Apagar")
+    }
+
+    @Test
+    fun apagarPedeConfirmacao() {
+        abrir(editando = lanche)
+        tocar("Apagar")
+        mostra("Apagar esta anotação?")
+        girar.emulateSavedInstanceStateRestore()
+        tocar("Continuar editando")
+        naoMostra("Apagar esta anotação?")
+        tela.runOnIdle { assertEquals(emptyList<Anotacao>(), apagadas) }
+        tocar("Apagar")
+        confirmarApagar()
+        tela.runOnIdle {
+            assertEquals(listOf(lanche), apagadas)
+            assertEquals(1, apagou)
+        }
+    }
+
+    @Test
+    fun girarEnquantoApagaNaoApagaDeNovo() {
+        val terminou = CompletableDeferred<Unit>()
+        abrir(editando = lanche, apagar = { terminou.await() })
+        // Apaga a que está salva, mesmo com mudanças não salvas na tela.
+        rolarETocar("Necessidade")
+        tocar("Apagar")
+        confirmarApagar()
+        girar.emulateSavedInstanceStateRestore()
+        tocar("Apagar")
+        naoMostra("Apagar esta anotação?")
+        terminou.complete(Unit)
+        tela.runOnIdle {
+            assertEquals(listOf(lanche), apagadas)
+            assertEquals(1, apagou)
+            assertEquals(0, concluiu)
+        }
+    }
+
+    @Test
+    fun erroAoApagarAvisaENaoFicaParaAProxima() {
+        abrir(editando = lanche, apagar = { throw SQLException("sem espaço") })
+        tocar("Apagar")
+        confirmarApagar()
+        mostra("Não foi possível apagar. Tente de novo")
+        tocar("Cancelar")
+        tela.runOnIdle {
+            assertEquals(0, apagou)
+            assertEquals(1, saiu)
+            assertEquals(Situacao.Parado, salvamento.situacao)
+        }
+    }
+
+    @Test
+    fun escolhaFeitaNoOutroTipoTambemPerguntaAntesDeSair() {
+        abrir()
+        rolarETocar("Alimentação")
+        rolarETocar("Renda")
+        tocar("Cancelar")
+        mostra("Descartar esta anotação?")
+        tela.runOnIdle { assertEquals(0, saiu) }
+    }
+
+    @Test
+    fun depoisDaDescricaoOTecladoDeNumerosSoVoltaAoTocarNoValor() {
+        abrir()
+        tocar("5")
+        val descricao = tela.onNodeWithContentDescription("O que foi? (opcional)")
+        descricao.performScrollTo().performClick()
+        naoMostra("7")
+        descricao.performImeAction()
+        naoMostra("7")
+        tocar("R$\u00A00,05")
+        mostra("7")
+    }
+
+    @Test
     fun tocarDuasVezesSalvaUmaSo() {
         abrir { awaitCancellation() }
         preencherGasto()
@@ -339,7 +494,7 @@ class TelaAnotarTest {
         abrir { throw SQLException("sem espaço") }
         preencherGasto()
         tocar("Salvar")
-        mostra("Não deu para salvar. Tente de novo")
+        mostra("Não foi possível salvar. Tente de novo")
         mostra("R$\u00A012,00")
         tocar("Salvar")
         tela.runOnIdle { assertEquals(2, salvas.size); assertEquals(0, concluiu) }

@@ -1,7 +1,9 @@
 package br.com.anoto.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -28,14 +30,55 @@ class AnotarPeloInicioTest {
     private fun tocar(texto: String) = tela.onNodeWithText(texto).performClick()
     private fun rolarETocar(texto: String) = tela.onNodeWithText(texto).performScrollTo().performClick()
 
-    @Test
-    fun gastoERendaMudamOSaldoEAparecemNoInicio() {
+    private fun comecar() {
         esperar("Começar")
         tela.onNodeWithContentDescription("Qual conta você mais usa?").performTextInput("Banco A")
         tela.onNodeWithContentDescription("Quanto você tem nela agora?").performTextInput("15000")
         tocar("Começar")
-
         esperar("Gastei")
+    }
+
+    @Test
+    fun editarApagarEDesfazerPeloInicio() {
+        comecar()
+        tocar("Gastei")
+        listOf("1", "0", "00").forEach(::tocar)
+        rolarETocar("Alimentação")
+        rolarETocar("Desejo")
+        tocar("Salvar")
+        esperar("R$\u00A0140,00")
+
+        tocar("Alimentação")
+        esperar("Editar anotação")
+        // Girar o celular continua na edição da mesma anotação.
+        tela.activityRule.scenario.recreate()
+        esperar("Editar anotação")
+        tocar("R$\u00A010,00")
+        tocar("00")
+        tocar("Salvar")
+        esperar("-R$\u00A0850,00")
+        tela.onNodeWithText("Anotação corrigida").assertIsDisplayed()
+        tocar("Desfazer")
+        esperar("R$\u00A0140,00")
+        tela.onNodeWithText("Desfazer").assertDoesNotExist()
+
+        tocar("Alimentação")
+        esperar("Editar anotação")
+        tocar("Apagar")
+        tela.onNode(hasText("Apagar") and hasAnyAncestor(isDialog())).performClick()
+        esperar("Anotação apagada")
+        esperar("Começou com")
+        // O "Desfazer" continua na tela ao girar o celular.
+        tela.activityRule.scenario.recreate()
+        esperar("Desfazer")
+        tocar("Desfazer")
+        esperar("R$\u00A0140,00")
+        tela.onNodeWithText("Hoje, desejo").assertIsDisplayed()
+    }
+
+    @Test
+    fun gastoERendaMudamOSaldoEAparecemNoInicio() {
+        comecar()
         tocar("Gastei")
         listOf("1", "0", "00").forEach(::tocar)
         rolarETocar("Alimentação")

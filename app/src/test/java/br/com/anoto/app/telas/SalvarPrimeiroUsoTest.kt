@@ -42,7 +42,7 @@ class SalvarPrimeiroUsoTest {
     fun erroAoSalvarAvisaEPermiteTentarDeNovo() {
         abrirPreenchida { throw SQLException("sem espaço") }
         comecar()
-        tela.onNodeWithText("Não deu para salvar. Tente de novo").assertExists()
+        tela.onNodeWithText("Não foi possível salvar. Tente de novo").assertExists()
         tela.onNodeWithText("Banco A").assertExists()
         comecar()
         tela.runOnIdle { assertEquals(2, vezes) }

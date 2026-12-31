@@ -16,3 +16,14 @@ Anote aqui as ideias novas. Elas só entram no [plano](plano-anoto.md) entre uma
     - As parcelas futuras aparecem só na tela Cartão (decisão 010). Elas passariam a aparecer também aqui?
     - O que o topo mostra em outro mês? O valor para gastar é o de agora, e o de um mês futuro seria só uma previsão.
     - Os gastos no crédito dependem do cartão, que só entra na etapa 3.
+
+- **Modo claro e modo escuro** (31/12/2026): uma opção no app para escolher entre claro e escuro.
+  - **A decidir antes:**
+    - Hoje o app fica sempre claro na 1A, mesmo com o celular no modo escuro (decisão 048). A opção teria só "Claro" e "Escuro" ou também "Igual ao celular"?
+    - O vermelho de gastar e o azul de receber são escuros e quase somem em um fundo escuro. Quais seriam os tons no modo escuro?
+    - A opção ficaria no menu lateral, que só entra na 1C?
+
+- **Telas de tamanhos diferentes, como tablet** (31/12/2026): o app se ajusta a telas maiores, em vez de só esticar.
+  - **A decidir antes:**
+    - Em tela grande, basta deixar o conteúdo centralizado, com largura máxima, ou mostrar duas partes lado a lado, como a lista e a anotação aberta?
+    - Vale também para o celular deitado e para os que dobram?

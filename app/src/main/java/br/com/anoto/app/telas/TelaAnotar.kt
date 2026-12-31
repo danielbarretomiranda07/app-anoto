@@ -97,9 +97,12 @@ private val AlturaParaTecladoFixo = 520.dp
 
 fun corDoTipo(tipo: Tipo) = if (tipo == Tipo.Gasto) Cores.Gastar else Cores.Receber
 
-private enum class Painel { Categorias, Contas, Dias, Calendario, Descartar }
+private enum class Painel { Categorias, Contas, Dias, Calendario, Descartar, Apagar }
 
-/** Responde "O que entrou ou saiu agora?" (decisões 019, 033, 038, 041, 042, 046, 053, 058, 064, 068 e 069). */
+/**
+ * Responde "O que entrou ou saiu agora?" (decisões 019, 033, 038, 041, 042, 046, 053, 058, 064, 068, 069, 078, 081 e 086).
+ * Com [editando], abre preenchida e com a opção Apagar.
+ */
 @Composable
 fun TelaAnotar(
     tipoInicial: Tipo,
@@ -110,10 +113,13 @@ fun TelaAnotar(
     salvamento: Salvamento,
     gravar: suspend (Anotacao) -> Unit,
     aoSair: () -> Unit,
-    aoSalvar: (Anotacao) -> Unit
+    aoSalvar: (Anotacao) -> Unit,
+    editando: Anotacao? = null,
+    apagar: suspend (Anotacao) -> Unit = {},
+    aoApagar: () -> Unit = {}
 ) {
     val foco = LocalFocusManager.current
-    var estado by rememberSaveable { mutableStateOf(AnotacaoDigitada(tipoInicial)) }
+    var estado by rememberSaveable { mutableStateOf(editando?.let { digitada(it, configuracao) } ?: AnotacaoDigitada(tipoInicial)) }
     var painel by rememberSaveable { mutableStateOf<Painel?>(null) }
     val situacao = salvamento.situacao
 
@@ -121,6 +127,9 @@ fun TelaAnotar(
         if (situacao is Situacao.Salvou) {
             salvamento.limpar()
             aoSalvar(situacao.anotacao)
+        } else if (situacao == Situacao.Apagou) {
+            salvamento.limpar()
+            aoApagar()
         }
     }
 
@@ -134,11 +143,16 @@ fun TelaAnotar(
         foco.clearFocus()
         painel = novo
     }
+    fun sairSemPerguntar() {
+        salvamento.limpar()
+        aoSair()
+    }
     fun sair() {
+        val perdeAlgo = editando?.let { estado.mudou(it, configuracao) } ?: estado.temAlgoPreenchido
         when {
             salvamento.ocupado -> Unit
-            estado.temAlgoPreenchido -> abrir(Painel.Descartar)
-            else -> aoSair()
+            perdeAlgo -> abrir(Painel.Descartar)
+            else -> sairSemPerguntar()
         }
     }
     fun tentarSalvar() {
@@ -146,7 +160,9 @@ fun TelaAnotar(
         when {
             salvamento.ocupado -> Unit
             !estado.pronta(configuracao) -> mudar(estado.mostrarOQueFalta())
-            else -> salvamento.salvar(estado.paraAnotacao(configuracao, hoje), gravar)
+            // Nada mudou: não há o que salvar nem desfazer.
+            editando != null && !estado.mudou(editando, configuracao) -> sairSemPerguntar()
+            else -> salvamento.salvar(estado.paraAnotacao(configuracao, hoje).copy(id = editando?.id ?: 0), gravar)
         }
     }
 
@@ -156,8 +172,17 @@ fun TelaAnotar(
     // Gasto e renda mexem só na parte "para gastar" (decisão 041).
     val comParaGastar = contas.filter { it.saldo.paraGastar != null }
     Conteudo(
-        estado, doTipo, comParaGastar, configuracao, hoje, situacao == Situacao.Falhou,
-        ::mudar, ::abrir, ::sair, ::tentarSalvar
+        estado, doTipo, comParaGastar, configuracao, hoje,
+        erro = when (situacao) {
+            Situacao.Falhou -> R.string.nao_salvou
+            Situacao.NaoApagou -> R.string.nao_apagou
+            else -> null
+        },
+        aoMudar = ::mudar,
+        aoAbrir = ::abrir,
+        aoSair = ::sair,
+        aoSalvar = ::tentarSalvar,
+        aoApagar = { if (!salvamento.ocupado) abrir(Painel.Apagar) }.takeIf { editando != null }
     )
 
     val fechar = { painel = null }
@@ -184,10 +209,17 @@ fun TelaAnotar(
             mudar(estado.copy(dia = it))
             fechar()
         }
-        Painel.Descartar -> PerguntaDeDescartar(aoContinuar = fechar, aoDescartar = {
-            salvamento.limpar()
-            aoSair()
-        })
+        // Ao editar, "Descartar" pareceria apagar a anotação (decisão 078).
+        Painel.Descartar ->
+            if (editando == null) Pergunta(
+                R.string.descartar_pergunta, R.string.continuar_anotando, R.string.descartar, fechar, ::sairSemPerguntar
+            ) else Pergunta(
+                R.string.sair_sem_salvar_pergunta, R.string.continuar_editando, R.string.sair_sem_salvar, fechar, ::sairSemPerguntar
+            )
+        Painel.Apagar -> Pergunta(R.string.apagar_pergunta, R.string.continuar_editando, R.string.apagar, fechar) {
+            fechar()
+            editando?.let { salvamento.apagar(it, apagar) }
+        }
         null -> Unit
     }
 }
@@ -200,11 +232,13 @@ private fun Conteudo(
     contas: List<ContaComSaldo>,
     configuracao: Configuracao,
     hoje: LocalDate,
-    naoSalvou: Boolean,
+    @StringRes erro: Int?,
     aoMudar: (AnotacaoDigitada) -> Unit,
     aoAbrir: (Painel) -> Unit,
     aoSair: () -> Unit,
-    aoSalvar: () -> Unit
+    aoSalvar: () -> Unit,
+    /** `null` em uma anotação nova. */
+    aoApagar: (() -> Unit)?
 ) {
     val foco = LocalFocusManager.current
     val aviso = rememberAviso()
@@ -214,8 +248,13 @@ private fun Conteudo(
     val verNecessidade = remember { BringIntoViewRequester() }
     val verDia = remember { BringIntoViewRequester() }
     var escrevendo by remember { mutableStateOf(false) }
-    var tecladoAberto by rememberSaveable { mutableStateOf(true) }
+    var tecladoAberto by rememberSaveable { mutableStateOf(aoApagar == null) }
     val mostrarTeclado = tecladoAberto && !escrevendo
+    val aoEscrever = { focado: Boolean ->
+        escrevendo = focado
+        // Não volta sozinho quando a pessoa termina de escrever: só ao tocar no valor (decisão 087).
+        if (focado) tecladoAberto = false
+    }
     val abrirTeclado = {
         foco.clearFocus()
         tecladoAberto = true
@@ -224,7 +263,7 @@ private fun Conteudo(
     // Fica por cima do voltar da tela: primeiro fecha o teclado, depois sai (decisão 068).
     BackHandler(enabled = mostrarTeclado) { tecladoAberto = false }
 
-    // Ao fechar o teclado do celular, o de números volta.
+    // Ao fechar o teclado do celular, a descrição deixa de estar em uso.
     val tecladoDoCelular = WindowInsets.isImeVisible
     LaunchedEffect(tecladoDoCelular) { if (!tecladoDoCelular && escrevendo) foco.clearFocus() }
 
@@ -242,8 +281,9 @@ private fun Conteudo(
     }
 
     // O que aparece embaixo do dia não pode ficar escondido atrás do teclado.
+    val diaAoAbrir = remember { estado.dia }
     LaunchedEffect(estado.dia) {
-        if (estado.dia != null) {
+        if (estado.dia != diaAoAbrir) {
             withFrameNanos {}
             verDia.bringIntoView()
         }
@@ -252,7 +292,7 @@ private fun Conteudo(
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         val tecladoFixo = maxHeight >= AlturaParaTecladoFixo
         Column {
-            Cabecalho(aoSair)
+            Cabecalho(aoSair, aoApagar)
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -271,7 +311,7 @@ private fun Conteudo(
                 }
                 Valor(estado, Modifier.bringIntoViewRequester(verValor), abrirTeclado.takeUnless { mostrarTeclado })
                 if (!tecladoFixo && mostrarTeclado) Teclado(estado, aoMudar) { tecladoAberto = false }
-                Descricao(estado.descricao, { escrevendo = it }) { aoMudar(estado.copy(descricao = it)) }
+                Descricao(estado.descricao, aoEscrever) { aoMudar(estado.copy(descricao = it)) }
                 ComErro(
                     erro = R.string.escolha_categoria.takeIf { estado.mostrarErros && estado.faltaCategoria },
                     modifier = Modifier.bringIntoViewRequester(verCategoria)
@@ -330,7 +370,7 @@ private fun Conteudo(
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 if (tecladoFixo && mostrarTeclado) Teclado(estado, aoMudar) { tecladoAberto = false }
-                if (naoSalvou) TextoDeErro(stringResource(R.string.nao_salvou))
+                if (erro != null) TextoDeErro(stringResource(erro))
                 Button(
                     onClick = aoSalvar,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
@@ -345,18 +385,39 @@ private fun Conteudo(
 }
 
 @Composable
-private fun Cabecalho(aoSair: () -> Unit) {
+private fun Cabecalho(aoSair: () -> Unit, aoApagar: (() -> Unit)?) {
     Row(
-        modifier = Modifier.padding(start = 20.dp, end = 16.dp, top = 8.dp),
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = stringResource(R.string.anotar),
+            text = stringResource(if (aoApagar == null) R.string.anotar else R.string.editar_anotacao),
             modifier = Modifier.weight(1f).semantics { heading() },
-            fontSize = 20.sp,
-            fontWeight = FontWeight.ExtraBold
+            // Diminui um pouco em celular estreito, para caber ao lado dos botões.
+            autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 20.sp),
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1
         )
-        Link(R.string.cancelar, aoTocar = aoSair)
+        if (aoApagar != null) BotaoDoAlto(R.string.apagar, aoApagar)
+        BotaoDoAlto(R.string.cancelar, aoSair)
+    }
+}
+
+/** Um fundo suave destaca o botão sem competir com Salvar (decisão 085). */
+@Composable
+private fun BotaoDoAlto(@StringRes texto: Int, aoTocar: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .clip(CantoDaBandeja)
+            .background(Cores.FundoSuave)
+            .border(1.dp, Cores.Borda, CantoDaBandeja)
+            .clickable(role = Role.Button, onClick = aoTocar)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(stringResource(texto), fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 
@@ -795,16 +856,22 @@ private fun BotaoClaro(@StringRes texto: Int, modifier: Modifier, aoTocar: () ->
     }
 }
 
+/** Um botão embaixo do outro e do mesmo tamanho: lado a lado, os textos não cabem. O escuro é sempre o que não perde nada. */
 @Composable
-private fun PerguntaDeDescartar(aoContinuar: () -> Unit, aoDescartar: () -> Unit) {
+private fun Pergunta(
+    @StringRes titulo: Int,
+    @StringRes continuar: Int,
+    @StringRes confirmar: Int,
+    aoContinuar: () -> Unit,
+    aoConfirmar: () -> Unit
+) {
     AlertDialog(
         onDismissRequest = aoContinuar,
-        title = { Text(stringResource(R.string.descartar_pergunta), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold) },
-        // Um embaixo do outro e do mesmo tamanho: lado a lado, os textos não cabem.
+        title = { Text(stringResource(titulo), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold) },
         confirmButton = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                BotaoEscuro(R.string.continuar_anotando, Modifier.fillMaxWidth(), aoContinuar)
-                BotaoClaro(R.string.descartar, Modifier.fillMaxWidth(), aoDescartar)
+                BotaoEscuro(continuar, Modifier.fillMaxWidth(), aoContinuar)
+                BotaoClaro(confirmar, Modifier.fillMaxWidth(), aoConfirmar)
             }
         }
     )

@@ -126,6 +126,41 @@ class AnotoBancoTest {
     }
 
     @Test
+    fun proximoIdNaoRepeteODeUmaApagada() = runBlocking {
+        comecar()
+        assertEquals(1L, dao.proximoId())
+        val nova = gasto(1_000).copy(id = dao.proximoId())
+        // Salvar a mesma de novo não cria outra.
+        repeat(2) { salvar(nova) }
+        assertEquals(listOf(nova), dao.anotacoes().first())
+        dao.apagar(nova)
+        assertEquals(null, dao.anotacao(nova.id))
+        assertEquals(nova.id + 1, dao.proximoId())
+    }
+
+    @Test
+    fun trocarODiaAoEditarEDesfazerRefazemOSaldo() = runBlocking {
+        comecar()
+        salvar(gasto(1_000, hoje))
+        val salva = dao.anotacoes().first().single()
+        assertEquals(12_000L, livre())
+
+        // Agendada, só conta quando o dia chegar; ao voltar para hoje, conta de novo.
+        salvar(salva.copy(dia = hoje.plusDays(1)))
+        assertEquals(13_000L, livre())
+        salvar(salva)
+        assertEquals(12_000L, livre())
+
+        val antiga = salva.copy(dia = inicio.minusDays(1), mudaSaldo = false)
+        salvar(antiga)
+        assertEquals(13_000L, livre())
+        dao.apagar(antiga)
+        salvar(antiga)
+        assertEquals(listOf(antiga), dao.anotacoes().first())
+        assertEquals(13_000L, livre())
+    }
+
+    @Test
     fun trocarContaOuTipoAoEditarRefazOSaldo() = runBlocking {
         comecar()
         salvar(gasto(1_000))

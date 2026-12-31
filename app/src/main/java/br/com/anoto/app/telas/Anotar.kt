@@ -22,9 +22,16 @@ data class AnotacaoDigitada(
     val dia: LocalDate? = null,
     /** Resposta a "Muda o valor para gastar?", que só vale para dias anteriores ao Primeiro uso. */
     val mudaSaldo: Boolean? = null,
+    /** O que estava marcado no outro tipo, para voltar se a pessoa trocar de novo (decisão 084). */
+    val doOutroTipo: Marcadas = Marcadas(),
     val mostrarErros: Boolean = false,
     val tentativas: Int = 0
 ) : Serializable {
+    data class Marcadas(
+        val categoriaId: Long? = null,
+        val necessidadeOuDesejo: NecessidadeOuDesejo? = null
+    ) : Serializable
+
     private val centavos get() = lerCentavos(valor)
 
     /** O valor vazio ou zero só avisa ao salvar; o valor máximo avisa já ao digitar. */
@@ -42,18 +49,37 @@ data class AnotacaoDigitada(
     fun pronta(configuracao: Configuracao) =
         erroNoValor == null && !faltaCategoria && !faltaNecessidadeOuDesejo && !faltaMudaSaldo(configuracao)
 
-    /** Sair só pergunta se algo disto se perder (decisão 068). */
+    /** Sair só pergunta se algo disto se perder, inclusive o que ficou marcado no outro tipo (decisões 068 e 084). */
     val temAlgoPreenchido
-        get() = valor.any { it != '0' } || descricao.isNotBlank() || categoriaId != null || necessidadeOuDesejo != null
+        get() = valor.any { it != '0' } || descricao.isNotBlank() || categoriaId != null ||
+            necessidadeOuDesejo != null || doOutroTipo != Marcadas()
+
+    /** Ao editar, sair só pergunta se algo ficou diferente do que está salvo (decisão 078). */
+    fun mudou(salva: Anotacao, configuracao: Configuracao) =
+        comparavel(configuracao) != digitada(salva, configuracao).comparavel(configuracao)
+
+    private fun comparavel(configuracao: Configuracao) = copy(
+        descricao = descricao.trim(),
+        mudaSaldo = mudaSaldo.takeIf { antesDoComeco(configuracao) },
+        doOutroTipo = Marcadas(),
+        mostrarErros = false,
+        tentativas = 0
+    )
 
     fun digitar(tecla: String) = copy(valor = soDigitos(valor + tecla))
 
     fun apagarNumero() = copy(valor = valor.dropLast(1))
 
-    /** As categorias de gasto e de renda são outras; o resto continua (decisão 038). */
+    /** As categorias de gasto e de renda são outras, e cada tipo lembra as suas; o resto continua (decisões 038 e 084). */
     fun trocarTipo(novo: Tipo) =
         if (novo == tipo) this
-        else copy(tipo = novo, categoriaId = null, necessidadeOuDesejo = null, mostrarErros = false)
+        else copy(
+            tipo = novo,
+            categoriaId = doOutroTipo.categoriaId,
+            necessidadeOuDesejo = doOutroTipo.necessidadeOuDesejo,
+            doOutroTipo = Marcadas(categoriaId, necessidadeOuDesejo),
+            mostrarErros = false
+        )
 
     fun mostrarOQueFalta() = copy(mostrarErros = true, tentativas = tentativas + 1)
 
@@ -74,3 +100,16 @@ data class AnotacaoDigitada(
         mudaSaldo = if (antesDoComeco(configuracao)) requireNotNull(mudaSaldo) else true
     )
 }
+
+/** Para editar: abre com o que foi salvo (decisão 038). */
+fun digitada(salva: Anotacao, configuracao: Configuracao) = AnotacaoDigitada(
+    tipo = salva.tipo,
+    valor = salva.valor.toString(),
+    descricao = salva.descricao.orEmpty(),
+    categoriaId = salva.categoriaId,
+    necessidadeOuDesejo = salva.necessidadeOuDesejo,
+    contaId = salva.contaId,
+    dia = salva.dia,
+    // Nos outros dias ninguém respondeu: se o dia mudar para antes do começo, é preciso escolher (decisão 074).
+    mudaSaldo = salva.mudaSaldo.takeIf { salva.dia < configuracao.comecouEm }
+)

@@ -1,6 +1,6 @@
 # Plano do app Anotô
 
-Atualizado em 30 de dezembro de 2026. O que ainda é sugestão está marcado como proposta.
+Atualizado em 31 de dezembro de 2026. O que ainda é sugestão está marcado como proposta.
 
 [Telas e logo](telas-anoto.html) (baixe e abra no navegador). As versões anteriores ficam em [antigo](antigo/).
 
@@ -49,16 +49,18 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 - **Telas:** o rascunho é o ponto de partida e pode mudar durante a criação.
 - **Dados de cada anotação:** cada uma, fora os ajustes de Acertar saldo, tem tipo, categoria, descrição, data, valor, conta e, nos gastos, necessidade ou desejo. A data já vem como hoje e pode ser trocada por qualquer dia. Em um dia anterior ao Primeiro uso, o app pergunta "Muda o valor para gastar?", porque ela pode já estar no valor informado no começo. Em um dia futuro, só muda o valor quando o dia chegar; até lá, aparece no Início em "Agendadas", embaixo de "Últimas anotações", com as 3 mais próximas e "Ver mais" se houver outras. A descrição é opcional; sem ela, aparece o nome da categoria.
 - **Trocar o tipo em Anotar:** o seletor "Gasto | Renda | Guardar" fica no alto da tela. O tipo escolhido aparece em vermelho ou azul, e o valor acompanha a cor.
-- **Escolhas em Anotar:** em uma anotação nova, a categoria e a necessidade ou desejo não vêm marcadas. Salvar sem escolher não salva nem apaga nada: o app destaca o que falta, com uma frase como "Escolha a categoria". Trocar entre Gasto e Renda desmarca a categoria e mantém o resto. Editar e Repetir com um toque já vêm preenchidos.
-- **Sair de Anotar sem salvar:** em uma anotação nova, "Cancelar" e o voltar do celular fazem o mesmo. Sem nada preenchido, saem direto. Com valor, descrição, categoria ou necessidade ou desejo preenchidos, o app pergunta "Descartar esta anotação?", com "Continuar anotando" e "Descartar". Com uma lista ou o teclado de números aberto, o voltar do celular só fecha a lista ou o teclado.
-- **Sair da edição sem salvar:** se algo mudou, o app pergunta "Sair sem salvar as mudanças?", com "Continuar editando" e "Sair sem salvar", e a anotação continua como estava. Se nada mudou, sai direto. Apagar é só pelo botão "Apagar".
+- **Escolhas em Anotar:** em uma anotação nova, a categoria e a necessidade ou desejo não vêm marcadas. Salvar sem escolher não salva nem apaga nada: o app destaca o que falta, com uma frase como "Escolha a categoria". Ao trocar entre Gasto e Renda, cada tipo lembra a categoria e a necessidade ou desejo que estavam marcadas nele, e o resto continua. Editar e Repetir com um toque já vêm preenchidos.
+- **Sair de Anotar sem salvar:** em uma anotação nova, "Cancelar" e o voltar do celular fazem o mesmo. Sem nada preenchido, saem direto. Com valor, descrição, categoria ou necessidade ou desejo preenchidos, mesmo que no outro tipo, o app pergunta "Descartar esta anotação?", com "Continuar anotando" e "Descartar". Com uma lista ou o teclado de números aberto, o voltar do celular só fecha a lista ou o teclado.
+- **Sair da edição sem salvar:** se algo mudou, o app pergunta "Sair sem salvar as mudanças?", com "Continuar editando" e "Sair sem salvar", e a anotação continua como estava. Se nada mudou, sai direto. Apagar é só pelo botão "Apagar", que antes pergunta "Apagar esta anotação?", com "Continuar editando" e "Apagar".
 - **Depois de salvar:** o app volta ao Início atualizado e mostra uma mensagem curta, que some sozinha, como "Gasto anotado" ou "Renda anotada". Se o dia não for hoje, a mensagem diz qual é, como "Gasto de ontem anotado" ou "Gasto agendado para 5 de janeiro".
 - **Adicionar categoria:** no fim da lista completa de categorias, em Anotar, aparece em cinza, com "Em breve", até a 1C.
-- **Teclado de números em Anotar:** abre junto com a tela e pode ser fechado na setinha acima dos números ou no voltar do celular. Tocar no valor abre de novo.
+- **Teclado de números em Anotar:** em uma anotação nova, abre junto com a tela; ao editar, começa fechado. Escrever a descrição também fecha, e ele não volta sozinho. Pode ser fechado na setinha acima dos números ou no voltar do celular. Tocar no valor abre de novo.
+- **Teclado de números no Primeiro uso:** é o mesmo de Anotar, com a setinha para fechar. Só abre ao tocar em um campo de dinheiro. Vale também para corrigir "Começou com".
 - **Início sem anotações:** a lista mostra "Começou com" e o valor para gastar informado no Primeiro uso, até a primeira anotação que não seja agendada.
-- **Data e Apagar em Anotar:** a data fica em uma linha "Hoje" com "Trocar", junto da conta. Ao trocar, há os atalhos "Ontem", "Hoje" e "Amanhã", nessa ordem, além de "Outro dia". Apagar fica no alto, só ao editar. A tela rola em celulares pequenos, com Salvar sempre visível.
+- **Data e Apagar em Anotar:** a data fica em uma linha "Hoje" com "Trocar", junto da conta. Ao trocar, há os atalhos "Ontem", "Hoje" e "Amanhã", nessa ordem, além de "Outro dia". Apagar fica no alto, ao lado de Cancelar, só ao editar. Os dois têm um fundo cinza-claro. A tela rola em celulares pequenos, com Salvar sempre visível.
 - **Origem dos valores e palavras simples:** cada tela mostra de onde veio cada valor importante e usa palavras do dia a dia. No Início, "Reserva, não é para gastar" aparece embaixo de "Guardado".
-- **Corrigir e apagar:** toda anotação pode ser editada ou apagada, com opção de desfazer. Tocar em uma anotação abre Anotar preenchido, com a opção Apagar. Depois de editar ou apagar, aparece "Desfazer" por alguns segundos. "Ver todas", no Início, abre uma lista simples com todas as anotações, com as agendadas no alto, em uma parte separada. Apagar uma compra parcelada apaga também as parcelas dela.
+- **Corrigir e apagar:** toda anotação pode ser editada ou apagada, com opção de desfazer. Tocar em uma anotação abre Anotar preenchido, com a opção Apagar. Depois de editar ou apagar, aparece "Anotação corrigida" ou "Anotação apagada", com "Desfazer", por 5 segundos, ou mais para quem pediu isso nas opções de acessibilidade do Android. Salvar sem mudar nada volta ao Início sem mensagem. "Ver todas", no Início, abre uma lista simples com todas as anotações, com as agendadas no alto, em uma parte separada. Apagar uma compra parcelada apaga também as parcelas dela.
+- **Quando algo falha:** a mensagem é "Não foi possível salvar. Tente de novo", e o mesmo para apagar e desfazer.
 - **Valores digitados:** os números entram da direita para a esquerda, como nos apps de banco: "12" vira R$ 0,12, e "1200" vira R$ 12,00. O app coloca a vírgula e os pontos sozinho. Cada valor pode ir até R$ 999.999.999,99; se passar disso, o aviso aparece já ao digitar. Gasto e renda precisam ser maiores que zero; uma conta pode começar com R$ 0,00.
 - **Virada de mês e de ano:** o saldo continua de um mês para o outro, inclusive na virada do ano. Nada zera.
 - **Base do app:** Android nativo (feito só para Android, com as ferramentas do próprio sistema), porque o app precisa de autorização do Android para ler as notificações. Os dados ficam no celular, guardados com o Room (a ferramenta do próprio Android para isso), para funcionar sem internet. A cópia automática do Android fica desligada; até o backup da etapa 4, quem perder ou trocar o celular perde as anotações.
@@ -151,7 +153,8 @@ Um pedaço por vez, cada um testado no celular antes do próximo.
 - [x] 4. **Primeiro uso:** uma ou mais contas, guardado e conta negativa. Cada conta em um bloco cinza-claro, com avisos simples no que faltar.
 - [x] 5. **Início:** topo com uma cor para cada situação, Guardado, botões "Gastei" e "Recebi", menu de baixo e "Em breve".
 - [x] 6. **Anotar:** gasto e renda, "Mais", qualquer dia e troca de conta, com teclado de números que fecha e pergunta antes de descartar. As últimas anotações e as agendadas aparecem no Início.
-- [ ] 7. **Corrigir:** editar, apagar e desfazer.
+- [x] 7. **Corrigir:** editar, apagar com confirmação e desfazer.
+- [ ] Antes do 8: **teclado do app no Primeiro uso** (decisão 083).
 - [ ] 8. **Ver todas**, com a linha "Começou com".
 - [ ] 9. **Repetir com um toque.**
 - [ ] 10. **Conferência final** com o revisor, antes do último commit da 1A, e com o guardião, antes de começar a 1B.

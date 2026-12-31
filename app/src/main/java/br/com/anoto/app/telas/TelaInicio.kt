@@ -40,17 +40,21 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -59,7 +63,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import br.com.anoto.app.R
+import br.com.anoto.app.dados.Anotacao
 import br.com.anoto.app.dados.AnotacaoNaLista
 import br.com.anoto.app.dados.Tipo
 import br.com.anoto.app.dinheiro.SaldoDaConta
@@ -70,11 +77,18 @@ import br.com.anoto.app.dinheiro.situacaoDoLivre
 import br.com.anoto.app.dinheiro.totalGuardado
 import br.com.anoto.app.ui.theme.AnotoTheme
 import br.com.anoto.app.ui.theme.Cores
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 
 private const val AGENDADAS_VISIVEIS = 3
+private const val TEMPO_DO_DESFAZER = 5_000L
+private const val PASSO_DO_DESFAZER = 100L
 
-/** Responde "Quanto posso gastar?" (decisões 003, 016, 017, 026, 039, 061, 063 e 066). [anotado] confirma o que acabou de ser salvo (069). */
+/**
+ * Responde "Quanto posso gastar?" (decisões 003, 016, 017, 026, 039, 061, 063 e 066).
+ * [anotado] confirma o que acabou de ser salvo (069), e [mudanca], o que foi editado ou apagado (029, 079 e 080).
+ */
 @Composable
 fun TelaInicio(
     contas: List<SaldoDaConta>,
@@ -82,6 +96,10 @@ fun TelaInicio(
     agendadas: List<AnotacaoNaLista>,
     hoje: LocalDate,
     anotado: String? = null,
+    mudanca: Mudanca? = null,
+    aoDesfazer: () -> Unit = {},
+    aoPassarOTempoDeDesfazer: () -> Unit = {},
+    aoEditar: (Anotacao) -> Unit = {},
     aoAnotar: (Tipo) -> Unit
 ) {
     val aviso = rememberAviso()
@@ -105,18 +123,72 @@ fun TelaInicio(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     BotoesDeAnotar(aoAnotar)
-                    UltimasAnotacoes(ultimas, livre, hoje, emBreve)
-                    if (agendadas.isNotEmpty()) Agendadas(agendadas, hoje)
+                    UltimasAnotacoes(ultimas, livre, hoje, emBreve, aoEditar)
+                    if (agendadas.isNotEmpty()) Agendadas(agendadas, hoje, aoEditar)
                     Guardado(totalGuardado(contas))
                 }
             }
-            AvisoCurto(aviso, Modifier.align(Alignment.BottomCenter))
+            Column(Modifier.align(Alignment.BottomCenter), horizontalAlignment = Alignment.CenterHorizontally) {
+                AvisoCurto(aviso, Modifier)
+                if (mudanca != null) Desfazer(mudanca, aoDesfazer, aoPassarOTempoDeDesfazer, lados)
+            }
         }
         MenuDeBaixo(
             aoAnotar = { aoAnotar(Tipo.Gasto) },
             emBreve = emBreve,
             modifier = Modifier.windowInsetsPadding(bordas.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
         )
+    }
+}
+
+@Composable
+private fun Desfazer(mudanca: Mudanca, aoDesfazer: () -> Unit, aoPassarOTempo: () -> Unit, modifier: Modifier) {
+    val acessibilidade = LocalAccessibilityManager.current
+    val ciclo = LocalLifecycleOwner.current.lifecycle
+    val passouOTempo by rememberUpdatedState(aoPassarOTempo)
+    LaunchedEffect(mudanca) {
+        // Quem pediu ao Android mais tempo para tocar nas mensagens recebe esse tempo.
+        val tempo = acessibilidade
+            ?.calculateRecommendedTimeoutMillis(TEMPO_DO_DESFAZER, containsText = true, containsControls = true)
+            ?: TEMPO_DO_DESFAZER
+        while (mudanca.mostradaPor < tempo) {
+            // Com o app em segundo plano, a contagem espera.
+            ciclo.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
+            delay(PASSO_DO_DESFAZER)
+            mudanca.mostradaPor += PASSO_DO_DESFAZER
+        }
+        passouOTempo()
+    }
+    Row(
+        modifier = modifier
+            .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
+            .fillMaxWidth()
+            .background(Cores.Texto, RoundedCornerShape(12.dp))
+            .padding(start = 18.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stringResource(
+                when {
+                    mudanca.naoDesfez -> R.string.nao_desfez
+                    mudanca.apagou -> R.string.anotacao_apagada
+                    else -> R.string.anotacao_corrigida
+                }
+            ),
+            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            color = Cores.Fundo,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Box(
+            modifier = Modifier
+                .clickable(role = Role.Button, onClick = aoDesfazer)
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 12.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(stringResource(R.string.desfazer), color = Cores.Fundo, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+        }
     }
 }
 
@@ -232,7 +304,13 @@ private fun RowScope.BotaoDeAnotar(@StringRes nome: Int, tipo: Tipo, aoAnotar: (
 
 /** "Ver todas" fica cinza até o pedaço 8 da 1A. Sem anotações, o valor para gastar ainda é o do Primeiro uso (072). */
 @Composable
-private fun UltimasAnotacoes(ultimas: List<AnotacaoNaLista>, livre: Long, hoje: LocalDate, emBreve: () -> Unit) {
+private fun UltimasAnotacoes(
+    ultimas: List<AnotacaoNaLista>,
+    livre: Long,
+    hoje: LocalDate,
+    emBreve: () -> Unit,
+    aoEditar: (Anotacao) -> Unit
+) {
     Column {
         Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -253,13 +331,13 @@ private fun UltimasAnotacoes(ultimas: List<AnotacaoNaLista>, livre: Long, hoje: 
             }
         }
         if (ultimas.isEmpty()) ComecouCom(livre)
-        ultimas.forEach { LinhaDaAnotacao(it, hoje) }
+        ultimas.forEach { LinhaDaAnotacao(it, hoje, aoEditar) }
     }
 }
 
 /** Ainda não mudaram o valor para gastar: contam quando o dia chegar (decisões 073 e 074). */
 @Composable
-private fun Agendadas(agendadas: List<AnotacaoNaLista>, hoje: LocalDate) {
+private fun Agendadas(agendadas: List<AnotacaoNaLista>, hoje: LocalDate, aoEditar: (Anotacao) -> Unit) {
     var todas by rememberSaveable { mutableStateOf(false) }
     Column {
         Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -282,7 +360,7 @@ private fun Agendadas(agendadas: List<AnotacaoNaLista>, hoje: LocalDate) {
                 }
             }
         }
-        agendadas.take(if (todas) agendadas.size else AGENDADAS_VISIVEIS).forEach { LinhaDaAnotacao(it, hoje) }
+        agendadas.take(if (todas) agendadas.size else AGENDADAS_VISIVEIS).forEach { LinhaDaAnotacao(it, hoje, aoEditar) }
     }
 }
 
@@ -306,15 +384,20 @@ private fun ComecouCom(valor: Long) {
     HorizontalDivider(color = Cores.Borda)
 }
 
+/** Tocar abre a anotação para corrigir ou apagar (decisão 029). */
 @Composable
-private fun LinhaDaAnotacao(item: AnotacaoNaLista, hoje: LocalDate) {
+private fun LinhaDaAnotacao(item: AnotacaoNaLista, hoje: LocalDate, aoEditar: (Anotacao) -> Unit) {
     val anotacao = item.anotacao
     val gasto = anotacao.tipo == Tipo.Gasto
     val valor = formatarReais(anotacao.valor)
     // O leitor de tela costuma pular os sinais.
     val valorFalado = stringResource(if (gasto) R.string.valor_negativo else R.string.valor_positivo, valor)
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics(mergeDescendants = true) {},
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = stringResource(R.string.editar), role = Role.Button) { aoEditar(anotacao) }
+            .heightIn(min = 48.dp)
+            .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

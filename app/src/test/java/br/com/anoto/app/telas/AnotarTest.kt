@@ -62,10 +62,17 @@ class AnotarTest {
     }
 
     @Test
-    fun trocarOTipoDesmarcaACategoriaEMantemOResto() {
+    fun trocarOTipoLembraOQueEstavaMarcadoEmCadaUm() {
         val renda = gasto.trocarTipo(Tipo.Renda)
-        assertEquals(gasto.copy(tipo = Tipo.Renda, categoriaId = null, necessidadeOuDesejo = null), renda)
-        assertTrue(renda.trocarTipo(Tipo.Gasto).faltaNecessidadeOuDesejo)
+        assertNull(renda.categoriaId)
+        assertNull(renda.necessidadeOuDesejo)
+        assertEquals(listOf(gasto.valor, gasto.descricao, gasto.contaId, gasto.dia), listOf(renda.valor, renda.descricao, renda.contaId, renda.dia))
+
+        val comCategoria = renda.copy(categoriaId = 12)
+        assertNull(comCategoria.paraAnotacao(configuracao, hoje).necessidadeOuDesejo)
+        val deVolta = comCategoria.trocarTipo(Tipo.Gasto)
+        assertEquals(gasto.paraAnotacao(configuracao, hoje), deVolta.paraAnotacao(configuracao, hoje))
+        assertEquals(12L, deVolta.trocarTipo(Tipo.Renda).categoriaId)
         assertSame(gasto, gasto.trocarTipo(Tipo.Gasto))
     }
 
@@ -77,6 +84,7 @@ class AnotarTest {
         assertTrue(nova.digitar("5").temAlgoPreenchido)
         assertTrue(nova.copy(descricao = "a").temAlgoPreenchido)
         assertTrue(nova.copy(categoriaId = 1).temAlgoPreenchido)
+        assertTrue(nova.copy(categoriaId = 1).trocarTipo(Tipo.Renda).temAlgoPreenchido)
         assertTrue(nova.copy(necessidadeOuDesejo = NecessidadeOuDesejo.Desejo).temAlgoPreenchido)
     }
 
@@ -92,6 +100,42 @@ class AnotarTest {
             simples.paraAnotacao(configuracao, hoje)
         )
         assertEquals(2L, simples.trocarTipo(Tipo.Renda).contaEscolhida(configuracao))
+    }
+
+    @Test
+    fun editarAbreComOQueFoiSalvoESoMudaSeAPessoaMudar() {
+        val salva = gasto.paraAnotacao(configuracao, hoje).copy(id = 7)
+        val aberta = digitada(salva, configuracao)
+        assertTrue(aberta.pronta(configuracao))
+        assertEquals(salva, aberta.paraAnotacao(configuracao, hoje).copy(id = 7))
+        assertFalse(aberta.mudou(salva, configuracao))
+        assertFalse(aberta.copy(descricao = "Lanche ").mostrarOQueFalta().mudou(salva, configuracao))
+        assertFalse(aberta.digitar("5").apagarNumero().mudou(salva, configuracao))
+        assertTrue(aberta.digitar("5").mudou(salva, configuracao))
+        assertTrue(aberta.copy(dia = hoje).mudou(salva, configuracao))
+        assertTrue(aberta.copy(contaId = 1).mudou(salva, configuracao))
+        assertTrue(aberta.trocarTipo(Tipo.Renda).mudou(salva, configuracao))
+        assertFalse(aberta.trocarTipo(Tipo.Renda).trocarTipo(Tipo.Gasto).mudou(salva, configuracao))
+
+        // A resposta sobre o saldo só conta em dias anteriores ao Primeiro uso.
+        assertFalse(aberta.copy(mudaSaldo = false).mudou(salva, configuracao))
+        val antiga = salva.copy(dia = configuracao.comecouEm.minusDays(1), mudaSaldo = false)
+        assertFalse(digitada(antiga, configuracao).mudou(antiga, configuracao))
+        assertTrue(digitada(antiga, configuracao).copy(mudaSaldo = true).mudou(antiga, configuracao))
+    }
+
+    @Test
+    fun editarParaAntesDoPrimeiroUsoPedeAResposta() {
+        val antes = configuracao.comecouEm.minusDays(1)
+        val comum = gasto.paraAnotacao(configuracao, hoje)
+        assertTrue(comum.mudaSaldo)
+        val movida = digitada(comum, configuracao).copy(dia = antes)
+        assertTrue(movida.faltaMudaSaldo(configuracao))
+        assertFalse(movida.pronta(configuracao))
+        // A que já era antiga abre com a resposta que a pessoa deu.
+        listOf(true, false).forEach {
+            assertEquals(it, digitada(comum.copy(dia = antes, mudaSaldo = it), configuracao).mudaSaldo)
+        }
     }
 
     @Test
