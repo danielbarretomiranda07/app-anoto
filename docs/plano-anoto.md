@@ -51,7 +51,7 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 - **Trocar o tipo em Anotar:** o seletor "Gasto | Renda | Guardar" fica no alto da tela. O tipo escolhido aparece em vermelho ou azul, e o valor acompanha a cor.
 - **Escolhas em Anotar:** em uma anotação nova, a categoria e a necessidade ou desejo não vêm marcadas. Salvar sem escolher não salva nem apaga nada: o app destaca o que falta, com uma frase como "Escolha a categoria". Trocar entre Gasto e Renda desmarca a categoria e mantém o resto. Editar e Repetir com um toque já vêm preenchidos.
 - **Sair de Anotar sem salvar:** em uma anotação nova, "Cancelar" e o voltar do celular fazem o mesmo. Sem nada preenchido, saem direto. Com valor, descrição, categoria ou necessidade ou desejo preenchidos, o app pergunta "Descartar esta anotação?", com "Continuar anotando" e "Descartar". Com uma lista ou o teclado de números aberto, o voltar do celular só fecha a lista ou o teclado.
-- **Depois de salvar:** o app volta ao Início atualizado e mostra uma mensagem curta, que some sozinha, como "Gasto anotado" ou "Renda anotada". Se o dia não for hoje, a mensagem diz qual é, como "Gasto de ontem anotado".
+- **Depois de salvar:** o app volta ao Início atualizado e mostra uma mensagem curta, que some sozinha, como "Gasto anotado" ou "Renda anotada". Se o dia não for hoje, a mensagem diz qual é, como "Gasto de ontem anotado" ou "Gasto agendado para 5 de janeiro".
 - **Adicionar categoria:** no fim da lista completa de categorias, em Anotar, aparece em cinza, com "Em breve", até a 1C.
 - **Teclado de números em Anotar:** abre junto com a tela e pode ser fechado na setinha acima dos números ou no voltar do celular. Tocar no valor abre de novo.
 - **Início sem anotações:** a lista mostra "Começou com" e o valor para gastar informado no Primeiro uso, até a primeira anotação que não seja agendada.
@@ -157,7 +157,12 @@ Um pedaço por vez, cada um testado no celular antes do próximo.
 
 ## Em aberto
 
-- **Antes da 1B:** em uma conta adicionada depois do Primeiro uso, a partir de que dia dá para anotar? Se for desde o Primeiro uso, um gasto antigo pode ser descontado de novo do saldo informado.
+- **Antes da 1B:** em uma conta adicionada depois do Primeiro uso, o app pergunta "Muda o valor para gastar?" para dias anteriores à criação dela? Sem isso, um gasto antigo pode ser descontado de novo do saldo informado.
+- **Antes da 1B:** renomear, esconder e definir as partes e a conta principal entram na 1B ou na 1C? Este plano põe na 1C, no menu lateral, e o rascunho mostra na tela Conta, da 1B.
+- **Antes do pedaço 7:** ao editar uma anotação e tocar em "Cancelar", o app pergunta antes de descartar as mudanças?
+- **Antes do pedaço 8:** as agendadas aparecem em "Ver todas"? Se sim, separadas ou misturadas por data?
+- **Antes do pedaço 8:** ao corrigir "Começou com", como informar que a conta começou devendo?
+- **Antes da etapa 2:** a sugestão automática de categoria está aprovada (decisão 025)? Ela sugere também necessidade ou desejo?
 - **Antes da etapa 3:** entre o fechamento e o pagamento, a fatura fechada continua descontada do valor para gastar? Hoje a regra só fala da fatura aberta.
 - Juntar exemplos de avisos de cada banco, sempre sem nomes nem dados pessoais, para ensinar o app a ler.
 - Definir se o app precisa de dinheiro de terceiros e se a reserva de emergência fica separada da de investimento.

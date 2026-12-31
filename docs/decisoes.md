@@ -84,6 +84,7 @@ Algumas já vêm prontas, e cada pessoa pode criar outras de gasto e de renda.
 A soma das partes "para gastar", menos a fatura aberta do cartão.
 
 - **Situação:** Validada
+- **Mudou em parte:** o nome no app é "Para gastar" (061)
 - **Data:** 30/12/2026
 - **Motivo:** não registrado
 
@@ -363,7 +364,7 @@ Registro:
 
 ### 039. Cinza-escuro do topo do Início
 
-O topo do Início usa `#4a515b`, com texto branco, quando o livre para gastar está zerado ou negativo. Completa a decisão 003.
+O topo do Início usa `#4a515b`, com texto branco, quando o livre para gastar está zerado ou negativo. "Ver contas" e as três barrinhas, enquanto estiverem "Em breve", usam `#c3c7cd`. Completa a decisão 003.
 
 - **Situação:** Validada
 - **Mudou em parte:** vale só para o livre zerado; no negativo, o topo é terracota (066)
@@ -596,7 +597,7 @@ O título "Livre para gastar" sai do app. O valor negativo aparece com o sinal d
 Registro:
 
 - **Situação:** Validada
-- **Muda:** 003 e 043 (saem as palavras "Passou R$ X"), 049 (sai a frase "Suas contas somam menos que zero"), 026 e 059 (muda a frase de "Guardado")
+- **Muda:** 003 e 043 (saem as palavras "Passou R$ X"), 049 (sai a frase "Suas contas somam menos que zero"), 026 e 059 (muda a frase de "Guardado") e 009 (muda o nome "Livre para gastar")
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
 - **Motivo:** a pessoa achou "Passou" e "Livre para gastar" ruins e pediu textos diferentes para as três situações.
