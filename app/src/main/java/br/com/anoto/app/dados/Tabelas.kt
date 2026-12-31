@@ -84,6 +84,9 @@ data class Configuracao(
 )
 
 /** Uma anotação pronta para aparecer em uma lista. */
-data class AnotacaoNaLista(@Embedded val anotacao: Anotacao, val categoria: String)
+data class AnotacaoNaLista(@Embedded val anotacao: Anotacao, val categoria: String) {
+    /** Sem descrição, vale o nome da categoria. */
+    val nome get() = anotacao.descricao ?: categoria
+}
 
 data class ContaComSaldo(val id: Long, val nome: String, @Embedded val saldo: SaldoDaConta)

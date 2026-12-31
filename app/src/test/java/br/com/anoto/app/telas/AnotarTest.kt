@@ -42,6 +42,33 @@ class AnotarTest {
     }
 
     @Test
+    fun repetirTrazTudoMenosODia() {
+        val ultima = Anotacao(
+            9, Tipo.Gasto, 1_250, 3, 4, configuracao.comecouEm.minusDays(1), "Lanche", NecessidadeOuDesejo.Desejo, mudaSaldo = false
+        )
+        val nova = repetida(ultima, configuracao)
+        assertTrue(nova.pronta(configuracao))
+        assertEquals(ultima.copy(id = 0, dia = hoje, mudaSaldo = true), nova.paraAnotacao(configuracao, hoje))
+        assertEquals("", repetida(ultima.copy(descricao = null), configuracao).descricao)
+    }
+
+    @Test
+    fun repetirSoPerguntaAoSairSeMudouOQueVeio() {
+        val ultima = Anotacao(9, Tipo.Gasto, 1_250, 3, 4, hoje.minusDays(1), "Lanche", NecessidadeOuDesejo.Desejo)
+        val nova = repetida(ultima, configuracao)
+        listOf(
+            nova, nova.copy(contaId = 1), nova.copy(dia = hoje.minusDays(2)), nova.copy(descricao = "Lanche "),
+            nova.trocarTipo(Tipo.Renda), nova.trocarTipo(Tipo.Renda).trocarTipo(Tipo.Gasto), nova.mostrarOQueFalta()
+        ).forEach { assertFalse("$it", it.mudouOQueRepetiu(ultima)) }
+        listOf(
+            nova.digitar("0"), nova.copy(descricao = ""), nova.copy(categoriaId = 5),
+            nova.copy(necessidadeOuDesejo = NecessidadeOuDesejo.Necessidade),
+            nova.trocarTipo(Tipo.Renda).copy(categoriaId = 12),
+            nova.trocarTipo(Tipo.Renda).copy(categoriaId = 12).trocarTipo(Tipo.Gasto)
+        ).forEach { assertTrue("$it", it.mudouOQueRepetiu(ultima)) }
+    }
+
+    @Test
     fun soGastoPedeNecessidadeOuDesejo() {
         assertTrue(gasto.pronta(configuracao))
         assertFalse(gasto.copy(categoriaId = null).pronta(configuracao))

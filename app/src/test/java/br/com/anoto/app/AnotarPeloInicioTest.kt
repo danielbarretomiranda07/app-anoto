@@ -82,6 +82,44 @@ class AnotarPeloInicioTest {
     }
 
     @Test
+    fun repetirComUmToqueAnotaDeNovo() {
+        comecar()
+        repeat(2) {
+            tocar("Gastei")
+            listOf("1", "0", "00").forEach(::tocar)
+            tela.onNodeWithContentDescription("O que foi? (opcional)").performScrollTo().performTextInput("Lanche")
+            rolarETocar("Alimentação")
+            rolarETocar("Desejo")
+            tela.onNodeWithText("Repetir com um toque").assertDoesNotExist()
+            tocar("Salvar")
+            esperar("Gastei")
+        }
+        esperar("R$\u00A0130,00")
+        esperar("Repetir com um toque")
+
+        val botao = hasText("Lanche") and hasText("R$\u00A010,00")
+        // Cancelar não salva nada nem pergunta.
+        tela.onNode(botao).performClick()
+        tocar("Cancelar")
+        esperar("R$\u00A0130,00")
+
+        tela.onNode(botao).performClick()
+        // Girar o celular continua com tudo preenchido.
+        tela.activityRule.scenario.recreate()
+        esperar("Salvar")
+        tela.onNodeWithText("Lanche").assertExists()
+        tela.onNodeWithText("Salvar").performClick()
+        esperar("R$\u00A0120,00")
+        tela.onNodeWithText("Gasto anotado").assertIsDisplayed()
+        tela.onNode(botao).assertIsDisplayed()
+
+        // A próxima anotação nova volta a abrir vazia.
+        tocar("Gastei")
+        tela.onNodeWithText("Lanche").assertDoesNotExist()
+        tela.onNodeWithText("OK").assertExists()
+    }
+
+    @Test
     fun gastoERendaMudamOSaldoEAparecemNoInicio() {
         comecar()
         tocar("Gastei")

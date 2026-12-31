@@ -100,7 +100,7 @@ private enum class Painel { Categorias, Contas, Dias, Calendario, Descartar, Apa
 
 /**
  * Responde "O que entrou ou saiu agora?" (decisões 019, 033, 038, 041, 042, 046, 053, 058, 064, 068, 069, 078, 081, 086, 088, 090 e 091).
- * Com [editando], abre preenchida e com a opção Apagar.
+ * Com [editando], abre preenchida e com a opção Apagar. Com [repetindo], é uma nova já preenchida (014, 035 e 118).
  */
 @Composable
 fun TelaAnotar(
@@ -114,11 +114,20 @@ fun TelaAnotar(
     aoSair: () -> Unit,
     aoSalvar: (Anotacao) -> Unit,
     editando: Anotacao? = null,
+    repetindo: Anotacao? = null,
     apagar: suspend (Anotacao) -> Unit = {},
     aoApagar: () -> Unit = {}
 ) {
     val foco = LocalFocusManager.current
-    var estado by rememberSaveable { mutableStateOf(editando?.let { digitada(it, configuracao) } ?: AnotacaoDigitada(tipoInicial)) }
+    var estado by rememberSaveable {
+        mutableStateOf(
+            when {
+                editando != null -> digitada(editando, configuracao)
+                repetindo != null -> repetida(repetindo, configuracao)
+                else -> AnotacaoDigitada(tipoInicial)
+            }
+        )
+    }
     var painel by rememberSaveable { mutableStateOf<Painel?>(null) }
     val situacao = salvamento.situacao
 
@@ -147,7 +156,11 @@ fun TelaAnotar(
         aoSair()
     }
     fun sair() {
-        val perdeAlgo = editando?.let { estado.mudou(it, configuracao) } ?: estado.temAlgoPreenchido
+        val perdeAlgo = when {
+            editando != null -> estado.mudou(editando, configuracao)
+            repetindo != null -> estado.mudouOQueRepetiu(repetindo)
+            else -> estado.temAlgoPreenchido
+        }
         when {
             salvamento.ocupado -> Unit
             perdeAlgo -> abrir(Painel.Descartar)
@@ -172,6 +185,8 @@ fun TelaAnotar(
     val comParaGastar = contas.filter { it.saldo.paraGastar != null }
     Conteudo(
         estado, doTipo, comParaGastar, configuracao, hoje,
+        // Já preenchida, "Salvar" fica logo à vista (decisões 081 e 118).
+        abreComTeclado = editando == null && repetindo == null,
         erro = when (situacao) {
             Situacao.Falhou -> R.string.nao_salvou
             Situacao.NaoApagou -> R.string.nao_apagou
@@ -234,6 +249,7 @@ private fun Conteudo(
     contas: List<ContaComSaldo>,
     configuracao: Configuracao,
     hoje: LocalDate,
+    abreComTeclado: Boolean,
     @StringRes erro: Int?,
     aoMudar: (AnotacaoDigitada) -> Unit,
     aoAbrir: (Painel) -> Unit,
@@ -252,7 +268,7 @@ private fun Conteudo(
     val irParaDescricao = remember { FocusRequester() }
     var escrevendo by remember { mutableStateOf(false) }
     var esperandoTeclado by remember { mutableStateOf(false) }
-    var tecladoAberto by rememberSaveable { mutableStateOf(aoApagar == null) }
+    var tecladoAberto by rememberSaveable { mutableStateOf(abreComTeclado) }
     val mostrarTeclado = tecladoAberto && !escrevendo
     val aoEscrever = { focado: Boolean ->
         escrevendo = focado

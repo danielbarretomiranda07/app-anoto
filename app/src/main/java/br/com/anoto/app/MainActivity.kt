@@ -40,7 +40,9 @@ import br.com.anoto.app.telas.TelaInicio
 import br.com.anoto.app.telas.TelaPrimeiroUso
 import br.com.anoto.app.telas.TelaVerTodas
 import br.com.anoto.app.telas.esperaParaConferirODia
+import br.com.anoto.app.telas.gastosParaRepetir
 import br.com.anoto.app.telas.mensagemDeAnotado
+import br.com.anoto.app.telas.primeiroDiaParaRepetir
 import br.com.anoto.app.ui.theme.AnotoTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -96,6 +98,9 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
     val contas by remember(hoje) { dao.contasComSaldo(hoje) }.collectAsState(null, Dispatchers.Main)
     val ultimas by remember(hoje) { dao.ultimasAnotacoes(3, hoje) }.collectAsState(null, Dispatchers.Main)
     val agendadas by remember(hoje) { dao.agendadas(hoje) }.collectAsState(null, Dispatchers.Main)
+    val repetir by remember(hoje) {
+        dao.gastosEntre(primeiroDiaParaRepetir(hoje), hoje).map { gastosParaRepetir(it, hoje) }
+    }.collectAsState(null, Dispatchers.Main)
     val categorias by remember {
         combine(dao.categorias(Tipo.Gasto), dao.categorias(Tipo.Renda)) { gasto, renda -> gasto + renda }
     }.collectAsState(null, Dispatchers.Main)
@@ -121,6 +126,8 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
     var anotando by rememberSaveable { mutableStateOf<Tipo?>(null) }
     /** A anotação aberta para corrigir, ou `null` em uma nova. */
     var editando by rememberSaveable { mutableStateOf<Anotacao?>(null) }
+    /** O gasto que preencheu uma anotação nova, em Repetir com um toque. */
+    var repetindo by rememberSaveable { mutableStateOf<Anotacao?>(null) }
     /** Reservado ao abrir uma anotação nova: salvar de novo a mesma não cria outra. */
     var novoId by rememberSaveable { mutableStateOf<Long?>(null) }
     var anotado by remember { mutableStateOf<String?>(null) }
@@ -130,10 +137,11 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
      */
     var abertura by rememberSaveable { mutableIntStateOf(0) }
 
-    fun abrir(tipo: Tipo, anotacao: Anotacao? = null) {
+    fun abrir(tipo: Tipo, anotacao: Anotacao? = null, repetida: Anotacao? = null) {
         anotado = null
         salvamento.esquecerMudanca()
         editando = anotacao
+        repetindo = repetida
         novoId = null
         abertura++
         anotando = tipo
@@ -242,6 +250,8 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
             ultimas = ultimas ?: return,
             agendadas = agendadas ?: return,
             hoje = hoje,
+            repetir = repetir ?: return,
+            aoRepetir = { abrir(it.tipo, repetida = it) },
             anotado = anotado,
             mudanca = salvamento.mudanca,
             aoDesfazer = { salvamento.desfazer { dao.devolver(it) } },
@@ -270,6 +280,7 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
                     anotando = null
                 },
                 editando = editando,
+                repetindo = repetindo,
                 apagar = { dao.apagar(it) },
                 aoApagar = {
                     editando?.let { salvamento.permitirDesfazer(it, apagou = true) }

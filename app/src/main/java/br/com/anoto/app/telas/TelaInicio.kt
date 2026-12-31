@@ -85,7 +85,7 @@ private const val TEMPO_DO_DESFAZER = 5_000L
 private const val PASSO_DO_DESFAZER = 100L
 
 /**
- * Responde "Quanto posso gastar?" (decisões 003, 016, 017, 026, 039, 061, 063 e 066).
+ * Responde "Quanto posso gastar?" (decisões 003, 016, 017, 026, 035, 039, 061, 063, 066 e 118).
  * [anotado] confirma o que acabou de ser salvo (069), e [mudanca], o que foi editado ou apagado (029, 079 e 080).
  */
 @Composable
@@ -94,6 +94,8 @@ fun TelaInicio(
     ultimas: List<AnotacaoNaLista>,
     agendadas: List<AnotacaoNaLista>,
     hoje: LocalDate,
+    repetir: List<AnotacaoNaLista> = emptyList(),
+    aoRepetir: (Anotacao) -> Unit = {},
     anotado: String? = null,
     mudanca: Mudanca? = null,
     aoDesfazer: () -> Unit = {},
@@ -123,6 +125,7 @@ fun TelaInicio(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     BotoesDeAnotar(aoAnotar)
+                    if (repetir.isNotEmpty()) RepetirComUmToque(repetir, aoRepetir)
                     UltimasAnotacoes(ultimas, livre, hoje, { aoVerTodas(Secao.JaAconteceram) }, aoEditar)
                     if (agendadas.isNotEmpty()) Agendadas(agendadas, hoje, { aoVerTodas(Secao.Agendadas) }, aoEditar)
                     Guardado(totalGuardado(contas))
@@ -420,7 +423,7 @@ internal fun LinhaDaAnotacao(item: AnotacaoNaLista, hoje: LocalDate, aoEditar: (
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                text = anotacao.descricao ?: item.categoria,
+                text = item.nome,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis

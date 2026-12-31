@@ -36,6 +36,15 @@ abstract class AnotoDao {
     /** Todas, fora as agendadas. No SQLite, um limite negativo é o mesmo que não ter limite. */
     fun jaAconteceram(hoje: LocalDate) = ultimasAnotacoes(-1, hoje)
 
+    /** Os gastos de um dia até outro, na ordem de "Últimas anotações". */
+    @Query(
+        """
+        SELECT a.*, c.nome AS categoria FROM anotacoes a JOIN categorias c ON c.id = a.categoriaId
+        WHERE a.tipo = 'Gasto' AND a.dia BETWEEN :de AND :ate ORDER BY a.dia DESC, a.id DESC
+        """
+    )
+    abstract fun gastosEntre(de: LocalDate, ate: LocalDate): Flow<List<AnotacaoNaLista>>
+
     /** As de dias que ainda não chegaram, da mais próxima para a mais distante (decisão 074). */
     @Query(
         """

@@ -47,7 +47,7 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 - **Navegação:** o menu de baixo tem Início, Anotar, Cartão e Mês. O menu lateral, de três barrinhas, reúne perfil e configurações.
 - **Funções que ainda não existem:** aparecem em cinza e, ao tocar, mostram "Em breve".
 - **Telas:** o rascunho é o ponto de partida e pode mudar durante a criação.
-- **Dados de cada anotação:** cada uma, fora os ajustes de Acertar saldo, tem tipo, categoria, descrição, data, valor, conta e, nos gastos, necessidade ou desejo. A data já vem como hoje e pode ser trocada por qualquer dia. Em um dia anterior ao Primeiro uso, o app pergunta "Muda o valor para gastar?", porque ela pode já estar no valor informado no começo. Na 1C, a pergunta vale também para os dias do período sem anotar, depois da Volta depois de uma pausa. Em um dia futuro, só muda o valor quando o dia chegar; até lá, aparece no Início em "Agendadas", embaixo de "Últimas anotações", com as 3 mais próximas e, se houver outras, "Ver todas", que abre a tela "Ver todas". A descrição é opcional; sem ela, aparece o nome da categoria.
+- **Dados de cada anotação:** cada uma, fora os ajustes de Acertar saldo, tem tipo, categoria, descrição, data, valor, conta e, nos gastos, necessidade ou desejo. A data já vem como hoje e pode ser trocada por qualquer dia. Em um dia anterior ao Primeiro uso, o app pergunta "Muda o valor para gastar?", porque ela pode já estar no valor informado no começo. Na 1B, a pergunta vale também, em uma conta adicionada depois do Primeiro uso, para dias anteriores à criação dela e, em uma conta que passou por Acertar saldo, para dias anteriores ao acerto. Na 1C, a pergunta vale também para os dias do período sem anotar, depois da Volta depois de uma pausa. Em um dia futuro, só muda o valor quando o dia chegar; até lá, aparece no Início em "Agendadas", embaixo de "Últimas anotações", com as 3 mais próximas e, se houver outras, "Ver todas", que abre a tela "Ver todas". A descrição é opcional; sem ela, aparece o nome da categoria.
 - **Trocar o tipo em Anotar:** o seletor "Gasto | Renda | Guardar" fica no alto da tela. O tipo escolhido aparece em vermelho ou azul, e o valor acompanha a cor.
 - **Escolhas em Anotar:** em uma anotação nova, a categoria e a necessidade ou desejo não vêm marcadas. Salvar sem escolher não salva nem apaga nada: o app destaca o que falta, com uma frase como "Escolha a categoria". Ao trocar entre Gasto e Renda, cada tipo lembra a categoria e a necessidade ou desejo que estavam marcadas nele, e o resto continua. Editar e Repetir com um toque já vêm preenchidos.
 - **Botão "i" em Anotar:** abre uma explicação curta ao lado de "Muda o valor para gastar?", do aviso de dia futuro e de necessidade ou desejo. Onde der para escolher mais de uma categoria, como no filtro, há um aviso, também com o "i".
@@ -119,6 +119,7 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 
 ## Regras propostas
 
+- **Detalhes de Repetir com um toque** (decisões 117 e 118): o que conta como gasto igual, o desenho dos botões, o teclado fechado ao abrir e a pergunta ao sair só se algo mudou. A pessoa autorizou programar antes de confirmar.
 - **Restaurar backup:** o app não duplica o que já existe e mostra o que não conseguiu ler, sem apagar nada.
 
 ## Como construir (proposta)
@@ -165,13 +166,16 @@ Um pedaço por vez, cada um testado no celular antes do próximo.
 - [x] Antes do 8: **teclado do app no Primeiro uso** (decisão 083), com a tecla "OK" que leva ao próximo campo (decisões 090 e 091).
 - [x] Antes do 8: **botão "i" com explicação** (decisão 088).
 - [x] 8. **Ver todas**, com o filtro (decisões 098 a 101, 103, 104, 107 a 112), as partes que abrem e fecham (decisões 092, 094, 102, 105 e 106) e a linha "Começou com" (decisões 093 e 095 a 097).
-- [ ] 9. **Repetir com um toque.**
-- [ ] 10. **Conferência final** com o testador e o revisor, antes do último commit da 1A, e com o guardião, antes de começar a 1B.
+- [ ] 9. **Repetir com um toque** (decisões 014, 035, 117 e 118). Programado; falta a pessoa testar no celular e confirmar a 117 e a 118.
+- [ ] 10. **Conferência final** com o revisor e, depois dele, o testador, antes do último commit da 1A, e com o guardião, antes de começar a 1B.
 
 ## Em aberto
 
-- **Antes da 1B:** em uma conta adicionada depois do Primeiro uso, o app pergunta "Muda o valor para gastar?" para dias anteriores à criação dela? Sem isso, um gasto antigo pode ser descontado de novo do saldo informado.
-- **Antes da 1B, em Acertar saldo:** depois de um acerto, um gasto de um dia anterior a ele também pode já estar no valor informado. O app pergunta "Muda o valor para gastar?" nesse caso?
+- **Antes da 1B, na pergunta "Muda o valor para gastar?"** (decisões 115 e 116):
+  - No próprio dia da criação da conta ou do acerto, o app pergunta? Um gasto daquele dia pode ter sido antes ou depois de informar o saldo.
+  - Ao editar ou apagar uma anotação feita antes do acerto, o saldo acertado muda? E o app pergunta ao trocar o dia ou a conta de uma anotação para um desses casos?
+  - Como ficam a frase "Foi antes de você começar no app" e o texto do "i", que só falam do Primeiro uso?
+- **Antes da 1B, em Repetir com um toque:** o que acontece se a conta da última vez foi escondida ou ficou só com "guardado"?
 - **Antes da 1C, na Volta depois de uma pausa:** a pergunta já está decidida para os dias da pausa (decisão 089). Falta decidir quais dias contam como pausa, se ela vale também para dias anteriores à pausa e como fica o texto do "i", que hoje fala de quando a pessoa começou no app.
 - **Antes da etapa 2:** validar as propostas de backup e de restauração, em "Regras propostas" e "Como construir (proposta)".
 - **Antes da etapa 3:** entre o fechamento e o pagamento, a fatura fechada continua descontada do valor para gastar? Hoje a regra só fala da fatura aberta.

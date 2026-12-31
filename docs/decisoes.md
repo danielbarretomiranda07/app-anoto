@@ -708,6 +708,7 @@ Registro:
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
+- **Mudança proposta:** em Repetir com um toque, só pergunta se algo mudou (118)
 - **Motivo (da recomendação):** o gesto de voltar pode ser acidental, e refazer a anotação dá mais trabalho que um toque a mais. Quem não preencheu nada sai sem pergunta.
 - **Outras opções:** sair sempre direto e descartar; "Cancelar" descarta direto, e só o voltar do celular pergunta.
 
@@ -738,6 +739,7 @@ O teclado de números abre junto com Anotar e pode ser fechado, para a tela apar
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
 - **Mudou em parte:** ao editar, o teclado começa fechado (081)
+- **Mudança proposta:** em Repetir com um toque, também começa fechado (118)
 - **Motivo:** no celular, a linha do dia ficava escondida atrás do teclado.
 - **Outras opções:** fazer tudo caber com o teclado aberto; o texto "Fechar teclado" no lugar da setinha, que a pessoa achou estranho no celular.
 
@@ -767,7 +769,7 @@ Registro:
 - **Muda em parte:** 019 (a data deixa de ir só do Primeiro uso até hoje) e 046 (entra o atalho "Amanhã")
 - **Motivo:** ao testar no celular, a pessoa se incomodou com o limite do calendário. Ela também usa Pix agendado.
 - **Outras opções:** dias anteriores nunca mudam o valor, que era a recomendação, ou sempre mudam; não aceitar dias futuros, que era a recomendação, ou contar na hora.
-- **Continua em aberto:** a regra para contas adicionadas depois do Primeiro uso ("Antes da 1B", no plano).
+- **Completada por:** 089 (pausa), 115 (conta adicionada depois do Primeiro uso) e 116 (Acertar saldo)
 
 ### 074. Como aparecem as anotações antigas e as agendadas
 
@@ -857,6 +859,7 @@ Ao editar uma anotação, o teclado de números começa fechado. Tocar no valor 
 - **Data:** 31/12/2026
 - **Data da resposta:** 31/12/2026
 - **Muda em parte:** 071
+- **Mudança proposta:** em Repetir com um toque, também começa fechado (118)
 - **Motivo (da recomendação):** a pessoa pode querer mudar só a categoria ou o dia.
 
 ### 082. Mensagens de erro mais formais
@@ -954,6 +957,7 @@ Completa as decisões 073, 074 e 088.
 - **Data:** 31/12/2026
 - **Data da resposta:** 31/12/2026
 - **Motivo:** sem a pergunta, um gasto antigo poderia ser descontado duas vezes.
+- **Mudou em parte:** a pergunta vale também para dias anteriores à criação de uma conta (115) ou a um Acertar saldo (116)
 - **Continua em aberto:** os detalhes estão em "Antes da 1C", no plano.
 
 ### 090. Tecla "OK" no teclado de números
@@ -1291,3 +1295,57 @@ A meta é terminar as etapas 1 a 4 até 17/01/2027. Como o backup e a restauraç
 - **Data da resposta:** 31/12/2026
 - **Muda em parte:** 044 e 067, só no número da etapa
 - **Motivo:** a pessoa quer terminar até o fim das férias e sugeriu fazer o backup antes do cartão. Ele protege as anotações logo que o app começar a ser usado, e os avisos do banco, a parte mais incerta, ficam por último.
+
+### 115. Dias anteriores à criação de uma conta
+
+Em uma conta adicionada depois do Primeiro uso, ao anotar nela algo de um dia anterior à criação da conta, o app pergunta "Muda o valor para gastar?". Completa as decisões 045, 073 e 089.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Motivo (da recomendação):** evita descontar de novo um gasto que já estava no saldo informado.
+- **Outras opções:** não perguntar.
+- **Continua em aberto:** os detalhes estão em "Antes da 1B", no plano.
+
+### 116. Dias anteriores a um Acertar saldo
+
+Depois de um Acertar saldo, ao anotar algo de um dia anterior ao acerto, o app também pergunta "Muda o valor para gastar?", só para a conta que foi acertada. Completa as decisões 012, 073 e 089.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Motivo (da recomendação):** o gasto pode já estar no valor informado no acerto.
+- **Outras opções:** não perguntar.
+- **Continua em aberto:** os detalhes estão em "Antes da 1B", no plano.
+
+### 117. Quais gastos entram em Repetir com um toque
+
+- **Mesmo nome:** vale o nome que aparece na lista: a descrição ou, sem ela, a categoria. Assim, "Alimentação" escrita na descrição é igual a um gasto de Alimentação sem descrição. Maiúsculas e espaços nas pontas não fazem diferença; acentos fazem. O valor pode ser diferente.
+- **Últimos 30 dias:** hoje e os 29 dias anteriores, pelo dia da anotação. Agendadas só contam quando o dia chegar. Dias anteriores ao Primeiro uso contam, mesmo com "Não muda o valor para gastar".
+- **Última vez:** o dia mais recente e, no mesmo dia, a anotada por último. Vale também para o empate.
+
+Completa a decisão 035.
+
+- **Situação:** Proposta
+- **Autorização:** a pessoa autorizou programar a opção recomendada antes de ver estes detalhes. Falta a confirmação dela.
+- **Data:** 31/12/2026
+- **Motivo (da recomendação):** o que a pessoa vê como igual na lista conta como igual, e a ordem é a mesma de "Últimas anotações".
+- **Outras opções:** ignorar também os acentos, o que juntaria palavras diferentes, como "coco" e "cocô"; não juntar gastos sem descrição.
+
+### 118. Desenho e uso de Repetir com um toque
+
+- **Lugar:** no Início, abaixo de "Gastei" e "Recebi" e acima de "Últimas anotações", como no rascunho.
+- **Botões:** até 3, lado a lado, com a mesma largura e altura. O nome tem até 2 linhas, com reticências, e o valor da última vez fica embaixo, em vermelho. Com um só, ele ocupa a largura toda.
+- **Se algum valor, ou uma palavra de algum nome, não couber em uma linha:** todos os botões ficam um embaixo do outro, na largura toda. Se ainda não couber, a letra do valor diminui. O valor nunca é cortado.
+- **Ao abrir Anotar:** o teclado de números começa fechado, com "Salvar" à vista. A descrição vem como na última vez, mesmo vazia.
+- **Sair sem salvar:** só pergunta "Descartar esta anotação?" se o valor, a descrição, a categoria ou a necessidade ou desejo mudou em relação ao que veio preenchido. Trocar só o tipo, a conta ou o dia não conta, como na 068. O que ficou marcado no outro tipo conta, como na 084.
+- **Mensagem ao salvar:** a de sempre, como "Gasto anotado" (069).
+
+Completa as decisões 014 e 035.
+
+- **Situação:** Proposta
+- **Autorização:** a pessoa autorizou programar a opção recomendada antes de ver estes detalhes. Falta a confirmação dela.
+- **Muda em parte, se validada:** 068 (o que veio preenchido não conta), 071 e 081 (o teclado não abre junto nesta anotação nova)
+- **Data:** 31/12/2026
+- **Motivo (da recomendação):** quase sempre basta tocar em "Salvar", e sair sem ter mudado nada não perde trabalho da pessoa.
+- **Outras opções:** botões sempre um embaixo do outro, que empurrariam as últimas anotações para baixo; uma fileira que rola para o lado, que esconderia parte dos botões.

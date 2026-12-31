@@ -69,6 +69,7 @@ class TelaAnotarTest {
         contas: List<ContaComSaldo> = listOf(bancoA, bancoB, soGuardado),
         inicio: LocalDate = hoje.minusDays(9),
         editando: Anotacao? = null,
+        repetindo: Anotacao? = null,
         apagar: suspend () -> Unit = {},
         salvar: suspend () -> Unit = {}
     ) = girar.setContent {
@@ -76,7 +77,7 @@ class TelaAnotarTest {
             TelaAnotar(
                 tipo, contas, categorias, Configuracao(contaDeGastosId = 1, contaDeRendasId = 1, comecouEm = inicio), hoje,
                 salvamento = salvamento, gravar = { salvas += it; salvar() }, aoSair = { saiu++ }, aoSalvar = { concluiu++ },
-                editando = editando, apagar = { apagadas += it; apagar() }, aoApagar = { apagou++ }
+                editando = editando, repetindo = repetindo, apagar = { apagadas += it; apagar() }, aoApagar = { apagou++ }
             )
         }
     }
@@ -135,6 +136,31 @@ class TelaAnotarTest {
                 salvas
             )
         }
+    }
+
+    @Test
+    fun repetirAbrePreenchidoEBastaSalvar() {
+        abrir(repetindo = lanche)
+        naoMostra("OK")
+        naoMostra("Apagar")
+        mostra("R$\u00A010,00")
+        tela.onNodeWithText("Hoje").assertExists()
+        tela.onNodeWithText("Banco B").assertExists()
+        tela.onNodeWithText("Salvar").assertIsDisplayed().performClick()
+        tela.runOnIdle { assertEquals(listOf(lanche.copy(id = 0, dia = hoje)), salvas) }
+    }
+
+    @Test
+    fun repetirSoPerguntaAoSairSeAlgoMudou() {
+        abrir(repetindo = lanche)
+        tocar("Cancelar")
+        naoMostra("Descartar esta anotação?")
+        tela.runOnIdle { assertEquals(1, saiu) }
+        rolarETocar("Necessidade")
+        tocar("Cancelar")
+        mostra("Descartar esta anotação?")
+        tocar("Descartar")
+        tela.runOnIdle { assertEquals(2, saiu) }
     }
 
     @Test

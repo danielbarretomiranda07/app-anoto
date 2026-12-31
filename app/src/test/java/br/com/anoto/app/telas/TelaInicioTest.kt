@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import br.com.anoto.app.dados.Anotacao
@@ -25,6 +26,7 @@ import br.com.anoto.app.dinheiro.SaldoDaConta
 import br.com.anoto.app.ui.theme.AnotoTheme
 import br.com.anoto.app.ui.theme.Cores
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,6 +43,8 @@ class TelaInicioTest {
 
     private var ultimas = emptyList<AnotacaoNaLista>()
     private var agendadas = emptyList<AnotacaoNaLista>()
+    private var repetir = emptyList<AnotacaoNaLista>()
+    private val repetidos = mutableListOf<Anotacao>()
     private val abertos = mutableListOf<Tipo>()
 
     private val viuTodas = mutableListOf<Secao>()
@@ -49,7 +53,7 @@ class TelaInicioTest {
         AnotoTheme {
             TelaInicio(
                 contas.toList(), ultimas, agendadas, LocalDate.of(2027, 1, 2),
-                aoVerTodas = { viuTodas += it }
+                repetir = repetir, aoRepetir = { repetidos += it }, aoVerTodas = { viuTodas += it }
             ) { abertos += it }
         }
     }
@@ -185,6 +189,54 @@ class TelaInicioTest {
         assertEquals(0, passou)
         tela.mainClock.advanceTimeBy(1_500)
         assertEquals(1, passou)
+    }
+
+    private fun gasto(nome: String, valor: Long) =
+        AnotacaoNaLista(Anotacao(1, Tipo.Gasto, valor, 1, 1, LocalDate.of(2027, 1, 1), nome), "Alimentação")
+
+    private fun lugar(texto: String) = tela.onNodeWithText(texto).getUnclippedBoundsInRoot()
+
+    @Test
+    fun repetirFicaLadoALadoComAMesmaAltura() {
+        repetir = listOf(gasto("Lanche da tarde no parque", 1_000), gasto("Passagem", 500), gasto("Alimentação", 123_456))
+        abrir(SaldoDaConta(17_000))
+        mostra("Repetir com um toque")
+        val lugares = listOf("Lanche da tarde no parque", "Passagem", "Alimentação").map(::lugar)
+        assertEquals(1, lugares.map { it.top }.distinct().size)
+        assertEquals(1, lugares.map { it.bottom }.distinct().size)
+        assertTrue(lugar("Gastei").bottom <= lugares[0].top && lugares[0].bottom <= lugar("Últimas anotações").top)
+        tela.onNodeWithText("Passagem").performClick()
+        assertEquals(listOf(repetir[1].anotacao), repetidos)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h700dp-xhdpi")
+    fun emCelularEstreitoAsCategoriasProntasCabemLadoALado() {
+        repetir = listOf(gasto("Alimentação", 12_345), gasto("Transporte", 500), gasto("Financeiro", 1_000))
+        abrir(SaldoDaConta(17_000))
+        assertEquals(1, listOf("Alimentação", "Transporte", "Financeiro").map { lugar(it).top }.distinct().size)
+    }
+
+    @Test
+    fun repetirComPalavraCompridaFicaUmEmbaixoDoOutro() {
+        repetir = listOf(gasto("Lanche", 1_000), gasto("Passagem", 500), gasto("Eletrodomésticos", 1_000))
+        abrir(SaldoDaConta(17_000))
+        assertTrue(lugar("Lanche").bottom <= lugar("Passagem").top)
+    }
+
+    @Test
+    fun repetirComValorGrandeFicaUmEmbaixoDoOutro() {
+        repetir = listOf(gasto("Lanche", 1_000), gasto("Passagem", 500), gasto("Reforma", 99_999_999_999))
+        abrir(SaldoDaConta(17_000))
+        val (lanche, passagem, reforma) = listOf("Lanche", "Passagem", "Reforma").map(::lugar)
+        assertTrue(lanche.bottom <= passagem.top && passagem.bottom <= reforma.top)
+        mostra("R$\u00A0999.999.999,99")
+    }
+
+    @Test
+    fun semGastoRepetidoASecaoNaoAparece() {
+        abrir(SaldoDaConta(17_000))
+        tela.onNodeWithText("Repetir com um toque").assertDoesNotExist()
     }
 
     @Test

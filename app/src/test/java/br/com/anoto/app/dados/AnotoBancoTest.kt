@@ -107,6 +107,41 @@ class AnotoBancoTest {
     }
 
     @Test
+    fun gastosEntreDiasIncluiAsPontasDoMaisRecenteAoMaisAntigo() = runBlocking {
+        comecar()
+        listOf(0L, 1, 1, 2, 3).forEachIndexed { i, dias -> salvar(gasto(i + 1L, inicio.plusDays(dias))) }
+        salvar(renda(900).copy(dia = inicio.plusDays(1)))
+        val achados = dao.gastosEntre(inicio.plusDays(1), inicio.plusDays(2)).first()
+        assertEquals(listOf(4L, 3L, 2L), achados.map { it.anotacao.valor })
+        assertEquals("Alimentação", achados.first().nome)
+    }
+
+    @Test
+    fun editarApagarEDesfazerUmaRendaRefazemOSaldo() = runBlocking {
+        comecar()
+        salvar(renda(1_050))
+        assertEquals(14_050L, livre())
+        val salva = dao.anotacoes().first().single()
+        salvar(salva.copy(valor = 25))
+        assertEquals(13_025L, livre())
+        dao.devolver(salva)
+        assertEquals(14_050L, livre())
+        dao.apagar(salva)
+        assertEquals(13_000L, livre())
+        dao.devolver(salva)
+        assertEquals(14_050L, livre())
+    }
+
+    @Test
+    fun corrigirParaGastarAceitaAteOLimiteNegativo() = runBlocking {
+        comecar()
+        val conta = contaId("Banco A")
+        dao.corrigir(Comeco(conta, Parte.ParaGastar, -MAIOR_VALOR_EM_CENTAVOS))
+        recusa { dao.corrigir(Comeco(conta, Parte.ParaGastar, -MAIOR_VALOR_EM_CENTAVOS - 1)) }
+        assertEquals(-MAIOR_VALOR_EM_CENTAVOS, paraGastar().first())
+    }
+
+    @Test
     fun editarApagarEDesfazerRefazemOSaldo() = runBlocking {
         comecar()
         salvar(gasto(1_000))
