@@ -219,10 +219,11 @@ Quando dois avisos parecem ser do mesmo gasto, o app pergunta se é repetido.
 
 ### 025. Sugestão de categoria
 
-A categoria é sugerida pelo que a pessoa já escolheu antes, sem usar IA.
+Nos avisos lidos do banco, a categoria é sugerida pelo que a pessoa já escolheu antes, sem usar IA. Nos gastos, necessidade ou desejo também é sugerido, do mesmo jeito.
 
-- **Situação:** Proposta
+- **Situação:** Validada
 - **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
 - **Motivo:** não registrado
 
 ### 026. Origem dos valores e palavras simples
@@ -332,6 +333,7 @@ A etapa 1 é feita em três partes, com o cartão em cinza e sem descontar a fat
 Registro:
 
 - **Situação:** Validada
+- **Mudou em parte:** ajustar uma conta entra na 1B (077)
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
 - **Motivo (da recomendação):** a 1A já permite começar a usar o app, e cada parte pode ser testada no celular antes da próxima.
@@ -770,3 +772,47 @@ Completa a decisão 073.
 - **Data da resposta:** 30/12/2026
 - **Motivo:** a pessoa preferiu as agendadas depois das últimas anotações, ainda sem certeza, e pediu uma pergunta mais curta que "Já tinha saído do valor que você informou no começo?".
 - **Outras opções:** "Agendadas" acima de "Últimas anotações"; tudo na mesma lista, com a palavra "agendado".
+
+### 075. Agendadas em "Ver todas"
+
+As agendadas aparecem no alto de "Ver todas", em uma parte separada, "Agendadas", da mais próxima para a mais distante. As outras anotações vêm embaixo. Completa as decisões 029 e 074.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** não se misturam com o que já mudou o valor para gastar.
+- **Outras opções:** misturadas por data; não aparecer.
+
+### 076. Corrigir uma conta que começou devendo
+
+Ao corrigir "Começou com" na parte "para gastar", há a caixa "Estou devendo nesta conta", como no Primeiro uso. A parte "guardado" não tem a caixa. Completa as decisões 034 e 043.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** é o mesmo jeito que a pessoa já viu no Primeiro uso.
+
+### 077. Ajustar uma conta na 1B
+
+Mudar o nome, esconder e definir as partes e a conta principal entram na 1B, nos detalhes da conta. Na 1C, "Minhas contas", no menu lateral, abre a mesma tela Contas.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Muda em parte:** 036
+- **Motivo:** não registrado
+
+### 078. Sair da edição sem salvar
+
+Ao editar uma anotação, "Cancelar" e o voltar do celular fazem a mesma coisa:
+
+- **Nada mudou:** sai direto, sem perguntar.
+- **Algo mudou:** o app pergunta "Sair sem salvar as mudanças?", com "Continuar editando" e "Sair sem salvar". Ao sair, a anotação continua como estava antes.
+
+Apagar é só pelo botão "Apagar", no alto, com "Desfazer" (029 e 042). Em uma anotação nova, continua a pergunta "Descartar esta anotação?" (068).
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** ao editar, "Descartar" parece que vai apagar a anotação.
+- **Outras opções:** "Descartar as mudanças?", com "Descartar"; sair direto, sem perguntar.

@@ -27,7 +27,7 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
   - Prontas de gasto: Alimentação, Transporte, Casa, Saúde, Educação, Lazer, Pessoal, Compras, Estética, Financeiro, Presente e Outros.
   - Prontas de renda: Trabalho, Extra, Venda, Investimento, Governo, Presente, Reembolso e Outros.
   - Anotar mostra as duas primeiras de cada lista e o botão "Mais", no lugar de "Outras". Ele abre a lista completa, e a categoria escolhida aparece marcada em Anotar.
-- **Saldo inicial:** o valor informado no Primeiro uso é o ponto de partida de cada conta. Não é anotação nem renda. No fim de "Ver todas", uma linha "Começou com" mostra esse valor para cada parte de cada conta. Tocar nela permite corrigir o valor, com opção de desfazer, mas não apagar. A correção refaz o saldo e não cria "Gastos sem anotação" nem "Renda sem anotação".
+- **Saldo inicial:** o valor informado no Primeiro uso é o ponto de partida de cada conta. Não é anotação nem renda. No fim de "Ver todas", uma linha "Começou com" mostra esse valor para cada parte de cada conta. Tocar nela permite corrigir o valor, com opção de desfazer, mas não apagar. Na parte "para gastar", há a caixa "Estou devendo nesta conta". A correção refaz o saldo e não cria "Gastos sem anotação" nem "Renda sem anotação".
 - **Dinheiro guardado no Primeiro uso:** é informado separado do valor para gastar, sem mostrar a soma. É reserva: não entra no valor para gastar e aparece à parte, em "Guardado", no Início.
 - **Dinheiro guardado não se gasta:** é reserva. Nunca entra no valor para gastar nem aparece como dinheiro disponível. Para usar, a pessoa primeiro resgata, na 1B.
 - **Conta só com dinheiro guardado:** a primeira conta precisa ter a parte "para gastar", mesmo com R$ 0,00. As outras podem ter só "guardado" e, nesse caso, não aparecem no "Trocar" de Anotar. Gasto e renda mexem só na parte "para gastar".
@@ -51,13 +51,14 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 - **Trocar o tipo em Anotar:** o seletor "Gasto | Renda | Guardar" fica no alto da tela. O tipo escolhido aparece em vermelho ou azul, e o valor acompanha a cor.
 - **Escolhas em Anotar:** em uma anotação nova, a categoria e a necessidade ou desejo não vêm marcadas. Salvar sem escolher não salva nem apaga nada: o app destaca o que falta, com uma frase como "Escolha a categoria". Trocar entre Gasto e Renda desmarca a categoria e mantém o resto. Editar e Repetir com um toque já vêm preenchidos.
 - **Sair de Anotar sem salvar:** em uma anotação nova, "Cancelar" e o voltar do celular fazem o mesmo. Sem nada preenchido, saem direto. Com valor, descrição, categoria ou necessidade ou desejo preenchidos, o app pergunta "Descartar esta anotação?", com "Continuar anotando" e "Descartar". Com uma lista ou o teclado de números aberto, o voltar do celular só fecha a lista ou o teclado.
+- **Sair da edição sem salvar:** se algo mudou, o app pergunta "Sair sem salvar as mudanças?", com "Continuar editando" e "Sair sem salvar", e a anotação continua como estava. Se nada mudou, sai direto. Apagar é só pelo botão "Apagar".
 - **Depois de salvar:** o app volta ao Início atualizado e mostra uma mensagem curta, que some sozinha, como "Gasto anotado" ou "Renda anotada". Se o dia não for hoje, a mensagem diz qual é, como "Gasto de ontem anotado" ou "Gasto agendado para 5 de janeiro".
 - **Adicionar categoria:** no fim da lista completa de categorias, em Anotar, aparece em cinza, com "Em breve", até a 1C.
 - **Teclado de números em Anotar:** abre junto com a tela e pode ser fechado na setinha acima dos números ou no voltar do celular. Tocar no valor abre de novo.
 - **Início sem anotações:** a lista mostra "Começou com" e o valor para gastar informado no Primeiro uso, até a primeira anotação que não seja agendada.
 - **Data e Apagar em Anotar:** a data fica em uma linha "Hoje" com "Trocar", junto da conta. Ao trocar, há os atalhos "Ontem", "Hoje" e "Amanhã", nessa ordem, além de "Outro dia". Apagar fica no alto, só ao editar. A tela rola em celulares pequenos, com Salvar sempre visível.
 - **Origem dos valores e palavras simples:** cada tela mostra de onde veio cada valor importante e usa palavras do dia a dia. No Início, "Reserva, não é para gastar" aparece embaixo de "Guardado".
-- **Corrigir e apagar:** toda anotação pode ser editada ou apagada, com opção de desfazer. Tocar em uma anotação abre Anotar preenchido, com a opção Apagar. Depois de editar ou apagar, aparece "Desfazer" por alguns segundos. "Ver todas", no Início, abre uma lista simples com todas as anotações. Apagar uma compra parcelada apaga também as parcelas dela.
+- **Corrigir e apagar:** toda anotação pode ser editada ou apagada, com opção de desfazer. Tocar em uma anotação abre Anotar preenchido, com a opção Apagar. Depois de editar ou apagar, aparece "Desfazer" por alguns segundos. "Ver todas", no Início, abre uma lista simples com todas as anotações, com as agendadas no alto, em uma parte separada. Apagar uma compra parcelada apaga também as parcelas dela.
 - **Valores digitados:** os números entram da direita para a esquerda, como nos apps de banco: "12" vira R$ 0,12, e "1200" vira R$ 12,00. O app coloca a vírgula e os pontos sozinho. Cada valor pode ir até R$ 999.999.999,99; se passar disso, o aviso aparece já ao digitar. Gasto e renda precisam ser maiores que zero; uma conta pode começar com R$ 0,00.
 - **Virada de mês e de ano:** o saldo continua de um mês para o outro, inclusive na virada do ano. Nada zera.
 - **Base do app:** Android nativo (feito só para Android, com as ferramentas do próprio sistema), porque o app precisa de autorização do Android para ler as notificações. Os dados ficam no celular, guardados com o Room (a ferramenta do próprio Android para isso), para funcionar sem internet. A cópia automática do Android fica desligada; até o backup da etapa 4, quem perder ou trocar o celular perde as anotações.
@@ -88,7 +89,7 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 | Item | Para que serve | Etapa |
 | --- | --- | --- |
 | Perfil | Nome da pessoa | 1C |
-| Minhas contas | Criar, renomear, esconder e definir as partes e a conta principal | 1C |
+| Minhas contas | Abrir a tela Contas, que já existe desde a 1B | 1C |
 | Categorias | Criar, renomear e esconder | 1C |
 | Acertar saldo | Corrigir quando o valor não bater | 1C |
 | Avisos do banco | Escolher de quais bancos o app lê as notificações | 2 |
@@ -104,11 +105,11 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 - Quando dois avisos parecem ser do mesmo gasto, o app pergunta se é repetido.
 - **Parcelas:** uma compra parcelada gera uma parcela por mês, cada uma na fatura certa. Os centavos que sobram da divisão entram na última parcela, para a soma bater com o valor da compra.
 - **Fatura:** cada cartão tem seu dia de fechamento e de vencimento.
+- **Sugestão nos avisos do banco:** a categoria e, nos gastos, necessidade ou desejo são sugeridos pelo que a pessoa já escolheu antes, sem usar IA.
 - **Dinheiro guardado:** guardar e resgatar mudam o saldo das partes, mas não contam como gasto nem renda.
 
 ## Regras propostas
 
-- A categoria é sugerida pelo que a pessoa já escolheu antes, sem usar IA.
 - **Restaurar backup:** o app não duplica o que já existe e mostra o que não conseguiu ler, sem apagar nada.
 
 ## Como construir (proposta)
@@ -129,7 +130,7 @@ A etapa 1 e a divisão dela em 1A, 1B e 1C estão decididas. A ordem das etapas 
      - Usa só as categorias que já vêm prontas.
      - Quem cadastrar mais de uma conta no Primeiro uso escolhe entre elas em uma lista simples, no "Trocar" de Anotar.
      - Guardar, Ver contas e o menu lateral aparecem em cinza, com "Em breve", até a parte de cada um.
-   - **1B:** Contas, detalhes da conta, Transferir, Guardar, Acertar saldo e o botão "Adicionar conta". Tocar em uma conta na tela Contas abre os detalhes dela.
+   - **1B:** Contas, detalhes da conta, Transferir, Guardar, Acertar saldo e o botão "Adicionar conta". Tocar em uma conta na tela Contas abre os detalhes dela, onde dá para mudar o nome, esconder e definir as partes e a conta principal.
    - **1C:** Categorias (criar, renomear e esconder), menu lateral e Volta depois de uma pausa.
 2. Leitura dos avisos do primeiro banco e tela Para confirmar.
 3. Cartão com parcelas e tela Mês.
@@ -158,11 +159,6 @@ Um pedaço por vez, cada um testado no celular antes do próximo.
 ## Em aberto
 
 - **Antes da 1B:** em uma conta adicionada depois do Primeiro uso, o app pergunta "Muda o valor para gastar?" para dias anteriores à criação dela? Sem isso, um gasto antigo pode ser descontado de novo do saldo informado.
-- **Antes da 1B:** renomear, esconder e definir as partes e a conta principal entram na 1B ou na 1C? Este plano põe na 1C, no menu lateral, e o rascunho mostra na tela Conta, da 1B.
-- **Antes do pedaço 7:** ao editar uma anotação e tocar em "Cancelar", o app pergunta antes de descartar as mudanças?
-- **Antes do pedaço 8:** as agendadas aparecem em "Ver todas"? Se sim, separadas ou misturadas por data?
-- **Antes do pedaço 8:** ao corrigir "Começou com", como informar que a conta começou devendo?
-- **Antes da etapa 2:** a sugestão automática de categoria está aprovada (decisão 025)? Ela sugere também necessidade ou desejo?
 - **Antes da etapa 3:** entre o fechamento e o pagamento, a fatura fechada continua descontada do valor para gastar? Hoje a regra só fala da fatura aberta.
 - Juntar exemplos de avisos de cada banco, sempre sem nomes nem dados pessoais, para ensinar o app a ler.
 - Definir se o app precisa de dinheiro de terceiros e se a reserva de emergência fica separada da de investimento.
