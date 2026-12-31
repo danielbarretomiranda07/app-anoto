@@ -176,6 +176,11 @@ Um pedaço por vez, cada um testado no celular antes do próximo.
   - Ao editar ou apagar uma anotação feita antes do acerto, o saldo acertado muda? E o app pergunta ao trocar o dia ou a conta de uma anotação para um desses casos?
   - Como ficam a frase "Foi antes de você começar no app" e o texto do "i", que só falam do Primeiro uso?
 - **Antes da 1B, em Repetir com um toque:** o que acontece se a conta da última vez foi escondida ou ficou só com "guardado"?
+- **Antes da 1B, em Acertar saldo:** vale só para a parte "para gastar"? Se valer também para o guardado, como a diferença é registrada?
+- **Antes da 1B, ao esconder uma conta ou tirar uma parte dela:** uma conta escondida com dinheiro continua somando em "Para gastar"? Dá para esconder a conta principal ou tirar uma parte que ainda tem dinheiro?
+- **Antes da 1B, em transferências, guardar, resgatar e acertos:** podem ser editados e apagados? Aparecem em "Ver todas" ou só em Contas? Podem ter outro dia, inclusive futuro? Dá para resgatar mais do que há guardado?
+- **Antes da 1B, em "Começou com":** em uma conta criada depois do Primeiro uso, a pergunta usa o dia em que a conta foi criada?
+- **Antes da 1B:** a ideia de sugerir bancos, em [ideias.md](ideias.md), entra agora?
 - **Antes da 1C, na Volta depois de uma pausa:** a pergunta já está decidida para os dias da pausa (decisão 089). Falta decidir quais dias contam como pausa, se ela vale também para dias anteriores à pausa e como fica o texto do "i", que hoje fala de quando a pessoa começou no app.
 - **Antes da etapa 2:** validar as propostas de backup e de restauração, em "Regras propostas" e "Como construir (proposta)".
 - **Antes da etapa 3:** entre o fechamento e o pagamento, a fatura fechada continua descontada do valor para gastar? Hoje a regra só fala da fatura aberta.
