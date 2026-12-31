@@ -426,6 +426,7 @@ Fica desligada: o Android não copia os dados do app para a conta Google nem par
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
+- **Mudou em parte:** o backup agora é na etapa 2 (114)
 - **Motivo (da recomendação):** os dados ficam só no celular, e nada sai dele sem a pessoa escolher isso no app.
 - **Outras opções:** deixar ligada.
 
@@ -690,6 +691,7 @@ Ao ler as notificações, na etapa 2, o app descarta na hora as que não forem d
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
+- **Mudou em parte:** a leitura das notificações agora é na etapa 4 (114)
 - **Motivo (da recomendação):** a permissão do Android libera os avisos de todos os apps, inclusive mensagens e e-mails, e o descarte protege a privacidade de quem usa.
 
 ### 068. Sair de Anotar sem salvar
@@ -1273,3 +1275,19 @@ Completa a decisão 112.
 - **Data da resposta:** 31/12/2026
 - **Muda em parte:** 104
 - **Motivo (da recomendação):** tudo o que tem uma palavra de ação no canto funciona do mesmo jeito.
+
+### 114. Ordem das etapas
+
+1. **Etapa 1:** base do app, em 1A, 1B e 1C.
+2. **Etapa 2:** login com Google, backup e restauração. Antes, era a etapa 4.
+3. **Etapa 3:** Cartão com parcelas e tela Mês. O backup passa a incluir os dados do cartão.
+4. **Etapa 4:** avisos do primeiro banco e tela Para confirmar. Antes, era a etapa 2.
+5. **Etapa 5:** avisos dos outros bancos, depois das férias.
+
+A meta é terminar as etapas 1 a 4 até 17/01/2027. Como o backup e a restauração vão funcionar ainda é proposta (032 e "Como construir", no plano).
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 044 e 067, só no número da etapa
+- **Motivo:** a pessoa quer terminar até o fim das férias e sugeriu fazer o backup antes do cartão. Ele protege as anotações logo que o app começar a ser usado, e os avisos do banco, a parte mais incerta, ficam por último.

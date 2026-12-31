@@ -67,8 +67,8 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 - **Quando algo falha:** a mensagem é "Não foi possível salvar. Tente de novo", e o mesmo para apagar e desfazer.
 - **Valores digitados:** os números entram da direita para a esquerda, como nos apps de banco: "12" vira R$ 0,12, e "1200" vira R$ 12,00. O app coloca a vírgula e os pontos sozinho. Cada valor pode ir até R$ 999.999.999,99; se passar disso, o aviso aparece já ao digitar. Gasto e renda precisam ser maiores que zero; uma conta pode começar com R$ 0,00.
 - **Virada de mês e de ano:** o saldo continua de um mês para o outro, inclusive na virada do ano. Nada zera.
-- **Base do app:** Android nativo (feito só para Android, com as ferramentas do próprio sistema), porque o app precisa de autorização do Android para ler as notificações. Os dados ficam no celular, guardados com o Room (a ferramenta do próprio Android para isso), para funcionar sem internet. A cópia automática do Android fica desligada; até o backup da etapa 4, quem perder ou trocar o celular perde as anotações.
-- **Etapa 1 em três partes:** 1A, 1B e 1C. O que entra em cada uma está em "Ordem sugerida".
+- **Base do app:** Android nativo (feito só para Android, com as ferramentas do próprio sistema), porque o app precisa de autorização do Android para ler as notificações. Os dados ficam no celular, guardados com o Room (a ferramenta do próprio Android para isso), para funcionar sem internet. A cópia automática do Android fica desligada; até o backup da etapa 2, quem perder ou trocar o celular perde as anotações.
+- **Etapa 1 em três partes:** 1A, 1B e 1C. O que entra em cada uma está em "Ordem das etapas".
 
 > ℹ️ Os bancos, nomes e valores das telas são fictícios.
 
@@ -88,7 +88,7 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 | Acertar saldo | Quanto tenho de verdade? | 1B |
 | Categorias | Como eu separo gastos e rendas? | 1C |
 | Menu lateral | Onde ajusto o app? | 1C |
-| Para confirmar | O que o app leu do banco está certo? | 2 |
+| Para confirmar | O que o app leu do banco está certo? | 4 |
 | Cartão | Quanto devo na fatura e nos próximos meses? | 3 |
 | Mês | Para onde foi o dinheiro? | 3 |
 | Volta depois de uma pausa | Quanto tenho agora, para continuar? | 1C |
@@ -101,9 +101,9 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 | Minhas contas | Abrir a tela Contas, que já existe desde a 1B | 1C |
 | Categorias | Criar, renomear e esconder | 1C |
 | Acertar saldo | Corrigir quando o valor não bater | 1C |
-| Avisos do banco | Escolher de quais bancos o app lê as notificações | 2 |
+| Avisos do banco | Escolher de quais bancos o app lê as notificações | 4 |
 | Cartões | Dia de fechamento e de vencimento | 3 |
-| Backup | Conta Google e restauração | 4 |
+| Backup | Conta Google e restauração | 2 |
 
 ## Regras decididas
 
@@ -128,9 +128,9 @@ Android nativo e dados no celular já estão decididos (veja "Base do app", em "
 - **Backup:** login com Google e cópia diária no Drive da pessoa quando houver novidade, com acesso só aos arquivos do próprio app.
 - **Custo:** a leitura dos avisos e o backup não têm custo de uso. O app é instalado direto nos aparelhos, sem Play Store; a conta gratuita do Google para isso atende até 50 aparelhos.
 
-## Ordem sugerida
+## Ordem das etapas
 
-A etapa 1 e a divisão dela em 1A, 1B e 1C estão decididas. A ordem das etapas 2 a 5 ainda é sugestão.
+A ordem das etapas e a divisão da etapa 1 em 1A, 1B e 1C estão decididas (decisão 114). A meta é terminar as etapas 1 a 4 até 17 de janeiro de 2027; a etapa 5 fica para depois.
 
 1. Base do app, com os dados no celular. O cartão aparece em cinza, e o valor para gastar ainda não desconta a fatura. É feita em três partes:
    - **1A:** Primeiro uso, Anotar (gasto e renda) e Início.
@@ -142,9 +142,9 @@ A etapa 1 e a divisão dela em 1A, 1B e 1C estão decididas. A ordem das etapas 
      - Guardar, Ver contas e o menu lateral aparecem em cinza, com "Em breve", até a parte de cada um.
    - **1B:** Contas, detalhes da conta, Transferir, Guardar, Acertar saldo e o botão "Adicionar conta". Tocar em uma conta na tela Contas abre os detalhes dela, onde dá para mudar o nome, esconder e definir as partes e a conta principal.
    - **1C:** Categorias (criar, renomear e esconder), menu lateral e Volta depois de uma pausa.
-2. Leitura dos avisos do primeiro banco e tela Para confirmar.
-3. Cartão com parcelas e tela Mês.
-4. Login com Google, backup e restauração.
+2. Login com Google, backup e restauração.
+3. Cartão com parcelas e tela Mês. O backup passa a incluir os dados do cartão.
+4. Leitura dos avisos do primeiro banco e tela Para confirmar.
 5. Avisos dos outros bancos que as pessoas usarem.
 
 Ficam para depois: conexão direta com bancos e metas.
@@ -173,6 +173,7 @@ Um pedaço por vez, cada um testado no celular antes do próximo.
 - **Antes da 1B:** em uma conta adicionada depois do Primeiro uso, o app pergunta "Muda o valor para gastar?" para dias anteriores à criação dela? Sem isso, um gasto antigo pode ser descontado de novo do saldo informado.
 - **Antes da 1B, em Acertar saldo:** depois de um acerto, um gasto de um dia anterior a ele também pode já estar no valor informado. O app pergunta "Muda o valor para gastar?" nesse caso?
 - **Antes da 1C, na Volta depois de uma pausa:** a pergunta já está decidida para os dias da pausa (decisão 089). Falta decidir quais dias contam como pausa, se ela vale também para dias anteriores à pausa e como fica o texto do "i", que hoje fala de quando a pessoa começou no app.
+- **Antes da etapa 2:** validar as propostas de backup e de restauração, em "Regras propostas" e "Como construir (proposta)".
 - **Antes da etapa 3:** entre o fechamento e o pagamento, a fatura fechada continua descontada do valor para gastar? Hoje a regra só fala da fatura aberta.
 - Juntar exemplos de avisos de cada banco, sempre sem nomes nem dados pessoais, para ensinar o app a ler.
 - Definir se o app precisa de dinheiro de terceiros e se a reserva de emergência fica separada da de investimento.
