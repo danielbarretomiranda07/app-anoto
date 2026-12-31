@@ -46,7 +46,9 @@ data class Anotacao(
     @ColumnInfo(index = true) val contaId: Long,
     val dia: LocalDate,
     val descricao: String? = null,
-    val necessidadeOuDesejo: NecessidadeOuDesejo? = null
+    val necessidadeOuDesejo: NecessidadeOuDesejo? = null,
+    /** `false` só no que é anterior ao Primeiro uso e já estava no valor inicial (decisões 073 e 074). */
+    @ColumnInfo(defaultValue = "1") val mudaSaldo: Boolean = true
 )
 
 /** Tem uma única linha, criada ao terminar o Primeiro uso. */
@@ -63,5 +65,8 @@ data class Configuracao(
     @ColumnInfo(index = true) val contaDeRendasId: Long,
     val comecouEm: LocalDate
 )
+
+/** Uma anotação pronta para aparecer em uma lista. */
+data class AnotacaoNaLista(@Embedded val anotacao: Anotacao, val categoria: String)
 
 data class ContaComSaldo(val id: Long, val nome: String, @Embedded val saldo: SaldoDaConta)

@@ -1,6 +1,7 @@
 package br.com.anoto.app.dados
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -11,7 +12,8 @@ import java.time.LocalDate
 
 @Database(
     entities = [Conta::class, Categoria::class, Anotacao::class, Configuracao::class],
-    version = 1
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)]
 )
 @TypeConverters(Conversores::class)
 abstract class AnotoBanco : RoomDatabase() {

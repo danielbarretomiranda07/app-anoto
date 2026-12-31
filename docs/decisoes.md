@@ -168,6 +168,7 @@ Cada anotação, fora os ajustes de Acertar saldo, tem tipo, categoria, descriç
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
+- **Mudou em parte:** a data pode ser qualquer dia (073)
 - **Motivo:** não descontar de novo um gasto que já está fora do saldo inicial.
 
 ### 020. Transferência entre contas próprias
@@ -436,6 +437,7 @@ A tela Contas tem o botão "Adicionar conta", na 1B.
 Ao trocar o dia em Anotar, há os atalhos "Hoje" e "Ontem", além de "Outro dia". Completa as decisões 019 e 042.
 
 - **Situação:** Validada
+- **Mudou em parte:** entra o atalho "Amanhã", e a ordem é "Ontem", "Hoje", "Amanhã" e "Outro dia" (073)
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
 - **Motivo:** não registrado
@@ -625,6 +627,7 @@ No lugar de "Anotar gasto", o Início tem dois botões do mesmo tamanho, lado a 
 Registro:
 
 - **Situação:** Validada
+- **Mudou em parte:** a lista vazia agora mostra "Começou com" (072)
 - **Teste no celular (30/12/2026):** a pessoa gostou dos dois botões.
 - **Muda:** nenhuma decisão validada, só o rascunho das telas. Completa as decisões 003, 016 e 038
 - **Data:** 30/12/2026
@@ -671,3 +674,98 @@ Com o valor negativo, o topo do Início é terracota (`#b5483a`), com textos bra
 - **Data da resposta:** 30/12/2026
 - **Motivo:** é um vermelho mais brando, que não fica rosa e não se confunde com o vermelho de gastar (`#a30000`).
 - **Outras opções:** tijolo (`#8c2f2f`); vinho (`#6b1f2a`).
+
+### 067. Avisos que não são dos bancos escolhidos
+
+Ao ler as notificações, na etapa 2, o app descarta na hora as que não forem dos bancos que a pessoa escolheu, sem guardar nem registrar em log. Completa a decisão 015.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** a permissão do Android libera os avisos de todos os apps, inclusive mensagens e e-mails, e o descarte protege a privacidade de quem usa.
+
+### 068. Sair de Anotar sem salvar
+
+Em uma anotação nova, "Cancelar" e o voltar do celular fazem a mesma coisa:
+
+- **Nada preenchido:** sai direto para o Início, sem perguntar.
+- **Algo preenchido:** o app pergunta "Descartar esta anotação?", com "Continuar anotando" e "Descartar". Conta como preenchido: valor, descrição, categoria ou necessidade ou desejo. Trocar só o tipo, a conta ou o dia não conta.
+- **Com uma lista aberta** (categorias, conta ou dia): o voltar do celular só fecha a lista.
+- **Com o teclado de números aberto:** o voltar do celular só fecha o teclado (071). "Cancelar" continua saindo.
+
+Registro:
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** o gesto de voltar pode ser acidental, e refazer a anotação dá mais trabalho que um toque a mais. Quem não preencheu nada sai sem pergunta.
+- **Outras opções:** sair sempre direto e descartar; "Cancelar" descarta direto, e só o voltar do celular pergunta.
+
+### 069. Depois de salvar uma anotação nova
+
+O app volta ao Início, já com o valor para gastar e a lista atualizados, e mostra uma mensagem curta, que some sozinha: "Gasto anotado" ou "Renda anotada". Se o dia não for hoje, a mensagem diz qual é, como "Gasto de ontem anotado" ou "Renda de 14 de janeiro anotada". Ela não tem "Desfazer", que continua só para editar e apagar (029).
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo (da recomendação):** o Início mostra só as 3 últimas anotações, por dia. Uma anotação com data antiga pode não aparecer ali, e a mensagem evita que a pessoa pense que não salvou e anote de novo.
+- **Outras opções:** voltar ao Início sem mensagem; continuar em Anotar, com a tela limpa, para anotar outra.
+
+### 070. Adicionar categoria em cinza
+
+No fim da lista completa de categorias, em Anotar, há o botão "+ Adicionar categoria", em cinza, com "Em breve", até a 1C. Vale para gasto e renda.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** pedido da pessoa, ao testar no celular.
+
+### 071. Fechar o teclado de números em Anotar
+
+O teclado de números abre junto com Anotar e pode ser fechado, para a tela aparecer sem precisar rolar: na setinha para baixo, acima dos números, ou no voltar do celular. Tocar no valor abre de novo. Se faltar o valor ao salvar, ele também abre. Completa a decisão 042.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** no celular, a linha do dia ficava escondida atrás do teclado.
+- **Outras opções:** fazer tudo caber com o teclado aberto; o texto "Fechar teclado" no lugar da setinha, que a pessoa achou estranho no celular.
+
+### 072. Lista do Início sem anotações
+
+Enquanto não houver nenhuma anotação, "Últimas anotações" mostra a linha "Começou com" e o valor para gastar informado no Primeiro uso, sem o guardado. Ela some na primeira anotação e não é anotação nem renda, como na decisão 034.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Muda em parte:** 063 (sai a frase "Nada anotado ainda")
+- **Motivo:** pedido da pessoa, ao testar no celular. "Começou com" é o mesmo nome já usado em "Ver todas".
+
+### 073. Dias livres em Anotar
+
+Ao trocar o dia, "Ontem", "Hoje", "Amanhã" e "Outro dia" aparecem sempre, nessa ordem. "Outro dia" abre um calendário com qualquer dia, passado ou futuro.
+
+- **Dia anterior ao Primeiro uso:** o app pergunta, em cada anotação, se ela já estava no valor informado no começo. Se já estava, fica na lista, mas não muda o valor para gastar. Se não estava, muda.
+- **Dia futuro:** a anotação só muda o valor para gastar quando o dia chegar, como um Pix agendado no banco.
+
+Registro:
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Muda em parte:** 019 (a data deixa de ir só do Primeiro uso até hoje) e 046 (entra o atalho "Amanhã")
+- **Motivo:** ao testar no celular, a pessoa se incomodou com o limite do calendário. Ela também usa Pix agendado.
+- **Outras opções:** dias anteriores nunca mudam o valor, que era a recomendação, ou sempre mudam; não aceitar dias futuros, que era a recomendação, ou contar na hora.
+- **Continua em aberto:** a regra para contas adicionadas depois do Primeiro uso ("Antes da 1B", no plano).
+
+### 074. Como aparecem as anotações antigas e as agendadas
+
+- **Antiga:** em um dia anterior ao Primeiro uso, aparece embaixo do dia "Muda o valor para gastar?", com "Sim" e "Não", e a frase "Foi antes de você começar no app". Nada vem marcado, e é preciso escolher para salvar. "Não" é para o que já estava no valor informado no começo; na lista, a anotação traz "Não muda o valor para gastar".
+- **Agendada:** Anotar avisa "Só muda o valor para gastar em 5 de janeiro". A mensagem ao salvar é "Gasto agendado para 5 de janeiro" ou "Renda agendada para 5 de janeiro". No Início, fica em uma parte separada, "Agendadas", embaixo de "Últimas anotações", com até 3, da mais próxima para a mais distante. Se houver mais, "Ver mais" mostra todas ali mesmo, e "Ver menos" recolhe. Sem nenhuma, a parte não aparece. No dia, passa sozinha para "Últimas anotações" e muda o valor.
+
+Completa a decisão 073.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** a pessoa preferiu as agendadas depois das últimas anotações, ainda sem certeza, e pediu uma pergunta mais curta que "Já tinha saído do valor que você informou no começo?".
+- **Outras opções:** "Agendadas" acima de "Últimas anotações"; tudo na mesma lista, com a palavra "agendado".

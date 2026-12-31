@@ -39,9 +39,9 @@ class AnotoBancoTest {
         inicio
     )
 
-    private suspend fun contaId(nome: String) = dao.contasComSaldo().first().first { it.nome == nome }.id
-    private suspend fun paraGastar() = dao.contasComSaldo().first().map { it.saldo.paraGastar }
-    private suspend fun livre() = livreParaGastar(dao.contasComSaldo().first().map { it.saldo })
+    private suspend fun contaId(nome: String) = dao.contasComSaldo(hoje).first().first { it.nome == nome }.id
+    private suspend fun paraGastar() = dao.contasComSaldo(hoje).first().map { it.saldo.paraGastar }
+    private suspend fun livre() = livreParaGastar(dao.contasComSaldo(hoje).first().map { it.saldo })
 
     private suspend fun gasto(valor: Long, dia: LocalDate = inicio, conta: String = "Banco A") = Anotacao(
         tipo = Tipo.Gasto,
@@ -58,7 +58,7 @@ class AnotoBancoTest {
         necessidadeOuDesejo = null
     )
 
-    private suspend fun salvar(anotacao: Anotacao) = dao.salvar(anotacao, hoje)
+    private suspend fun salvar(anotacao: Anotacao) = dao.salvar(anotacao)
 
     private suspend fun recusa(acao: suspend () -> Unit) {
         val erro = runCatching { acao() }.exceptionOrNull()
@@ -92,7 +92,7 @@ class AnotoBancoTest {
         assertEquals(contaId("Banco A"), configuracao.contaDeRendasId)
         assertEquals(inicio, configuracao.comecouEm)
         assertEquals(listOf(15_000L, -2_000L, null), paraGastar())
-        assertEquals(listOf(null, 5_000L, 20_000L), dao.contasComSaldo().first().map { it.saldo.guardado })
+        assertEquals(listOf(null, 5_000L, 20_000L), dao.contasComSaldo(hoje).first().map { it.saldo.guardado })
         assertEquals(13_000L, livre())
     }
 
@@ -157,6 +157,35 @@ class AnotoBancoTest {
         salvar(gasto(2, dia = inicio))
         salvar(gasto(3, dia = inicio.plusDays(1)))
         assertEquals(listOf(3L, 1L, 2L), dao.anotacoes().first().map { it.valor })
+        assertEquals(
+            listOf(3L to "Alimentação", 1L to "Alimentação"),
+            dao.ultimasAnotacoes(2, hoje).first().map { it.anotacao.valor to it.categoria }
+        )
+    }
+
+    @Test
+    fun antesDoPrimeiroUsoSoMudaOSaldoSeAPessoaQuiser() = runBlocking {
+        comecar()
+        salvar(gasto(1_000, dia = inicio.minusDays(1)).copy(mudaSaldo = false))
+        assertEquals(13_000L, livre())
+        salvar(gasto(500, dia = inicio.minusDays(1)))
+        assertEquals(12_500L, livre())
+        assertEquals(2, dao.ultimasAnotacoes(3, hoje).first().size)
+    }
+
+    @Test
+    fun agendadaSoMudaOSaldoQuandoODiaChega() = runBlocking {
+        comecar()
+        val amanha = hoje.plusDays(1)
+        salvar(gasto(700, dia = hoje.plusDays(2)))
+        salvar(gasto(1_000, dia = amanha))
+        assertEquals(13_000L, livre())
+        assertTrue(dao.ultimasAnotacoes(3, hoje).first().isEmpty())
+        assertEquals(listOf(1_000L, 700L), dao.agendadas(hoje).first().map { it.anotacao.valor })
+
+        assertEquals(12_000L, livreParaGastar(dao.contasComSaldo(amanha).first().map { it.saldo }))
+        assertEquals(listOf(1_000L), dao.ultimasAnotacoes(3, amanha).first().map { it.anotacao.valor })
+        assertEquals(listOf(700L), dao.agendadas(amanha).first().map { it.anotacao.valor })
     }
 
     @Test
@@ -170,8 +199,7 @@ class AnotoBancoTest {
         recusa { salvar(renda(1_000).copy(necessidadeOuDesejo = NecessidadeOuDesejo.Desejo)) }
         recusa { salvar(gasto.copy(categoriaId = renda(1).categoriaId)) }
         recusa { salvar(gasto.copy(contaId = contaId("Banco D"))) }
-        recusa { salvar(gasto.copy(dia = inicio.minusDays(1))) }
-        recusa { salvar(gasto.copy(dia = hoje.plusDays(1))) }
+        recusa { salvar(gasto.copy(mudaSaldo = false)) }
         assertTrue(dao.anotacoes().first().isEmpty())
     }
 
@@ -187,13 +215,13 @@ class AnotoBancoTest {
         recusa { dao.comecar(listOf(conta.copy(inicialParaGastar = -MAIOR_VALOR_EM_CENTAVOS - 1)), inicio) }
         recusa { dao.comecar(listOf(conta.copy(nome = " ")), inicio) }
         recusa { dao.comecar(listOf(conta, conta.copy(nome = "banco a ")), inicio) }
-        assertTrue(dao.contasComSaldo().first().isEmpty())
+        assertTrue(dao.contasComSaldo(hoje).first().isEmpty())
     }
 
     @Test
     fun primeiroUsoRepetidoNaoDeixaContasPelaMetade() = runBlocking {
         comecar()
         assertTrue(runCatching { comecar() }.isFailure)
-        assertEquals(3, dao.contasComSaldo().first().size)
+        assertEquals(3, dao.contasComSaldo(hoje).first().size)
     }
 }

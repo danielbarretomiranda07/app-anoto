@@ -77,7 +77,7 @@ import br.com.anoto.app.ui.theme.AnotoTheme
 import br.com.anoto.app.ui.theme.Cores
 import kotlinx.coroutines.launch
 
-private val Canto = RoundedCornerShape(14.dp)
+internal val Canto = RoundedCornerShape(14.dp)
 private val CantoDoBloco = RoundedCornerShape(18.dp)
 
 /** Mostra os dígitos como dinheiro: "1200" aparece como "12,00". */
@@ -402,7 +402,7 @@ private fun Caixa(@StringRes texto: Int, marcada: Boolean, aoMarcar: (Boolean) -
 }
 
 @Composable
-private fun Link(@StringRes texto: Int, modifier: Modifier = Modifier, aoTocar: () -> Unit) {
+internal fun Link(@StringRes texto: Int, modifier: Modifier = Modifier, aoTocar: () -> Unit) {
     TextButton(
         onClick = aoTocar,
         modifier = modifier.heightIn(min = 48.dp),

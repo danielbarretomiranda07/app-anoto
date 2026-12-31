@@ -42,14 +42,20 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 - **Volta depois de uma pausa:** a tela aparece sozinha após 7 dias sem anotar, sem depender do menu.
 - **Repetir com um toque:** mostra até 3 gastos: os mais anotados nos últimos 30 dias, com o mesmo nome e a mesma categoria, a partir de 2 vezes. Em caso de empate, vem primeiro o mais recente. Tocar abre Anotar já preenchido com o valor, a categoria, a conta e a necessidade ou desejo da última vez, e com a data de hoje. Nada é salvo até tocar em Salvar. Enquanto não houver nenhum, a seção não aparece no Início.
 - **Avisos do banco:** o app lê a notificação, já lança a transação e pede para confirmar os dados.
+- **Avisos de outros apps:** o Android libera os avisos de todos os apps, então o que não for dos bancos escolhidos é descartado na hora, sem guardar nem registrar em log.
 - **Gastei e Recebi:** no Início, dois botões do mesmo tamanho, lado a lado, abrem Anotar já em Gasto (vermelho) ou em Renda (azul). O Anotar do menu de baixo abre em Gasto.
 - **Navegação:** o menu de baixo tem Início, Anotar, Cartão e Mês. O menu lateral, de três barrinhas, reúne perfil e configurações.
 - **Funções que ainda não existem:** aparecem em cinza e, ao tocar, mostram "Em breve".
 - **Telas:** o rascunho é o ponto de partida e pode mudar durante a criação.
-- **Dados de cada anotação:** cada uma, fora os ajustes de Acertar saldo, tem tipo, categoria, descrição, data, valor, conta e, nos gastos, necessidade ou desejo. A data já vem como hoje e pode ser trocada por um dia anterior, a partir do dia do Primeiro uso. A descrição é opcional; sem ela, aparece o nome da categoria.
+- **Dados de cada anotação:** cada uma, fora os ajustes de Acertar saldo, tem tipo, categoria, descrição, data, valor, conta e, nos gastos, necessidade ou desejo. A data já vem como hoje e pode ser trocada por qualquer dia. Em um dia anterior ao Primeiro uso, o app pergunta "Muda o valor para gastar?", porque ela pode já estar no valor informado no começo. Em um dia futuro, só muda o valor quando o dia chegar; até lá, aparece no Início em "Agendadas", embaixo de "Últimas anotações", com as 3 mais próximas e "Ver mais" se houver outras. A descrição é opcional; sem ela, aparece o nome da categoria.
 - **Trocar o tipo em Anotar:** o seletor "Gasto | Renda | Guardar" fica no alto da tela. O tipo escolhido aparece em vermelho ou azul, e o valor acompanha a cor.
 - **Escolhas em Anotar:** em uma anotação nova, a categoria e a necessidade ou desejo não vêm marcadas. Salvar sem escolher não salva nem apaga nada: o app destaca o que falta, com uma frase como "Escolha a categoria". Trocar entre Gasto e Renda desmarca a categoria e mantém o resto. Editar e Repetir com um toque já vêm preenchidos.
-- **Data e Apagar em Anotar:** a data fica em uma linha "Hoje" com "Trocar", junto da conta. Ao trocar, há os atalhos "Hoje" e "Ontem", além de "Outro dia". Apagar fica no alto, só ao editar. A tela rola em celulares pequenos, com Salvar sempre visível.
+- **Sair de Anotar sem salvar:** em uma anotação nova, "Cancelar" e o voltar do celular fazem o mesmo. Sem nada preenchido, saem direto. Com valor, descrição, categoria ou necessidade ou desejo preenchidos, o app pergunta "Descartar esta anotação?", com "Continuar anotando" e "Descartar". Com uma lista ou o teclado de números aberto, o voltar do celular só fecha a lista ou o teclado.
+- **Depois de salvar:** o app volta ao Início atualizado e mostra uma mensagem curta, que some sozinha, como "Gasto anotado" ou "Renda anotada". Se o dia não for hoje, a mensagem diz qual é, como "Gasto de ontem anotado".
+- **Adicionar categoria:** no fim da lista completa de categorias, em Anotar, aparece em cinza, com "Em breve", até a 1C.
+- **Teclado de números em Anotar:** abre junto com a tela e pode ser fechado na setinha acima dos números ou no voltar do celular. Tocar no valor abre de novo.
+- **Início sem anotações:** a lista mostra "Começou com" e o valor para gastar informado no Primeiro uso, até a primeira anotação.
+- **Data e Apagar em Anotar:** a data fica em uma linha "Hoje" com "Trocar", junto da conta. Ao trocar, há os atalhos "Ontem", "Hoje" e "Amanhã", nessa ordem, além de "Outro dia". Apagar fica no alto, só ao editar. A tela rola em celulares pequenos, com Salvar sempre visível.
 - **Origem dos valores e palavras simples:** cada tela mostra de onde veio cada valor importante e usa palavras do dia a dia. No Início, "Reserva, não é para gastar" aparece embaixo de "Guardado".
 - **Corrigir e apagar:** toda anotação pode ser editada ou apagada, com opção de desfazer. Tocar em uma anotação abre Anotar preenchido, com a opção Apagar. Depois de editar ou apagar, aparece "Desfazer" por alguns segundos. "Ver todas", no Início, abre uma lista simples com todas as anotações. Apagar uma compra parcelada apaga também as parcelas dela.
 - **Valores digitados:** os números entram da direita para a esquerda, como nos apps de banco: "12" vira R$ 0,12, e "1200" vira R$ 12,00. O app coloca a vírgula e os pontos sozinho. Cada valor pode ir até R$ 999.999.999,99; se passar disso, o aviso aparece já ao digitar. Gasto e renda precisam ser maiores que zero; uma conta pode começar com R$ 0,00.
@@ -109,7 +115,6 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 
 Android nativo e dados no celular já estão decididos (veja "Base do app", em "Decidido"). Os itens abaixo ainda são proposta.
 
-- **Privacidade:** o Android libera os avisos de todos os apps, então o que não for dos bancos escolhidos é descartado na hora, sem guardar.
 - **Backup:** login com Google e cópia diária no Drive da pessoa quando houver novidade, com acesso só aos arquivos do próprio app.
 - **Custo:** a leitura dos avisos e o backup não têm custo de uso. O app é instalado direto nos aparelhos, sem Play Store; a conta gratuita do Google para isso atende até 50 aparelhos.
 
@@ -144,7 +149,7 @@ Um pedaço por vez, cada um testado no celular antes do próximo.
 - [x] 3. **Dados no celular:** contas, categorias prontas e anotações, com Room e testes automáticos.
 - [x] 4. **Primeiro uso:** uma ou mais contas, guardado e conta negativa. Cada conta em um bloco cinza-claro, com avisos simples no que faltar.
 - [x] 5. **Início:** topo com uma cor para cada situação, Guardado, botões "Gastei" e "Recebi", menu de baixo e "Em breve".
-- [ ] 6. **Anotar:** gasto e renda, "Mais", data e troca de conta. As últimas anotações aparecem no Início.
+- [x] 6. **Anotar:** gasto e renda, "Mais", qualquer dia e troca de conta, com teclado de números que fecha e pergunta antes de descartar. As últimas anotações e as agendadas aparecem no Início.
 - [ ] 7. **Corrigir:** editar, apagar e desfazer.
 - [ ] 8. **Ver todas**, com a linha "Começou com".
 - [ ] 9. **Repetir com um toque.**

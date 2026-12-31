@@ -4,13 +4,19 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import br.com.anoto.app.dados.Anotacao
+import br.com.anoto.app.dados.AnotacaoNaLista
+import br.com.anoto.app.dados.Tipo
 import br.com.anoto.app.dinheiro.SaldoDaConta
 import br.com.anoto.app.ui.theme.AnotoTheme
 import br.com.anoto.app.ui.theme.Cores
@@ -29,8 +35,12 @@ class TelaInicioTest {
     @get:Rule
     val tela = createAndroidComposeRule<ComponentActivity>()
 
+    private var ultimas = emptyList<AnotacaoNaLista>()
+    private var agendadas = emptyList<AnotacaoNaLista>()
+    private val abertos = mutableListOf<Tipo>()
+
     private fun abrir(vararg contas: SaldoDaConta) =
-        tela.setContent { AnotoTheme { TelaInicio(contas.toList(), LocalDate.of(2027, 1, 2)) } }
+        tela.setContent { AnotoTheme { TelaInicio(contas.toList(), ultimas, agendadas, LocalDate.of(2027, 1, 2)) { abertos += it } } }
 
     private fun corDoTopo(): Int = tela.runOnIdle {
         val view = tela.activity.window.decorView
@@ -46,9 +56,9 @@ class TelaInicioTest {
         abrir(SaldoDaConta(15_000, 20_000), SaldoDaConta(2_000), SaldoDaConta(null, 5_000))
         mostra("Janeiro")
         mostra("Para gastar")
-        mostra("R$\u00A0170,00")
         mostra("Soma das suas contas")
-        mostra("Nada anotado ainda")
+        mostra("Começou com")
+        tela.onAllNodesWithText("R$\u00A0170,00", substring = true).assertCountEquals(2)
         tela.onNodeWithText("R$\u00A0250,00", substring = true).assertIsDisplayed()
         tela.onNodeWithText("Reserva, não é para gastar", substring = true).assertIsDisplayed()
         assertEquals(Cores.Receber.toArgb(), corDoTopo())
@@ -57,7 +67,7 @@ class TelaInicioTest {
     @Test
     fun zeradoOTopoECinza() {
         abrir(SaldoDaConta(0, 20_000))
-        mostra("R$\u00A00,00")
+        tela.onAllNodesWithText("R$\u00A00,00").assertCountEquals(2)
         mostra("Suas contas estão zeradas")
         assertEquals(Cores.SemLivre.toArgb(), corDoTopo())
     }
@@ -66,16 +76,18 @@ class TelaInicioTest {
     fun negativoMostraQuantoDeve() {
         abrir(SaldoDaConta(-3_500))
         mostra("Você está devendo")
-        mostra("-R$\u00A035,00")
-        tela.onNodeWithContentDescription("menos R$\u00A035,00").assertExists()
+        tela.onAllNodesWithText("-R$\u00A035,00").assertCountEquals(2)
+        tela.onAllNodesWithContentDescription("menos R$\u00A035,00").assertCountEquals(2)
         mostra("Suas contas estão no vermelho")
         assertEquals(Cores.Negativo.toArgb(), corDoTopo())
     }
 
     @Test
     fun oQueNaoExisteMostraEmBreve() {
+        val anotacao = Anotacao(1, Tipo.Renda, 100, 1, 1, LocalDate.of(2027, 1, 2))
+        ultimas = listOf(AnotacaoNaLista(anotacao, "Extra"))
         abrir(SaldoDaConta(17_000))
-        val itens = listOf("Ver contas", "Gastei", "Recebi", "Anotar", "Cartão", "Mês").map { tela.onNodeWithText(it) } +
+        val itens = listOf("Ver contas", "Ver todas", "Cartão", "Mês").map { tela.onNodeWithText(it) } +
             tela.onNodeWithContentDescription("Menu")
         itens.forEach {
             tela.onNodeWithText("Em breve").assertDoesNotExist()
@@ -84,5 +96,38 @@ class TelaInicioTest {
             tela.mainClock.advanceTimeBy(2_000)
         }
         tela.onNodeWithText("Em breve").assertDoesNotExist()
+        tela.onNodeWithText("Começou com").assertDoesNotExist()
+    }
+
+    @Test
+    fun agendadasFicamSeparadasDasUltimas() {
+        val antiga = Anotacao(1, Tipo.Gasto, 100, 1, 1, LocalDate.of(2026, 12, 20), mudaSaldo = false)
+        ultimas = listOf(AnotacaoNaLista(antiga, "Lazer"))
+        agendadas = listOf(AnotacaoNaLista(antiga.copy(dia = LocalDate.of(2027, 1, 5), mudaSaldo = true), "Casa"))
+        abrir(SaldoDaConta(17_000))
+        mostra("Não muda o valor para gastar")
+        mostra("Agendadas")
+        mostra("5 de janeiro")
+        tela.onNodeWithText("Ver mais").assertDoesNotExist()
+    }
+
+    @Test
+    fun verMaisMostraTodasAsAgendadas() {
+        agendadas = (5..8).map { AnotacaoNaLista(Anotacao(1, Tipo.Renda, 100, 1, 1, LocalDate.of(2027, 1, it)), "Extra") }
+        abrir(SaldoDaConta(17_000))
+        mostra("7 de janeiro")
+        tela.onNodeWithText("8 de janeiro").assertDoesNotExist()
+        tela.onNodeWithText("Ver mais").performScrollTo().performClick()
+        mostra("8 de janeiro")
+        tela.onNodeWithText("Ver menos").performScrollTo().performClick()
+        tela.onNodeWithText("8 de janeiro").assertDoesNotExist()
+    }
+
+    @Test
+    fun cadaBotaoAbreNoSeuTipo() {
+        abrir(SaldoDaConta(17_000))
+        tela.onNodeWithText("Ver todas").assertDoesNotExist()
+        listOf("Gastei", "Recebi", "Anotar").forEach { tela.onNodeWithText(it).performClick() }
+        assertEquals(listOf(Tipo.Gasto, Tipo.Renda, Tipo.Gasto), abertos)
     }
 }

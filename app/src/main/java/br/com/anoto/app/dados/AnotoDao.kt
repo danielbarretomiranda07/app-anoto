@@ -22,18 +22,39 @@ abstract class AnotoDao {
     @Query("SELECT * FROM anotacoes ORDER BY dia DESC, id DESC")
     abstract fun anotacoes(): Flow<List<Anotacao>>
 
-    /** O saldo é sempre refeito a partir do valor inicial, então editar ou apagar não deixa diferença. */
+    @Query(
+        """
+        SELECT a.*, c.nome AS categoria FROM anotacoes a JOIN categorias c ON c.id = a.categoriaId
+        WHERE a.dia <= :hoje ORDER BY a.dia DESC, a.id DESC LIMIT :quantas
+        """
+    )
+    abstract fun ultimasAnotacoes(quantas: Int, hoje: LocalDate): Flow<List<AnotacaoNaLista>>
+
+    /** As de dias que ainda não chegaram, da mais próxima para a mais distante (decisão 074). */
+    @Query(
+        """
+        SELECT a.*, c.nome AS categoria FROM anotacoes a JOIN categorias c ON c.id = a.categoriaId
+        WHERE a.dia > :hoje ORDER BY a.dia, a.id
+        """
+    )
+    abstract fun agendadas(hoje: LocalDate): Flow<List<AnotacaoNaLista>>
+
+    /**
+     * O saldo é sempre refeito a partir do valor inicial, então editar ou apagar não deixa diferença.
+     * As agendadas só contam quando o dia chega (decisão 073).
+     */
     @Query(
         """
         SELECT c.id, c.nome,
             c.inicialParaGastar
                 + COALESCE(SUM(CASE a.tipo WHEN 'Renda' THEN a.valor ELSE -a.valor END), 0) AS paraGastar,
             c.inicialGuardado AS guardado
-        FROM contas c LEFT JOIN anotacoes a ON a.contaId = c.id
+        FROM contas c LEFT JOIN anotacoes a
+            ON a.contaId = c.id AND a.mudaSaldo = 1 AND a.dia <= :hoje
         GROUP BY c.id ORDER BY c.id
         """
     )
-    abstract fun contasComSaldo(): Flow<List<ContaComSaldo>>
+    abstract fun contasComSaldo(hoje: LocalDate): Flow<List<ContaComSaldo>>
 
     /** Termina o Primeiro uso. A primeira conta vira a principal de gastos e de rendas (decisão 007). */
     @Transaction
@@ -53,7 +74,7 @@ abstract class AnotoDao {
 
     /** Cria, edita ou, com o mesmo `id`, devolve uma anotação apagada (para desfazer). */
     @Transaction
-    open suspend fun salvar(anotacao: Anotacao, hoje: LocalDate) {
+    open suspend fun salvar(anotacao: Anotacao) {
         require(anotacao.valor in 1..MAIOR_VALOR_EM_CENTAVOS) { "Valor fora do limite" }
         require((anotacao.tipo == Tipo.Gasto) == (anotacao.necessidadeOuDesejo != null)) {
             "Só gasto tem necessidade ou desejo"
@@ -61,8 +82,7 @@ abstract class AnotoDao {
         require(tipoDaCategoria(anotacao.categoriaId) == anotacao.tipo) { "A categoria é de outro tipo" }
         require(temParaGastar(anotacao.contaId) == true) { "A conta não tem a parte para gastar" }
         val inicio = requireNotNull(comecouEm()) { "O Primeiro uso não terminou" }
-        require(anotacao.dia >= inicio) { "O dia é anterior ao Primeiro uso" }
-        require(anotacao.dia <= hoje) { "O dia ainda não chegou" }
+        require(anotacao.mudaSaldo || anotacao.dia < inicio) { "Só o que é anterior ao Primeiro uso pode não mudar o saldo" }
         gravar(anotacao.copy(descricao = anotacao.descricao?.trim()?.ifEmpty { null }))
     }
 

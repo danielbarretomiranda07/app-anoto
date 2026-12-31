@@ -30,6 +30,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -37,31 +39,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import br.com.anoto.app.R
+import br.com.anoto.app.dados.AnotacaoNaLista
+import br.com.anoto.app.dados.Tipo
 import br.com.anoto.app.dinheiro.SaldoDaConta
 import br.com.anoto.app.dinheiro.SituacaoDoLivre
 import br.com.anoto.app.dinheiro.formatarReais
@@ -70,27 +70,23 @@ import br.com.anoto.app.dinheiro.situacaoDoLivre
 import br.com.anoto.app.dinheiro.totalGuardado
 import br.com.anoto.app.ui.theme.AnotoTheme
 import br.com.anoto.app.ui.theme.Cores
-import kotlinx.coroutines.delay
 import java.time.LocalDate
-import java.time.format.TextStyle
-import java.util.Locale
 
-private const val TEMPO_DO_AVISO = 1_800L
+private const val AGENDADAS_VISIVEIS = 3
 
-/** Responde "Quanto posso gastar?" (decisões 003, 016, 017, 026, 039, 061, 063 e 066). */
+/** Responde "Quanto posso gastar?" (decisões 003, 016, 017, 026, 039, 061, 063 e 066). [anotado] confirma o que acabou de ser salvo (069). */
 @Composable
-fun TelaInicio(contas: List<SaldoDaConta>, hoje: LocalDate) {
-    var toques by remember { mutableIntStateOf(0) }
-    var avisando by remember { mutableStateOf(false) }
-    // Tocar de novo recomeça a contagem do aviso.
-    LaunchedEffect(toques) {
-        if (toques > 0) {
-            avisando = true
-            delay(TEMPO_DO_AVISO)
-            avisando = false
-        }
-    }
-    val emBreve: () -> Unit = { toques++ }
+fun TelaInicio(
+    contas: List<SaldoDaConta>,
+    ultimas: List<AnotacaoNaLista>,
+    agendadas: List<AnotacaoNaLista>,
+    hoje: LocalDate,
+    anotado: String? = null,
+    aoAnotar: (Tipo) -> Unit
+) {
+    val aviso = rememberAviso()
+    LaunchedEffect(anotado) { anotado?.let { aviso.mostrar(it, TEMPO_DO_ANOTADO) } }
+    val emBreve = aviso.emBreve()
 
     val livre = livreParaGastar(contas)
     val cores = coresDoTopo(situacaoDoLivre(livre))
@@ -108,14 +104,19 @@ fun TelaInicio(contas: List<SaldoDaConta>, hoje: LocalDate) {
                     modifier = lados.padding(horizontal = 20.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    BotoesDeAnotar(emBreve)
-                    UltimasAnotacoes()
+                    BotoesDeAnotar(aoAnotar)
+                    UltimasAnotacoes(ultimas, livre, hoje, emBreve)
+                    if (agendadas.isNotEmpty()) Agendadas(agendadas, hoje)
                     Guardado(totalGuardado(contas))
                 }
             }
-            if (avisando) AvisoEmBreve(Modifier.align(Alignment.BottomCenter))
+            AvisoCurto(aviso, Modifier.align(Alignment.BottomCenter))
         }
-        MenuDeBaixo(emBreve, Modifier.windowInsetsPadding(bordas.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)))
+        MenuDeBaixo(
+            aoAnotar = { aoAnotar(Tipo.Gasto) },
+            emBreve = emBreve,
+            modifier = Modifier.windowInsetsPadding(bordas.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+        )
     }
 }
 
@@ -137,13 +138,6 @@ private fun IconesClarosNoTopo() {
         barras.isAppearanceLightStatusBars = false
         onDispose { barras.isAppearanceLightStatusBars = true }
     }
-}
-
-/** Para funções que ainda não existem: avisa também quem usa leitor de tela. */
-@Composable
-private fun Modifier.emBreve(aoTocar: () -> Unit): Modifier {
-    val estado = stringResource(R.string.em_breve)
-    return clickable(role = Role.Button, onClick = aoTocar).semantics { stateDescription = estado }
 }
 
 @Composable
@@ -215,48 +209,144 @@ private fun Topo(livre: Long, cores: CoresDoTopo, hoje: LocalDate, emBreve: () -
     }
 }
 
-/** Ficam cinza até Anotar existir (pedaço 6 da 1A). Depois, Gastei é vermelho, e Recebi, azul (decisão 063). */
+/** Cada um abre Anotar já no seu tipo (decisão 063). */
 @Composable
-private fun BotoesDeAnotar(emBreve: () -> Unit) {
+private fun BotoesDeAnotar(aoAnotar: (Tipo) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        BotaoDeAnotar(R.string.gastei, emBreve)
-        BotaoDeAnotar(R.string.recebi, emBreve)
+        BotaoDeAnotar(R.string.gastei, Tipo.Gasto, aoAnotar)
+        BotaoDeAnotar(R.string.recebi, Tipo.Renda, aoAnotar)
     }
 }
 
 @Composable
-private fun RowScope.BotaoDeAnotar(@StringRes nome: Int, emBreve: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .weight(1f)
-            .clip(RoundedCornerShape(14.dp))
-            .background(Cores.FundoSuave)
-            .emBreve(emBreve)
-            .heightIn(min = 58.dp),
-        contentAlignment = Alignment.Center
+private fun RowScope.BotaoDeAnotar(@StringRes nome: Int, tipo: Tipo, aoAnotar: (Tipo) -> Unit) {
+    Button(
+        onClick = { aoAnotar(tipo) },
+        modifier = Modifier.weight(1f).heightIn(min = 58.dp),
+        shape = Canto,
+        colors = ButtonDefaults.buttonColors(containerColor = corDoTipo(tipo), contentColor = Cores.Fundo)
     ) {
-        Text(
-            text = stringResource(nome),
-            color = Cores.EmBreve,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Text(text = stringResource(nome), fontSize = 18.sp, fontWeight = FontWeight.Bold)
     }
 }
 
-/** A lista entra junto com Anotar (pedaço 6 da 1A); até lá, não há o que mostrar. */
+/** "Ver todas" fica cinza até o pedaço 8 da 1A. Sem anotações, o valor para gastar ainda é o do Primeiro uso (072). */
 @Composable
-private fun UltimasAnotacoes() {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(R.string.ultimas_anotacoes),
-            modifier = Modifier.semantics { heading() },
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Bold
-        )
-        Text(text = stringResource(R.string.nada_anotado), color = Cores.TextoSuave)
+private fun UltimasAnotacoes(ultimas: List<AnotacaoNaLista>, livre: Long, hoje: LocalDate, emBreve: () -> Unit) {
+    Column {
+        Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.ultimas_anotacoes),
+                modifier = Modifier.weight(1f).semantics { heading() },
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold
+            )
+            if (ultimas.isNotEmpty()) {
+                Box(Modifier.heightIn(min = 48.dp).emBreve(emBreve), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = stringResource(R.string.ver_todas),
+                        color = Cores.EmBreve,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+        if (ultimas.isEmpty()) ComecouCom(livre)
+        ultimas.forEach { LinhaDaAnotacao(it, hoje) }
     }
 }
+
+/** Ainda não mudaram o valor para gastar: contam quando o dia chegar (decisões 073 e 074). */
+@Composable
+private fun Agendadas(agendadas: List<AnotacaoNaLista>, hoje: LocalDate) {
+    var todas by rememberSaveable { mutableStateOf(false) }
+    Column {
+        Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.agendadas),
+                modifier = Modifier.weight(1f).semantics { heading() },
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold
+            )
+            if (agendadas.size > AGENDADAS_VISIVEIS) {
+                Box(
+                    modifier = Modifier.clickable(role = Role.Button) { todas = !todas }.heightIn(min = 48.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(if (todas) R.string.ver_menos else R.string.ver_mais),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+        agendadas.take(if (todas) agendadas.size else AGENDADAS_VISIVEIS).forEach { LinhaDaAnotacao(it, hoje) }
+    }
+}
+
+@Composable
+private fun ComecouCom(valor: Long) {
+    val texto = formatarReais(valor)
+    val falado = if (valor < 0) stringResource(R.string.valor_negativo, texto.removePrefix("-")) else texto
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(stringResource(R.string.comecou_com), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+        Text(
+            text = texto,
+            modifier = Modifier.semantics { contentDescription = falado },
+            fontWeight = FontWeight.Bold,
+            softWrap = false
+        )
+    }
+    HorizontalDivider(color = Cores.Borda)
+}
+
+@Composable
+private fun LinhaDaAnotacao(item: AnotacaoNaLista, hoje: LocalDate) {
+    val anotacao = item.anotacao
+    val gasto = anotacao.tipo == Tipo.Gasto
+    val valor = formatarReais(anotacao.valor)
+    // O leitor de tela costuma pular os sinais.
+    val valorFalado = stringResource(if (gasto) R.string.valor_negativo else R.string.valor_positivo, valor)
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = anotacao.descricao ?: item.categoria,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(detalhesDaAnotacao(item, hoje), color = Cores.TextoSuave, fontSize = 14.sp)
+            if (!anotacao.mudaSaldo) {
+                Text(stringResource(R.string.nao_muda_o_valor), color = Cores.TextoSuave, fontSize = 14.sp)
+            }
+        }
+        Text(
+            text = (if (gasto) "\u2212\u00A0" else "+\u00A0") + valor,
+            modifier = Modifier.semantics { contentDescription = valorFalado },
+            color = corDoTipo(anotacao.tipo),
+            fontWeight = FontWeight.Bold,
+            softWrap = false
+        )
+    }
+    HorizontalDivider(color = Cores.Borda)
+}
+
+/** "Hoje, Alimentação, desejo". Sem descrição, a categoria já é o título e não se repete aqui. */
+fun detalhesDaAnotacao(item: AnotacaoNaLista, hoje: LocalDate): String = listOfNotNull(
+    nomeDoDia(item.anotacao.dia, hoje),
+    item.categoria.takeIf { item.anotacao.descricao != null },
+    item.anotacao.necessidadeOuDesejo?.name?.lowercase()
+).joinToString(", ")
 
 /** Com letra grande ou valor grande, o valor desce para a linha de baixo, sem cortar palavras. */
 @Composable
@@ -279,27 +369,12 @@ private fun Guardado(total: Long) {
 }
 
 @Composable
-private fun AvisoEmBreve(modifier: Modifier) {
-    Text(
-        text = stringResource(R.string.em_breve),
-        modifier = modifier
-            .padding(bottom = 16.dp)
-            .background(Cores.Texto, RoundedCornerShape(12.dp))
-            .padding(horizontal = 18.dp, vertical = 10.dp)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-        color = Cores.Fundo,
-        fontSize = 15.sp,
-        fontWeight = FontWeight.SemiBold
-    )
-}
-
-@Composable
-private fun MenuDeBaixo(emBreve: () -> Unit, modifier: Modifier) {
+private fun MenuDeBaixo(aoAnotar: () -> Unit, emBreve: () -> Unit, modifier: Modifier) {
     Column {
         HorizontalDivider(color = Cores.Borda)
         Row(modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             ItemDoMenu(R.drawable.inicio, R.string.inicio, Cores.Texto, Modifier.semantics { selected = true })
-            ItemDoMenu(R.drawable.anotar, R.string.anotar, Cores.EmBreve, Modifier.emBreve(emBreve))
+            ItemDoMenu(R.drawable.anotar, R.string.anotar, Cores.TextoSuave, Modifier.clickable(role = Role.Button, onClick = aoAnotar))
             ItemDoMenu(R.drawable.cartao, R.string.cartao, Cores.EmBreve, Modifier.emBreve(emBreve))
             ItemDoMenu(R.drawable.mes, R.string.mes, Cores.EmBreve, Modifier.emBreve(emBreve))
         }
@@ -328,18 +403,14 @@ private fun RowScope.ItemDoMenu(@DrawableRes icone: Int, @StringRes nome: Int, c
     }
 }
 
-/** Sempre em português, mesmo com o celular em outro idioma: "Janeiro". */
-fun nomeDoMes(dia: LocalDate): String =
-    dia.month.getDisplayName(TextStyle.FULL, Locale.forLanguageTag("pt-BR")).replaceFirstChar { it.uppercase() }
-
 @Preview(showBackground = true, heightDp = 844, widthDp = 390)
 @Composable
 private fun PrimeiroDiaPreview() {
-    AnotoTheme { TelaInicio(listOf(SaldoDaConta(17_000, 20_000)), LocalDate.of(2027, 1, 2)) }
+    AnotoTheme { TelaInicio(listOf(SaldoDaConta(17_000, 20_000)), emptyList(), emptyList(), LocalDate.of(2027, 1, 2)) {} }
 }
 
 @Preview(showBackground = true, heightDp = 844, widthDp = 390)
 @Composable
 private fun SemLivrePreview() {
-    AnotoTheme { TelaInicio(listOf(SaldoDaConta(-3_500, 20_000)), LocalDate.of(2027, 1, 2)) }
+    AnotoTheme { TelaInicio(listOf(SaldoDaConta(-3_500, 20_000)), emptyList(), emptyList(), LocalDate.of(2027, 1, 2)) {} }
 }

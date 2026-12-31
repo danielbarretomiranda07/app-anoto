@@ -1,0 +1,317 @@
+package br.com.anoto.app.telas
+
+import android.database.SQLException
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import br.com.anoto.app.dados.Anotacao
+import br.com.anoto.app.dados.Categoria
+import br.com.anoto.app.dados.Configuracao
+import br.com.anoto.app.dados.ContaComSaldo
+import br.com.anoto.app.dados.NecessidadeOuDesejo
+import br.com.anoto.app.dados.Tipo
+import br.com.anoto.app.dinheiro.SaldoDaConta
+import br.com.anoto.app.ui.theme.AnotoTheme
+import kotlinx.coroutines.awaitCancellation
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import java.time.LocalDate
+
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "w390dp-h844dp-xhdpi")
+class TelaAnotarTest {
+    @get:Rule
+    val tela = createAndroidComposeRule<ComponentActivity>()
+
+    private val hoje = LocalDate.of(2027, 1, 16)
+    private val bancoA = ContaComSaldo(1, "Banco A", SaldoDaConta(15_000))
+    private val bancoB = ContaComSaldo(2, "Banco B", SaldoDaConta(2_000))
+    private val soGuardado = ContaComSaldo(3, "Banco D", SaldoDaConta(null, 20_000))
+    private val categorias =
+        listOf("Alimentação", "Transporte", "Casa").mapIndexed { i, nome -> Categoria(i + 1L, nome, Tipo.Gasto, i) } +
+            listOf("Trabalho", "Extra", "Venda").mapIndexed { i, nome -> Categoria(i + 11L, nome, Tipo.Renda, i) }
+
+    private val salvas = mutableListOf<Anotacao>()
+    private var saiu = 0
+    private var concluiu = 0
+
+    private fun abrir(
+        tipo: Tipo = Tipo.Gasto,
+        contas: List<ContaComSaldo> = listOf(bancoA, bancoB, soGuardado),
+        inicio: LocalDate = hoje.minusDays(9),
+        salvar: suspend () -> Unit = {}
+    ) = tela.setContent {
+        AnotoTheme {
+            TelaAnotar(
+                tipo, contas, categorias, Configuracao(contaDeGastosId = 1, contaDeRendasId = 1, comecouEm = inicio), hoje,
+                salvar = { salvas += it; salvar() }, aoSair = { saiu++ }, aoSalvar = { concluiu++ }
+            )
+        }
+    }
+
+    private fun tocar(texto: String) = tela.onNodeWithText(texto).performClick()
+    private fun rolarETocar(texto: String) = tela.onNodeWithText(texto).performScrollTo().performClick()
+    private fun mostra(texto: String) = tela.onNodeWithText(texto).assertIsDisplayed()
+    private fun naoMostra(texto: String) = tela.onNodeWithText(texto).assertDoesNotExist()
+    private fun trocar(oQue: String) = tela.onNodeWithContentDescription("Trocar $oQue").performScrollTo().performClick()
+    private fun voltar() = tela.runOnUiThread { tela.activity.onBackPressedDispatcher.onBackPressed() }
+
+    private fun fecharTeclado() = tela.onNodeWithContentDescription("Fechar teclado").performClick()
+
+    private fun preencherGasto() {
+        tocar("1")
+        tocar("2")
+        tocar("00")
+        rolarETocar("Alimentação")
+        rolarETocar("Desejo")
+    }
+
+    @Test
+    fun salvarSemPreencherMostraTudoOQueFalta() {
+        abrir()
+        naoMostra("Digite o valor")
+        tocar("Salvar")
+        listOf("Digite o valor", "Escolha a categoria", "Foi necessidade ou desejo?").forEach {
+            tela.onNodeWithText(it).performScrollTo().assertIsDisplayed()
+        }
+        preencherGasto()
+        listOf("Digite o valor", "Escolha a categoria", "Foi necessidade ou desejo?").forEach(::naoMostra)
+        tocar("Salvar")
+        tela.runOnIdle { assertEquals(1, concluiu) }
+    }
+
+    @Test
+    fun salvaOQueFoiPreenchidoComOutraContaEOutroDia() {
+        abrir()
+        preencherGasto()
+        tela.onNodeWithContentDescription("O que foi? (opcional)").performScrollTo().performTextInput("Lanche")
+        trocar("a conta")
+        naoMostra("Banco D")
+        tocar("Banco B")
+        trocar("o dia")
+        tocar("Ontem")
+        tocar("Salvar")
+        tela.runOnIdle {
+            assertEquals(
+                listOf(Anotacao(0, Tipo.Gasto, 1200, 1, 2, hoje.minusDays(1), "Lanche", NecessidadeOuDesejo.Desejo)),
+                salvas
+            )
+        }
+    }
+
+    @Test
+    fun maisAbreTodasEMostraAEscolhida() {
+        abrir()
+        rolarETocar("Mais")
+        mostra("Categorias de gasto")
+        tocar("Casa")
+        naoMostra("Categorias de gasto")
+        naoMostra("Mais")
+        tela.onNodeWithText("Casa").performScrollTo().assertIsSelected()
+        tela.onNodeWithText("Alimentação").assertIsNotSelected()
+    }
+
+    @Test
+    fun trocarParaRendaMudaAsCategoriasEMantemOValor() {
+        abrir()
+        preencherGasto()
+        rolarETocar("Renda")
+        mostra("R$\u00A012,00")
+        naoMostra("Alimentação")
+        naoMostra("Necessidade")
+        naoMostra("Cartão")
+        tela.onNodeWithText("Entra em").assertExists()
+        rolarETocar("Extra")
+        tocar("Salvar")
+        tela.runOnIdle { assertEquals(listOf(Anotacao(0, Tipo.Renda, 1200, 12, 1, hoje)), salvas) }
+    }
+
+    @Test
+    fun guardarECartaoMostramEmBreve() {
+        abrir()
+        listOf("Guardar", "Cartão").forEach {
+            rolarETocar(it)
+            mostra("Em breve")
+            tela.mainClock.advanceTimeBy(2_000)
+            naoMostra("Em breve")
+        }
+    }
+
+    @Test
+    fun adicionarCategoriaMostraEmBreve() {
+        abrir(Tipo.Renda)
+        rolarETocar("Mais")
+        tocar("+ Adicionar categoria")
+        mostra("Em breve")
+        mostra("Categorias de renda")
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h700dp-xhdpi")
+    fun comOTecladoFechadoATelaCabeSemRolar() {
+        abrir()
+        fecharTeclado()
+        naoMostra("7")
+        listOf("Gasto", "R$\u00A00,00", "Desejo", "Banco A", "Hoje", "Salvar").forEach(::mostra)
+        tocar("R$\u00A00,00")
+        tocar("7")
+        mostra("R$\u00A00,07")
+    }
+
+    @Test
+    fun salvarSemValorAbreOTecladoDeNovo() {
+        abrir()
+        fecharTeclado()
+        tocar("Salvar")
+        mostra("7")
+    }
+
+    @Test
+    fun comUmaContaSoNaoHaTrocar() {
+        abrir(contas = listOf(bancoA, soGuardado))
+        tela.onNodeWithText("Banco A").assertExists()
+        tela.onNodeWithContentDescription("Trocar a conta").assertDoesNotExist()
+    }
+
+    private fun escolherNoCalendario(dia: String) {
+        trocar("o dia")
+        tocar("Outro dia")
+        tela.onNodeWithText(dia, substring = true).performClick()
+        mostra("Escolher")
+        tocar("Escolher")
+        naoMostra("Escolher")
+    }
+
+    @Test
+    fun diaAntesDoPrimeiroUsoPerguntaSeMudaOValor() {
+        abrir(inicio = hoje)
+        preencherGasto()
+        naoMostra("Muda o valor para gastar?")
+        escolherNoCalendario("14 de janeiro")
+        mostra("Muda o valor para gastar?")
+        tocar("Salvar")
+        mostra("Escolha sim ou não")
+        rolarETocar("Não")
+        naoMostra("Escolha sim ou não")
+        tocar("Salvar")
+        tela.runOnIdle {
+            assertEquals(hoje.minusDays(2), salvas.single().dia)
+            assertEquals(false, salvas.single().mudaSaldo)
+        }
+    }
+
+    @Test
+    fun ontemAntesDoPrimeiroUsoTambemPergunta() {
+        abrir(inicio = hoje)
+        trocar("o dia")
+        tocar("Ontem")
+        mostra("Muda o valor para gastar?")
+    }
+
+    @Test
+    fun amanhaEUmAtalhoEFicaAgendado() {
+        abrir()
+        preencherGasto()
+        trocar("o dia")
+        val alturas = listOf("Ontem", "Amanhã", "Outro dia").map { tela.onNodeWithText(it).fetchSemanticsNode().positionInRoot.y }
+        assertEquals(alturas.sorted(), alturas)
+        tocar("Amanhã")
+        mostra("Amanhã")
+        mostra("Só muda o valor para gastar amanhã")
+        tocar("Salvar")
+        tela.runOnIdle { assertEquals(hoje.plusDays(1), salvas.single().dia) }
+    }
+
+    @Test
+    fun diaFuturoAvisaQuandoOValorMuda() {
+        abrir()
+        preencherGasto()
+        escolherNoCalendario("20 de janeiro")
+        mostra("Só muda o valor para gastar em 20 de janeiro")
+        naoMostra("Muda o valor para gastar?")
+        tocar("Salvar")
+        tela.runOnIdle { assertEquals(hoje.plusDays(4), salvas.single().dia) }
+    }
+
+    @Test
+    fun valorMaximoAvisaJaAoDigitar() {
+        abrir()
+        repeat(11) { tocar("9") }
+        naoMostra("O valor máximo é R$\u00A0999.999.999,99")
+        tocar("9")
+        mostra("O valor máximo é R$\u00A0999.999.999,99")
+        tela.onNodeWithContentDescription("Apagar número").performClick()
+        naoMostra("O valor máximo é R$\u00A0999.999.999,99")
+    }
+
+    @Test
+    fun semNadaPreenchidoSaiDireto() {
+        abrir()
+        tocar("Cancelar")
+        tela.runOnIdle { assertEquals(1, saiu) }
+        voltar()
+        naoMostra("7")
+        tela.runOnIdle { assertEquals(1, saiu) }
+        voltar()
+        tela.runOnIdle { assertEquals(2, saiu) }
+    }
+
+    @Test
+    fun comAlgoPreenchidoPerguntaAntesDeSair() {
+        abrir()
+        tocar("5")
+        voltar()
+        naoMostra("7")
+        naoMostra("Descartar esta anotação?")
+        voltar()
+        mostra("Descartar esta anotação?")
+        tocar("Continuar anotando")
+        mostra("R$\u00A00,05")
+        tocar("Cancelar")
+        tela.runOnIdle { assertEquals(0, saiu) }
+        tocar("Descartar")
+        tela.runOnIdle { assertEquals(1, saiu) }
+    }
+
+    @Test
+    fun tocarDuasVezesSalvaUmaSo() {
+        abrir { awaitCancellation() }
+        preencherGasto()
+        tocar("Salvar")
+        tocar("Salvar")
+        tela.runOnIdle { assertEquals(1, salvas.size) }
+    }
+
+    @Test
+    fun erroAoSalvarAvisaEPermiteTentarDeNovo() {
+        abrir { throw SQLException("sem espaço") }
+        preencherGasto()
+        tocar("Salvar")
+        mostra("Não deu para salvar. Tente de novo")
+        mostra("R$\u00A012,00")
+        tocar("Salvar")
+        tela.runOnIdle { assertEquals(2, salvas.size); assertEquals(0, concluiu) }
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h480dp-xhdpi")
+    fun emCelularPequenoSalvarContinuaVisivel() {
+        abrir()
+        mostra("Salvar")
+        rolarETocar("7")
+        tela.onNodeWithText("R$\u00A00,07").performScrollTo().assertIsDisplayed()
+        tela.onNodeWithContentDescription("Trocar o dia").performScrollTo().assertIsDisplayed()
+        mostra("Salvar")
+    }
+}

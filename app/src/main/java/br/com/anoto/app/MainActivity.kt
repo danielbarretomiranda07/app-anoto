@@ -13,13 +13,19 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import br.com.anoto.app.dados.AnotoDao
+import br.com.anoto.app.dados.Configuracao
+import br.com.anoto.app.dados.Tipo
+import br.com.anoto.app.telas.TelaAnotar
 import br.com.anoto.app.telas.TelaInicio
 import br.com.anoto.app.telas.TelaPrimeiroUso
+import br.com.anoto.app.telas.mensagemDeAnotado
 import br.com.anoto.app.ui.theme.AnotoTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
@@ -49,13 +55,48 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun Anoto(dao: AnotoDao, hoje: LocalDate) {
     // `null` enquanto o banco ainda não respondeu, para não piscar o Primeiro uso ao abrir.
-    val jaComecou by remember { dao.configuracao().map { it != null } }.collectAsState(null, Dispatchers.Main)
-    when (jaComecou) {
-        null -> Unit
-        false -> TelaPrimeiroUso { contas -> dao.comecar(contas, LocalDate.now()) }
-        true -> {
-            val contas by remember { dao.contasComSaldo() }.collectAsState(null, Dispatchers.Main)
-            contas?.let { lista -> TelaInicio(lista.map { it.saldo }, hoje) }
+    val configuracoes by remember { dao.configuracao().map(::listOfNotNull) }.collectAsState(null, Dispatchers.Main)
+    val configuracao = configuracoes?.firstOrNull()
+    when {
+        configuracoes == null -> Unit
+        configuracao == null -> TelaPrimeiroUso { contas -> dao.comecar(contas, LocalDate.now()) }
+        // Se o relógio do celular voltar para antes do Primeiro uso, vale o dia em que a pessoa começou.
+        else -> InicioEAnotar(dao, configuracao, maxOf(hoje, configuracao.comecouEm))
+    }
+}
+
+@Composable
+private fun InicioEAnotar(dao: AnotoDao, configuracao: Configuracao, hoje: LocalDate) {
+    val contas by remember(hoje) { dao.contasComSaldo(hoje) }.collectAsState(null, Dispatchers.Main)
+    val ultimas by remember(hoje) { dao.ultimasAnotacoes(3, hoje) }.collectAsState(null, Dispatchers.Main)
+    val agendadas by remember(hoje) { dao.agendadas(hoje) }.collectAsState(null, Dispatchers.Main)
+    val categorias by remember {
+        combine(dao.categorias(Tipo.Gasto), dao.categorias(Tipo.Renda)) { gasto, renda -> gasto + renda }
+    }.collectAsState(null, Dispatchers.Main)
+
+    /** O tipo em que Anotar abriu, ou `null` no Início. */
+    var anotando by rememberSaveable { mutableStateOf<Tipo?>(null) }
+    var anotado by remember { mutableStateOf<String?>(null) }
+
+    val tipo = anotando
+    if (tipo == null) {
+        TelaInicio(contas?.map { it.saldo } ?: return, ultimas ?: return, agendadas ?: return, hoje, anotado) {
+            anotado = null
+            anotando = it
         }
+    } else {
+        TelaAnotar(
+            tipoInicial = tipo,
+            contas = contas ?: return,
+            categorias = categorias ?: return,
+            configuracao = configuracao,
+            hoje = hoje,
+            salvar = { dao.salvar(it) },
+            aoSair = { anotando = null },
+            aoSalvar = {
+                anotado = mensagemDeAnotado(it.tipo, it.dia, hoje)
+                anotando = null
+            }
+        )
     }
 }
