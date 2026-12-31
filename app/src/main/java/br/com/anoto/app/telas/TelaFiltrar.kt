@@ -199,23 +199,28 @@ private fun textoDe(ordem: Ordem) = when (ordem) {
     Ordem.MaiorValor -> R.string.maior_valor
 }
 
+/** A linha inteira inverte a ordem (decisão 113). */
 @Composable
 private fun LinhaDaOrdem(ordem: Ordem, aoInverter: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(CantoDaBandeja)
+            .background(Cores.Fundo)
             .border(1.dp, Cores.Borda, CantoDaBandeja)
+            .clickable(role = Role.Button, onClick = aoInverter)
+            .semantics { liveRegion = LiveRegionMode.Polite }
             .heightIn(min = 48.dp)
-            .padding(start = 14.dp, end = 10.dp),
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = stringResource(textoDe(ordem)),
-            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.weight(1f),
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold
         )
-        Link(R.string.inverter, aoTocar = aoInverter)
+        PalavraDaLinha(R.string.inverter)
     }
 }
 

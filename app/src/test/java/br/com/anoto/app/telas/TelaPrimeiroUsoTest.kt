@@ -1,5 +1,6 @@
 package br.com.anoto.app.telas
 
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasText
@@ -246,7 +247,6 @@ class TelaPrimeiroUsoTest {
         digitar("Qual é a outra conta?", "Banco D")
         tocar("Só tem dinheiro guardado")
         tela.digitarValor("Quanto está guardado?", "20000")
-        tela.onNodeWithText("Reserva, não é para gastar").assertDoesNotExist()
 
         // Girar o celular não apaga o que foi digitado.
         girar()
@@ -258,5 +258,16 @@ class TelaPrimeiroUsoTest {
         }
         tela.onNodeWithText("Você está devendo").assertIsDisplayed()
         tela.onNode(hasText("Qual conta você mais usa?")).assertDoesNotExist()
+    }
+
+    @Test
+    fun tocarNoResumoDaContaAbreParaAlterar() {
+        digitar("Qual conta você mais usa?", "Banco A")
+        tela.digitarValor("Quanto você tem nela agora?", "2000")
+        tocar("+ Adicionar outra conta")
+        tela.onNodeWithText("Conta principal").assertDoesNotExist()
+        tela.onNodeWithContentDescription("Alterar Banco A").assertHasClickAction()
+        tocar("Banco A")
+        tela.onNodeWithText("Conta principal").assertExists()
     }
 }

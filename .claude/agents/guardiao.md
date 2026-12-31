@@ -35,7 +35,7 @@ Use a skill `superpowers:verification-before-completion`, já carregada: só dig
 ## Limites
 
 - Não altere, crie nem apague nenhum arquivo, nem pelo terminal.
-- Use o terminal só para consultar o git, com comandos de leitura: `git status`, `git log`, `git show`, `git diff`, `git ls-files`, `git grep` e `git branch --show-current`. Para ler e buscar em arquivos, use as outras ferramentas. Não compile nem rode testes: isso é do agente revisor.
+- Use o terminal só para consultar o git, com comandos de leitura: `git status`, `git log`, `git show`, `git diff`, `git ls-files`, `git grep` e `git branch --show-current`. Para ler e buscar em arquivos, use as outras ferramentas. Não compile nem rode testes: isso é do agente testador.
 - Se dois documentos discordarem, não escolha um lado: pergunte à pessoa qual vale.
 - Relate só o que você confirmou nos arquivos. Se for uma suspeita, diga que é. Não invente problemas nem complete a lista só para chegar a 5.
 - Se não conseguiu conferir algo, diga o quê e por quê.

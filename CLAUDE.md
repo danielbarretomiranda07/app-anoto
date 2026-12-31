@@ -10,10 +10,12 @@ O Anotô é um app Android de finanças pessoais, para o dono do projeto e amigo
 - Faça uma etapa do plano por vez. Mostre o que pretende fazer antes de programar.
 - Se algo estiver em dúvida, pergunte.
 - Programe só com base em decisões validadas. Se faltar uma, use o agente arquiteto e me pergunte antes.
-- Ao terminar uma etapa, confira se o app compila e diga o que testar no celular.
-- Ao terminar uma parte, use o agente revisor antes do commit e me mostre o resultado.
+- Ao terminar uma etapa, rode todos os testes, confira se o app compila e diga o que testar no celular.
+- Antes de todo commit que mude código, use o agente testador. Só faça o commit se ele aprovar.
+- Use o testador só nesse momento, uma vez por commit. Fora dele, rode os testes na conversa principal, sem agente. O revisor e o guardiao não rodam testes.
+- Ao terminar uma parte, use o agente revisor antes do commit, depois do testador, e me mostre o resultado. Passe a ele o relatório do testador.
 - Ao terminar uma parte (1A, 1B, 1C...) e antes de começar a próxima, use o agente guardiao e me mostre o resultado.
-- Na conversa principal, não use as skills do superpowers por conta própria, mesmo que o plugin peça. Use só se eu pedir. Os agentes arquiteto, revisor e guardiao usam as que estão no arquivo de cada um.
+- Na conversa principal, não use as skills do superpowers por conta própria, mesmo que o plugin peça. Use só se eu pedir. Os agentes arquiteto, revisor, testador e guardiao usam as que estão no arquivo de cada um.
 
 ## Consulte antes de mexer
 
@@ -37,7 +39,7 @@ O plano separa "decidido" de "proposta". Pergunte antes de contrariar algo decid
 - **Função que ainda não existe:** aparece em cinza e mostra "Em breve" ao tocar.
 - **Cores:** gastar é sempre vermelho `#a30000`, receber é sempre azul `#073763`. O topo do Início também é azul quando há dinheiro para gastar, cinza-escuro quando está zerado e terracota `#b5483a` quando está negativo.
 - **Botões de sair ("Voltar", "Cancelar", "Fechar"), no alto de qualquer tela ou lista:** sempre com o desenho dos de Anotar, fundo cinza-claro e contorno fino. Use `BotaoDoAlto`.
-- **Campo em linha que abre uma escolha** (conta, dia, categorias): tocar em qualquer lugar da linha abre. "Trocar" aparece no canto só quando já há algo escolhido. Use `LinhaComTrocar`; só faça diferente se a pessoa pedir.
+- **Campo em linha que abre uma escolha** (conta, dia, categorias): tocar em qualquer lugar da linha abre. "Trocar" aparece no canto só quando já há algo escolhido. Com uma opção só, a linha não abre nada e não mostra "Trocar". Outra linha com uma palavra de ação no canto, como "Inverter" ou "Alterar", também responde ao toque inteira. Use `LinhaComTrocar`; só faça diferente se a pessoa pedir.
 - **Telas:** devem ser entendidas só de olhar, com palavras simples e a origem de cada valor importante.
 
 ## Comandos

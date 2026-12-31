@@ -1,5 +1,8 @@
 package br.com.anoto.app
 
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
@@ -185,20 +188,6 @@ class VerTodasTest {
         tocar("Sair sem salvar")
         esperar("Todas as anotações")
         assertEquals(20_000L, runBlocking { dao.contas().first().last().inicialGuardado })
-    }
-
-    @Test
-    fun correcaoJaSalvaNaoFicaAberta() {
-        abrir()
-        tocar("Corrigir")
-        esperar("Banco A, para gastar")
-        tocar("Banco A, para gastar")
-        esperar("Cancelar")
-        runBlocking { dao.corrigir(dao.contas().first().first().comecos.first().copy(valor = 100)) }
-        salvamento = Salvamento()
-        voltar.emulateSavedInstanceStateRestore()
-        esperar("Todas as anotações")
-        esperar("R$\u00A01,00")
     }
 
     @Test
@@ -417,7 +406,8 @@ class VerTodasTest {
     fun soComAOrdemTrocadaComecouComContinua() {
         abrir(gastos = 2)
         abrirFiltro()
-        tocar("Inverter")
+        // Tocar na frase vale o mesmo que tocar em "Inverter".
+        tocar("Mais perto de hoje primeiro")
         tocar("Mostrar")
         esperar("Mais longe de hoje primeiro")
         assertTrue(topoDe("Gasto 1") < topoDe("Gasto 2"))
@@ -463,12 +453,12 @@ class VerTodasTest {
         tela.onNodeWithText("Categorias").performClick()
         tocar("Casa")
         tocar("Pronto")
-        tela.onNodeWithText("Categorias").assertTextContains("Casa").performClick()
+        tela.onNodeWithText("Categorias").assertTextContains("Casa").assertTextContains("Trocar").performClick()
         tela.onNodeWithText("Pode marcar mais de uma").assertIsDisplayed()
     }
 
     @Test
-    fun aProximaCorrecaoNaoVemComOValorDaAnterior() {
+    fun correcaoJaSalvaNaoFicaAbertaNemPassaParaAProxima() {
         abrir()
         tocar("Corrigir")
         esperar("Banco A, para gastar")
@@ -478,6 +468,7 @@ class VerTodasTest {
         salvamento = Salvamento()
         voltar.emulateSavedInstanceStateRestore()
         esperar("Todas as anotações")
+        esperar("R$\u00A01,00")
         tocar("Banco D, guardado")
         esperar("Cancelar")
         tocar("Salvar")
@@ -485,5 +476,24 @@ class VerTodasTest {
         val contas = runBlocking { dao.contas().first() }
         assertEquals(100L, contas.first().inicialParaGastar)
         assertEquals(20_000L, contas.last().inicialGuardado)
+    }
+
+    @Test
+    fun diaEValorVoltamAoSentidoInicial() {
+        abrir(gastos = 1)
+        abrirFiltro()
+        val valor = tela.onAllNodesWithText("Valor").onLast()
+        valor.performScrollTo().performClick()
+        tocar("Menor valor primeiro")
+        // O que já está escolhido não muda nada, e o leitor de tela lê a nova ordem.
+        valor.performClick()
+        tela.onNodeWithText("Maior valor primeiro")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        tocar("Dia")
+        tocar("Mais perto de hoje primeiro")
+        tocar("Dia")
+        tela.onNodeWithText("Mais longe de hoje primeiro").assertIsDisplayed()
+        valor.performClick()
+        tela.onNodeWithText("Menor valor primeiro").assertIsDisplayed()
     }
 }

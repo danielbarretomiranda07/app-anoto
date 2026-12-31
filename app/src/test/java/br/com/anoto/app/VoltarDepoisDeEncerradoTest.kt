@@ -99,20 +99,7 @@ class VoltarDepoisDeEncerradoTest {
     }
 
     @Test
-    fun novaJaSalvaNaoFicaAbertaParaDuplicar() {
-        tocar("Gastei")
-        tela.waitForIdle()
-        // Dá tempo de a tela reservar o número da anotação nova.
-        runBlocking { dao.proximoId(); delay(300) }
-        tela.waitForIdle()
-        runBlocking { dao.salvar(gasto.copy(id = dao.proximoId())) }
-        encerrarEVoltar()
-        esperar("Lanche")
-        esperar("Gastei")
-    }
-
-    @Test
-    fun aProximaNovaNaoVemComOQueJaFoiSalvo() {
+    fun novaJaSalvaNaoFicaAbertaNemPassaParaAProxima() {
         tocar("Gastei")
         esperar("R$\u00A00,00")
         tocar("5")

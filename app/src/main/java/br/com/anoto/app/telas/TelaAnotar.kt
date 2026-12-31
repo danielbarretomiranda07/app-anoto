@@ -679,16 +679,20 @@ internal fun LinhaComTrocar(
             overflow = TextOverflow.Ellipsis
         )
         if (aoTrocar != null && escolhido) {
-            Text(
-                text = stringResource(R.string.trocar),
-                modifier = Modifier.semantics { contentDescription = descricao },
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                textDecoration = TextDecoration.Underline
-            )
+            PalavraDaLinha(R.string.trocar, Modifier.semantics { contentDescription = descricao })
         }
     }
 }
+
+/** A palavra sublinhada no canto de uma linha. Ela só mostra o que o toque faz: quem responde é a linha inteira. */
+@Composable
+internal fun PalavraDaLinha(@StringRes texto: Int, modifier: Modifier = Modifier) = Text(
+    text = stringResource(texto),
+    modifier = modifier,
+    fontSize = 16.sp,
+    fontWeight = FontWeight.Bold,
+    textDecoration = TextDecoration.Underline
+)
 
 @Composable
 private fun ComErro(@StringRes erro: Int?, modifier: Modifier, conteudo: @Composable (falta: Boolean) -> Unit) {

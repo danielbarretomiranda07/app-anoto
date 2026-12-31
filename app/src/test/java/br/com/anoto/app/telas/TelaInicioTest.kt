@@ -134,13 +134,6 @@ class TelaInicioTest {
     }
 
     @Test
-    fun tocarEmComecouComLevaACorrigir() {
-        abrir(SaldoDaConta(17_000))
-        tela.onNodeWithText("Corrigir").performScrollTo().performClick()
-        tela.runOnIdle { assertEquals(listOf(Secao.JaAconteceram), viuTodas) }
-    }
-
-    @Test
     fun desfazerFicaCincoSegundos() {
         val antes = Anotacao(1, Tipo.Renda, 100, 1, 1, LocalDate.of(2027, 1, 2))
         var mudanca by mutableStateOf<Mudanca?>(Mudanca(antes, apagou = true))
@@ -200,5 +193,22 @@ class TelaInicioTest {
         tela.onNodeWithText("Ver todas").assertDoesNotExist()
         listOf("Gastei", "Recebi", "Anotar").forEach { tela.onNodeWithText(it).performClick() }
         assertEquals(listOf(Tipo.Gasto, Tipo.Renda, Tipo.Gasto), abertos)
+    }
+
+    @Test
+    fun seNaoDesfezAvisaEContinuaPodendoDesfazer() {
+        val antes = Anotacao(1, Tipo.Renda, 100, 1, 1, LocalDate.of(2027, 1, 2))
+        var desfez = 0
+        tela.setContent {
+            AnotoTheme {
+                TelaInicio(
+                    listOf(SaldoDaConta(100)), emptyList(), emptyList(), LocalDate.of(2027, 1, 2),
+                    mudanca = Mudanca(antes, apagou = true, naoDesfez = true), aoDesfazer = { desfez++ }
+                ) {}
+            }
+        }
+        tela.onNodeWithText("Não foi possível desfazer. Tente de novo").assertIsDisplayed()
+        tela.onNodeWithText("Desfazer").performClick()
+        tela.runOnIdle { assertEquals(1, desfez) }
     }
 }

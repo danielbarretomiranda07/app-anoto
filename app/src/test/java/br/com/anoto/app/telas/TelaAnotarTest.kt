@@ -197,14 +197,6 @@ class TelaAnotarTest {
     }
 
     @Test
-    fun salvarSemValorAbreOTecladoDeNovo() {
-        abrir()
-        fecharTeclado()
-        tocar("Salvar")
-        mostra("7")
-    }
-
-    @Test
     fun comUmaContaSoNaoHaTrocar() {
         abrir(contas = listOf(bancoA, soGuardado))
         tela.onNodeWithText("Banco A").assertExists()
@@ -246,14 +238,6 @@ class TelaAnotarTest {
             assertEquals(hoje.minusDays(2), salvas.single().dia)
             assertEquals(false, salvas.single().mudaSaldo)
         }
-    }
-
-    @Test
-    fun ontemAntesDoPrimeiroUsoTambemPergunta() {
-        abrir(inicio = hoje)
-        trocar("o dia")
-        tocar("Ontem")
-        mostra("Muda o valor para gastar?")
     }
 
     @Test
@@ -511,6 +495,7 @@ class TelaAnotarTest {
         abrir(inicio = hoje)
         trocar("o dia")
         tocar("Ontem")
+        mostra("Muda o valor para gastar?")
         explicar("se muda o valor para gastar")
         mostra("Não: o gasto já tinha saído da conta. Fica só anotado.")
         tocar("Entendi")

@@ -1152,7 +1152,7 @@ Trocar entre "Dia" e "Valor" volta ao sentido inicial de cada um; tocar no que j
 - **Situação:** Validada
 - **Data:** 31/12/2026
 - **Data da resposta:** 31/12/2026
-- **Mudou em parte:** os campos "De" e "Até" vão até o fim da tela (109)
+- **Mudou em parte:** os campos "De" e "Até" vão até o fim da tela (109); a linha inteira inverte a ordem (113)
 - **Muda em parte:** 098 (o título "O que vem primeiro") e 099 (as quatro opções viram uma escolha e "Inverter"; as ordens são as mesmas)
 - **Motivo:** ao testar no celular, a pessoa achou esquisito o jeito de escolher a ordem e a tela ainda um pouco desorganizada.
 - **Motivo (da recomendação):** separa duas perguntas que estavam misturadas, a frase cabe em uma linha, e "Inverter" é o que a pessoa pediu no começo. A linha fina separa o que esconde anotações do que só muda a ordem.
@@ -1259,3 +1259,17 @@ Um campo só foge da regra se a pessoa pedir.
 - **Data da resposta:** 31/12/2026
 - **Muda em parte:** 042 e 098
 - **Motivo:** ao testar no celular, a pessoa achou melhor não precisar acertar o "Trocar" para entrar, e pediu que virasse regra.
+
+### 113. Toque na linha inteira também em "Inverter", "Alterar" e nas caixas de conta
+
+- **"Inverter", na ordem do filtro:** tocar em qualquer lugar da linha inverte a ordem.
+- **"Alterar", no resumo de uma conta no Primeiro uso:** tocar em qualquer lugar do bloco abre a conta.
+- **Transferir e Acertar saldo, na 1B:** a escolha da conta continua em uma caixa maior, com a pergunta em cima e, em Transferir, o saldo da conta. Tocar em qualquer lugar da caixa abre a escolha.
+
+Completa a decisão 112.
+
+- **Situação:** Validada
+- **Data:** 31/12/2026
+- **Data da resposta:** 31/12/2026
+- **Muda em parte:** 104
+- **Motivo (da recomendação):** tudo o que tem uma palavra de ação no canto funciona do mesmo jeito.

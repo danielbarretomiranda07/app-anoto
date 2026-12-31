@@ -378,14 +378,18 @@ private fun CamposDaConta(
     }
 }
 
+/** O bloco inteiro abre a conta para alterar (decisão 113). */
 @Composable
 private fun ResumoDaConta(conta: ContaDigitada, completa: Boolean, principal: Boolean, aoAlterar: () -> Unit) {
     val nome = conta.nome.trim().ifEmpty { stringResource(R.string.conta_sem_nome) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Cores.FundoSuave, CantoDoBloco)
-            .padding(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+            .clip(CantoDoBloco)
+            .background(Cores.FundoSuave)
+            .clickable(role = Role.Button, onClick = aoAlterar)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
@@ -415,7 +419,7 @@ private fun ResumoDaConta(conta: ContaDigitada, completa: Boolean, principal: Bo
             }
         }
         val descricao = stringResource(R.string.alterar_conta, nome)
-        Link(R.string.alterar, Modifier.semantics { contentDescription = descricao }, aoAlterar)
+        PalavraDaLinha(R.string.alterar, Modifier.padding(start = 8.dp).semantics { contentDescription = descricao })
     }
 }
 
