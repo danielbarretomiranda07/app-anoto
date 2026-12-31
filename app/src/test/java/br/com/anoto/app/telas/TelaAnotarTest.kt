@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -20,6 +21,7 @@ import br.com.anoto.app.dados.NecessidadeOuDesejo
 import br.com.anoto.app.dados.Tipo
 import br.com.anoto.app.dinheiro.SaldoDaConta
 import br.com.anoto.app.ui.theme.AnotoTheme
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -42,6 +44,9 @@ class TelaAnotarTest {
         listOf("Alimentação", "Transporte", "Casa").mapIndexed { i, nome -> Categoria(i + 1L, nome, Tipo.Gasto, i) } +
             listOf("Trabalho", "Extra", "Venda").mapIndexed { i, nome -> Categoria(i + 11L, nome, Tipo.Renda, i) }
 
+    /** Refaz a tela, como ao girar o celular. */
+    private val girar = StateRestorationTester(tela)
+    private val salvamento = Salvamento()
     private val salvas = mutableListOf<Anotacao>()
     private var saiu = 0
     private var concluiu = 0
@@ -51,11 +56,11 @@ class TelaAnotarTest {
         contas: List<ContaComSaldo> = listOf(bancoA, bancoB, soGuardado),
         inicio: LocalDate = hoje.minusDays(9),
         salvar: suspend () -> Unit = {}
-    ) = tela.setContent {
+    ) = girar.setContent {
         AnotoTheme {
             TelaAnotar(
                 tipo, contas, categorias, Configuracao(contaDeGastosId = 1, contaDeRendasId = 1, comecouEm = inicio), hoje,
-                salvar = { salvas += it; salvar() }, aoSair = { saiu++ }, aoSalvar = { concluiu++ }
+                salvamento = salvamento, gravar = { salvas += it; salvar() }, aoSair = { saiu++ }, aoSalvar = { concluiu++ }
             )
         }
     }
@@ -291,6 +296,42 @@ class TelaAnotarTest {
         tocar("Salvar")
         tocar("Salvar")
         tela.runOnIdle { assertEquals(1, salvas.size) }
+    }
+
+    @Test
+    fun girarEnquantoSalvaNaoAnotaDeNovo() {
+        val gravou = CompletableDeferred<Unit>()
+        abrir { gravou.await() }
+        preencherGasto()
+        tocar("Salvar")
+        girar.emulateSavedInstanceStateRestore()
+        tocar("Salvar")
+        gravou.complete(Unit)
+        tela.runOnIdle {
+            assertEquals(1, salvas.size)
+            assertEquals(1, concluiu)
+        }
+    }
+
+    @Test
+    fun girarComOCalendarioAbertoMantemODiaTocado() {
+        abrir()
+        trocar("o dia")
+        tocar("Outro dia")
+        tela.onNodeWithText("14 de janeiro", substring = true).performClick()
+        girar.emulateSavedInstanceStateRestore()
+        tocar("Escolher")
+        tela.onNodeWithText("14 de janeiro").assertExists()
+    }
+
+    @Test
+    fun depoisDeDescartarOErroNaoFicaParaAProxima() {
+        abrir { throw SQLException("sem espaço") }
+        preencherGasto()
+        tocar("Salvar")
+        tocar("Cancelar")
+        tocar("Descartar")
+        tela.runOnIdle { assertEquals(Situacao.Parado, salvamento.situacao) }
     }
 
     @Test

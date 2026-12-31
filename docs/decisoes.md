@@ -732,7 +732,7 @@ O teclado de números abre junto com Anotar e pode ser fechado, para a tela apar
 
 ### 072. Lista do Início sem anotações
 
-Enquanto não houver nenhuma anotação, "Últimas anotações" mostra a linha "Começou com" e o valor para gastar informado no Primeiro uso, sem o guardado. Ela some na primeira anotação e não é anotação nem renda, como na decisão 034.
+Enquanto não houver nenhuma anotação, "Últimas anotações" mostra a linha "Começou com" e o valor para gastar informado no Primeiro uso, sem o guardado. Ela some na primeira anotação de hoje ou de um dia passado; se só houver agendadas, continua, porque o valor ainda não mudou. Não é anotação nem renda, como na decisão 034.
 
 - **Situação:** Validada
 - **Data:** 30/12/2026

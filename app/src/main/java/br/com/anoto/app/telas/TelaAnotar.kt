@@ -1,6 +1,5 @@
 package br.com.anoto.app.telas
 
-import android.database.SQLException
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -48,7 +47,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -86,7 +84,6 @@ import br.com.anoto.app.dinheiro.SaldoDaConta
 import br.com.anoto.app.dinheiro.formatarReais
 import br.com.anoto.app.ui.theme.AnotoTheme
 import br.com.anoto.app.ui.theme.Cores
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -110,21 +107,27 @@ fun TelaAnotar(
     categorias: List<Categoria>,
     configuracao: Configuracao,
     hoje: LocalDate,
-    salvar: suspend (Anotacao) -> Unit,
+    salvamento: Salvamento,
+    gravar: suspend (Anotacao) -> Unit,
     aoSair: () -> Unit,
     aoSalvar: (Anotacao) -> Unit
 ) {
-    val escopo = rememberCoroutineScope()
     val foco = LocalFocusManager.current
     var estado by rememberSaveable { mutableStateOf(AnotacaoDigitada(tipoInicial)) }
     var painel by rememberSaveable { mutableStateOf<Painel?>(null) }
-    var salvando by remember { mutableStateOf(false) }
-    var naoSalvou by remember { mutableStateOf(false) }
+    val situacao = salvamento.situacao
+
+    LaunchedEffect(situacao) {
+        if (situacao is Situacao.Salvou) {
+            salvamento.limpar()
+            aoSalvar(situacao.anotacao)
+        }
+    }
 
     fun mudar(nova: AnotacaoDigitada) {
-        if (!salvando) {
+        if (!salvamento.ocupado) {
             estado = nova
-            naoSalvou = false
+            salvamento.limpar()
         }
     }
     fun abrir(novo: Painel) {
@@ -133,7 +136,7 @@ fun TelaAnotar(
     }
     fun sair() {
         when {
-            salvando -> Unit
+            salvamento.ocupado -> Unit
             estado.temAlgoPreenchido -> abrir(Painel.Descartar)
             else -> aoSair()
         }
@@ -141,23 +144,9 @@ fun TelaAnotar(
     fun tentarSalvar() {
         foco.clearFocus()
         when {
-            salvando -> Unit
+            salvamento.ocupado -> Unit
             !estado.pronta(configuracao) -> mudar(estado.mostrarOQueFalta())
-            else -> {
-                // Continua travado até a tela sumir, para um segundo toque não anotar de novo.
-                salvando = true
-                naoSalvou = false
-                val anotacao = estado.paraAnotacao(configuracao, hoje)
-                escopo.launch {
-                    try {
-                        salvar(anotacao)
-                        aoSalvar(anotacao)
-                    } catch (_: SQLException) {
-                        naoSalvou = true
-                        salvando = false
-                    }
-                }
-            }
+            else -> salvamento.salvar(estado.paraAnotacao(configuracao, hoje), gravar)
         }
     }
 
@@ -166,7 +155,10 @@ fun TelaAnotar(
     val doTipo = categorias.filter { it.tipo == estado.tipo }
     // Gasto e renda mexem só na parte "para gastar" (decisão 041).
     val comParaGastar = contas.filter { it.saldo.paraGastar != null }
-    Conteudo(estado, doTipo, comParaGastar, configuracao, hoje, naoSalvou, ::mudar, ::abrir, ::sair, ::tentarSalvar)
+    Conteudo(
+        estado, doTipo, comParaGastar, configuracao, hoje, situacao == Situacao.Falhou,
+        ::mudar, ::abrir, ::sair, ::tentarSalvar
+    )
 
     val fechar = { painel = null }
     when (painel) {
@@ -192,7 +184,10 @@ fun TelaAnotar(
             mudar(estado.copy(dia = it))
             fechar()
         }
-        Painel.Descartar -> PerguntaDeDescartar(aoContinuar = fechar, aoDescartar = aoSair)
+        Painel.Descartar -> PerguntaDeDescartar(aoContinuar = fechar, aoDescartar = {
+            salvamento.limpar()
+            aoSair()
+        })
         null -> Unit
     }
 }
@@ -751,9 +746,12 @@ private fun PainelDeDias(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Calendario(dia: LocalDate, aoFechar: () -> Unit, aoEscolher: (LocalDate) -> Unit) {
+    // Guarda o dia tocado, para ele continuar marcado se o celular girar antes de "Escolher".
+    var tocado by rememberSaveable { mutableStateOf(dia) }
     val estado = remember {
-        DatePickerState(locale = Portugues, initialSelectedDateMillis = paraMilissegundos(dia))
+        DatePickerState(locale = Portugues, initialSelectedDateMillis = paraMilissegundos(tocado))
     }
+    LaunchedEffect(estado.selectedDateMillis) { estado.selectedDateMillis?.let { tocado = paraDia(it) } }
     DatePickerDialog(
         onDismissRequest = aoFechar,
         confirmButton = {
@@ -824,7 +822,8 @@ private fun TelaAnotarPreview() {
                 .mapIndexed { i, nome -> Categoria(i + 1L, nome, Tipo.Gasto, i) },
             configuracao = Configuracao(contaDeGastosId = 1, contaDeRendasId = 1, comecouEm = hoje.minusDays(9)),
             hoje = hoje,
-            salvar = {},
+            salvamento = remember { Salvamento() },
+            gravar = {},
             aoSair = {},
             aoSalvar = {}
         )

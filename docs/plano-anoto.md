@@ -54,7 +54,7 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 - **Depois de salvar:** o app volta ao Início atualizado e mostra uma mensagem curta, que some sozinha, como "Gasto anotado" ou "Renda anotada". Se o dia não for hoje, a mensagem diz qual é, como "Gasto de ontem anotado".
 - **Adicionar categoria:** no fim da lista completa de categorias, em Anotar, aparece em cinza, com "Em breve", até a 1C.
 - **Teclado de números em Anotar:** abre junto com a tela e pode ser fechado na setinha acima dos números ou no voltar do celular. Tocar no valor abre de novo.
-- **Início sem anotações:** a lista mostra "Começou com" e o valor para gastar informado no Primeiro uso, até a primeira anotação.
+- **Início sem anotações:** a lista mostra "Começou com" e o valor para gastar informado no Primeiro uso, até a primeira anotação que não seja agendada.
 - **Data e Apagar em Anotar:** a data fica em uma linha "Hoje" com "Trocar", junto da conta. Ao trocar, há os atalhos "Ontem", "Hoje" e "Amanhã", nessa ordem, além de "Outro dia". Apagar fica no alto, só ao editar. A tela rola em celulares pequenos, com Salvar sempre visível.
 - **Origem dos valores e palavras simples:** cada tela mostra de onde veio cada valor importante e usa palavras do dia a dia. No Início, "Reserva, não é para gastar" aparece embaixo de "Guardado".
 - **Corrigir e apagar:** toda anotação pode ser editada ou apagada, com opção de desfazer. Tocar em uma anotação abre Anotar preenchido, com a opção Apagar. Depois de editar ou apagar, aparece "Desfazer" por alguns segundos. "Ver todas", no Início, abre uma lista simples com todas as anotações. Apagar uma compra parcelada apaga também as parcelas dela.

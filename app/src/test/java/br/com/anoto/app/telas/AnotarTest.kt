@@ -105,6 +105,13 @@ class AnotarTest {
     }
 
     @Test
+    fun confereODiaLogoDepoisDaMeiaNoite() {
+        assertEquals(60_000L, esperaParaConferirODia(hoje.atTime(12, 0)))
+        assertEquals(10_001L, esperaParaConferirODia(hoje.atTime(23, 59, 50)))
+        assertEquals(60_000L, esperaParaConferirODia(hoje.atStartOfDay()))
+    }
+
+    @Test
     fun mensagemDepoisDeSalvar() {
         assertEquals("Gasto anotado", mensagemDeAnotado(Tipo.Gasto, hoje, hoje))
         assertEquals("Gasto de ontem anotado", mensagemDeAnotado(Tipo.Gasto, hoje.minusDays(1), hoje))

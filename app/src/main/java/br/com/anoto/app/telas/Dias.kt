@@ -1,7 +1,9 @@
 package br.com.anoto.app.telas
 
 import br.com.anoto.app.dados.Tipo
+import java.time.Duration
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -39,6 +41,15 @@ fun mensagemDeAnotado(tipo: Tipo, dia: LocalDate, hoje: LocalDate): String {
         else -> " de ${diaPorExtenso(dia, hoje)}"
     }
     return if (tipo == Tipo.Gasto) "Gasto$quando anotado" else "Renda$quando anotada"
+}
+
+/**
+ * Quanto esperar, em milissegundos, até conferir o dia de novo: até a meia-noite, mas no máximo um minuto,
+ * porque a pessoa pode mudar o relógio ou o fuso do celular.
+ */
+fun esperaParaConferirODia(agora: LocalDateTime): Long {
+    val meiaNoite = agora.toLocalDate().plusDays(1).atStartOfDay()
+    return (Duration.between(agora, meiaNoite).toMillis() + 1).coerceAtMost(60_000)
 }
 
 private fun mes(dia: LocalDate) = dia.month.getDisplayName(TextStyle.FULL, Portugues)
