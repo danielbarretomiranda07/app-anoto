@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Anotô</string>
-    <string name="em_construcao">O app ainda está sendo feito.</string>
+    <string name="em_breve">Em breve</string>
 
     <!-- Primeiro uso -->
     <string name="comeco_titulo">Comece de onde você está hoje</string>
@@ -36,6 +36,23 @@
     <string name="valor_grande">O valor máximo é %1$s</string>
     <string name="nao_salvou">Não deu para salvar. Tente de novo</string>
 
-    <!-- Provisório, até existir o Início -->
-    <string name="livre_para_gastar">Livre para gastar</string>
+    <!-- Início -->
+    <string name="para_gastar">Para gastar</string>
+    <string name="voce_deve">Você está devendo</string>
+    <string name="valor_negativo">menos %1$s</string>
+    <string name="soma_das_contas">Soma das suas contas</string>
+    <string name="contas_zeradas">Suas contas estão zeradas</string>
+    <string name="contas_no_vermelho">Suas contas estão no vermelho</string>
+    <string name="ver_contas">Ver contas</string>
+    <string name="gastei">Gastei</string>
+    <string name="recebi">Recebi</string>
+    <string name="ultimas_anotacoes">Últimas anotações</string>
+    <string name="nada_anotado">Nada anotado ainda</string>
+    <string name="guardado">Guardado</string>
+    <string name="guardado_explicacao">Reserva, não é para gastar</string>
+    <string name="menu">Menu</string>
+    <string name="inicio">Início</string>
+    <string name="anotar">Anotar</string>
+    <string name="cartao">Cartão</string>
+    <string name="mes">Mês</string>
 </resources>

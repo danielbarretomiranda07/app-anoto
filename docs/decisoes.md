@@ -35,6 +35,7 @@ O sinal de certo, com um traço vermelho e um azul, em versão grossa.
 Gastar é vermelho (#a30000) e receber é azul (#073763). O topo do Início é azul quando há dinheiro livre para gastar e cinza-escuro quando está zerado ou negativo. Se estiver negativo, mostra "Passou R$ X".
 
 - **Situação:** Validada
+- **Mudou em parte:** com o valor negativo, o topo é terracota (066) e mostra "-R$ X", no lugar de "Passou R$ X" (061)
 - **Data:** 30/12/2026
 - **Motivo:** não registrado
 
@@ -227,6 +228,7 @@ A categoria é sugerida pelo que a pessoa já escolheu antes, sem usar IA.
 Cada tela mostra de onde veio cada valor importante e usa palavras do dia a dia. No Início, "Não entra no livre para gastar" aparece embaixo de "Guardado".
 
 - **Situação:** Validada
+- **Mudou em parte:** a frase embaixo de "Guardado" agora é outra (061)
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
 - **Motivo:** não registrado
@@ -363,6 +365,7 @@ Registro:
 O topo do Início usa `#4a515b`, com texto branco, quando o livre para gastar está zerado ou negativo. Completa a decisão 003.
 
 - **Situação:** Validada
+- **Mudou em parte:** vale só para o livre zerado; no negativo, o topo é terracota (066)
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
 - **Motivo (da recomendação):** já aparece no rascunho, tem bom contraste com o branco (cerca de 8 para 1) e é mais claro e menos colorido que o azul `#073763`. Também é mais escuro que os cinzas de "Em breve" (`#6b727c` e `#8b919b`).
@@ -403,6 +406,7 @@ A data fica em uma linha "Hoje" com "Trocar", junto da conta. Apagar aparece no 
 No Primeiro uso, a opção "Estou devendo nesta conta" torna negativo o valor da parte "para gastar". A parte "guardado" não pode ser negativa. Se a soma ficar negativa, o Início já abre com "Passou R$ X".
 
 - **Situação:** Validada
+- **Mudou em parte:** "Passou R$ X" virou "-R$ X" (061)
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
 - **Motivo (da recomendação):** sem isso, o livre para gastar ficaria maior que o real para quem está usando o limite da conta.
@@ -459,6 +463,7 @@ Na 1A, o app fica sempre claro, mesmo com o celular no modo escuro.
 Embaixo de "Passou R$ X", o Início mostra "Suas contas somam menos que zero".
 
 - **Situação:** Validada
+- **Substituída por:** 061
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
 - **Motivo (da recomendação):** serve para quem gastou demais e para quem já começou devendo (043).
@@ -563,6 +568,106 @@ Todo campo de dinheiro recebe só números, que entram pela direita, como nos ap
 O campo "Quanto está guardado?" não mostra mais a frase "Não entra no livre para gastar". No Início, ela continua embaixo de "Guardado". Muda parte da decisão 054.
 
 - **Situação:** Validada
+- **Mudou em parte:** no Início, a frase embaixo de "Guardado" agora é "Reserva, não é para gastar" (061)
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
 - **Motivo:** no Primeiro uso, a pessoa ainda não sabe o que é "livre para gastar".
+
+### 060. Aviso de valor máximo já ao digitar
+
+No Primeiro uso, "O valor máximo é R$ 999.999.999,99" aparece assim que o valor passa do limite, sem esperar o toque em Começar. Os outros avisos continuam aparecendo só depois de tentar continuar. Completa a decisão 057.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** não registrado
+
+### 061. Textos do topo do Início
+
+O título "Livre para gastar" sai do app. O valor negativo aparece com o sinal de menos, como "-R$ 35,00", no lugar de "Passou R$ X", e o leitor de tela lê "menos". Cada situação tem os seus textos:
+
+- **Positivo:** título "Para gastar" e, embaixo do valor, "Soma das suas contas". Continua assim na etapa 3, quando a fatura do cartão entrar na conta.
+- **Zerado:** título "Para gastar" e "Suas contas estão zeradas".
+- **Negativo:** título "Você está devendo" e "Suas contas estão no vermelho".
+- **Guardado:** embaixo, "Reserva, não é para gastar".
+
+Registro:
+
+- **Situação:** Validada
+- **Muda:** 003 e 043 (saem as palavras "Passou R$ X"), 049 (sai a frase "Suas contas somam menos que zero"), 026 e 059 (muda a frase de "Guardado")
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** a pessoa achou "Passou" e "Livre para gastar" ruins e pediu textos diferentes para as três situações.
+- **Recusadas:** "Soma do que é para gastar nas contas" nos três casos; "No total, seu dinheiro para gastar está no negativo"; "Soma das suas contas, sem o guardado".
+
+### 062. Cor do topo com o livre negativo
+
+Com o livre negativo, o topo tem fundo vermelho bem claro (`#f9e3e3`) e textos escuros (`#14171c`), inclusive o valor. "Ver contas" e as três barrinhas, enquanto estiverem "Em breve", usam `#5a616b`. As horas e a bateria ficam escuras. Zerado continua `#4a515b`, e positivo continua `#073763`.
+
+- **Situação:** Recusada
+- **Motivo da recusa:** no celular, a pessoa achou o fundo rosa demais. Continua valendo o pedido de que zerado e negativo tenham cores diferentes; o novo tom está na 066.
+- **Muda em parte:** 003 e 039, só no caso negativo
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** a pessoa pediu um vermelho mais brando no fundo, porque zerado e negativo não devem ter a mesma cor.
+- **Motivo (da recomendação):** o fundo claro não se confunde com o vermelho de gastar (`#a30000`), que continua só nos gastos. A leitura é fácil: contraste de cerca de 14 para 1 nos textos e de 5 para 1 nos itens "Em breve".
+- **Outras opções:** o mesmo fundo, com o valor em `#a30000`; fundo vermelho fechado (`#8c4a4a`), com textos brancos.
+
+### 063. Botões Gastei e Recebi no Início
+
+No lugar de "Anotar gasto", o Início tem dois botões do mesmo tamanho, lado a lado: "Gastei" (`#a30000`), à esquerda, e "Recebi" (`#073763`), à direita. Cada um abre Anotar já em Gasto ou em Renda, e ainda dá para trocar lá dentro.
+
+- **Menu de baixo:** Anotar continua e abre em Gasto.
+- **Guardar:** não ganha botão no Início. Na 1B, fica em Anotar e em Transferir, como na decisão 011.
+- **Até o pedaço 6 da 1A:** os dois botões ficam em cinza, com "Em breve".
+- **Lista vazia:** mostra só "Nada anotado ainda", sem "Comece pelo próximo gasto".
+
+Registro:
+
+- **Situação:** Validada
+- **Teste no celular (30/12/2026):** a pessoa gostou dos dois botões.
+- **Muda:** nenhuma decisão validada, só o rascunho das telas. Completa as decisões 003, 016 e 038
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** a pessoa lembrou que a anotação também pode ser de dinheiro que entra, como um salário ou um extra.
+- **Motivo (da recomendação):** gasto e renda ficam a um toque, na mesma altura do botão atual, e sobra espaço para "Repetir com um toque" e a lista. As palavras são curtas e cabem em celulares pequenos.
+- **Outras opções:** "Gastei" grande, com "Recebi" menor embaixo; um só botão "Anotar", com a escolha dentro da tela.
+
+### 064. Trocar entre Gasto e Renda em Anotar
+
+O seletor "Gasto | Renda | Guardar", que já está no rascunho, fica no alto de Anotar, logo abaixo do título. O tipo escolhido aparece preenchido: Gasto em vermelho e Renda em azul. Um toque troca o tipo, e o valor digitado muda para a mesma cor. Guardar fica em cinza, com "Em breve", até a 1B.
+
+- **Pelo menu de baixo ou por "Gastei":** abre em Gasto.
+- **Por "Recebi":** abre em Renda.
+- **Ao editar:** abre no tipo que foi salvo, e também dá para trocar. Nada muda até tocar em Salvar.
+- **Ao trocar:** vale a decisão 038. A categoria é desmarcada, e o resto continua.
+
+Registro:
+
+- **Situação:** Validada
+- **Data da resposta:** 30/12/2026
+- **Muda:** nenhuma decisão validada. Completa as decisões 038 e 063
+- **Data:** 30/12/2026
+- **Motivo:** a pessoa aceitou que o menu abra em Gasto, desde que dê para trocar para renda ali.
+- **Motivo (da recomendação):** o seletor fica visível assim que a tela abre, e a troca custa um toque só para quem precisa dela.
+- **Outras opções:** o mesmo seletor com as palavras "Gastei" e "Recebi", iguais às dos botões do Início; o menu perguntar "Gastei ou recebi?" antes de abrir Anotar.
+
+### 065. Dinheiro guardado não se gasta
+
+O dinheiro guardado é reserva e não se gasta. Ele nunca entra no valor para gastar nem é apresentado como dinheiro disponível. As frases do topo do Início falam só do dinheiro para gastar. Para usar o guardado, a pessoa primeiro resgata, na 1B. Reforça as decisões 030, 040 e 041.
+
+- **Situação:** Validada
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** a pessoa deixou claro que dinheiro guardado não se gasta.
+
+### 066. Terracota no topo negativo
+
+Com o valor negativo, o topo do Início é terracota (`#b5483a`), com textos brancos. "Ver contas" e as três barrinhas, enquanto estiverem "Em breve", usam `#f3dcd7`. Zerado continua `#4a515b`, e positivo continua `#073763`. Substitui a 062.
+
+- **Situação:** Validada
+- **Muda em parte:** 003 e 039, só no caso negativo
+- **Data:** 30/12/2026
+- **Data da resposta:** 30/12/2026
+- **Motivo:** é um vermelho mais brando, que não fica rosa e não se confunde com o vermelho de gastar (`#a30000`).
+- **Outras opções:** tijolo (`#8c2f2f`); vinho (`#6b1f2a`).

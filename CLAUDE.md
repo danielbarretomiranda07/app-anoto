@@ -24,15 +24,16 @@ O plano separa "decidido" de "proposta". Pergunte antes de contrariar algo decid
 ## Regras principais
 
 - **Contas:** cada uma pode ter uma parte "para gastar" e uma parte "guardado". Há uma conta principal para gastos e uma para rendas, que podem ser a mesma.
-- **Livre para gastar** = soma das partes "para gastar" − fatura aberta do cartão (a fatura só entra na etapa 3).
+- **Dinheiro guardado não se gasta:** é reserva. Nunca entra no valor para gastar nem aparece como dinheiro disponível.
+- **Para gastar** (nome no app; não usar "Livre para gastar") = soma das partes "para gastar" − fatura aberta do cartão (a fatura só entra na etapa 3).
 - **Transferir entre contas próprias, guardar e resgatar** mudam saldos, mas não são gasto nem renda.
-- **Cartão:** a compra diminui o livre para gastar na hora; pagar a fatura não conta o gasto de novo; parcelas futuras aparecem só na tela Cartão.
+- **Cartão:** a compra diminui o valor para gastar na hora; pagar a fatura não conta o gasto de novo; parcelas futuras aparecem só na tela Cartão.
 - **Nenhum banco é fixo no código.** Contas e categorias são da pessoa.
 - **Toda anotação** pode ser editada ou apagada, com opção de desfazer.
 - **Dados no celular:** o app funciona sem internet. Avisos de apps que não sejam dos bancos escolhidos são descartados sem guardar nem registrar em log.
 - **Dinheiro** é guardado em centavos, como número inteiro (`Long`), nunca `Double` ou `Float`.
 - **Função que ainda não existe:** aparece em cinza e mostra "Em breve" ao tocar.
-- **Cores:** gastar é sempre vermelho `#a30000`, receber é sempre azul `#073763`. O topo do Início também é azul quando há dinheiro livre para gastar e cinza-escuro quando está zerado ou negativo.
+- **Cores:** gastar é sempre vermelho `#a30000`, receber é sempre azul `#073763`. O topo do Início também é azul quando há dinheiro para gastar, cinza-escuro quando está zerado e terracota `#b5483a` quando está negativo.
 - **Telas:** devem ser entendidas só de olhar, com palavras simples e a origem de cada valor importante.
 
 ## Comandos

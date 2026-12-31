@@ -10,3 +10,9 @@ Anote aqui as ideias novas. Elas só entram no [plano](plano-anoto.md) entre uma
     - A lista de sugestões combina com a decisão 005 (nenhum banco é fixo no app)? A pessoa ainda poderia digitar qualquer nome.
     - O código é público e hoje só usa bancos fictícios, então isso exige abrir uma exceção. Os logos são marcas dos bancos: ver as regras de uso de cada um e se os arquivos ficam no repositório público. Sem logo, usar a inicial em um círculo colorido.
     - Maiúsculas em todos os nomes ou só como a pessoa digitar?
+
+- **Trocar o mês observado** (30/12/2026): tocar no nome do mês, no topo do Início, permite escolher outro mês. Dá para ver também os meses futuros, por exemplo com os gastos no crédito que ainda vão chegar.
+  - **A decidir antes:**
+    - As parcelas futuras aparecem só na tela Cartão (decisão 010). Elas passariam a aparecer também aqui?
+    - O que o topo mostra em outro mês? O valor para gastar é o de agora, e o de um mês futuro seria só uma previsão.
+    - Os gastos no crédito dependem do cartão, que só entra na etapa 3.

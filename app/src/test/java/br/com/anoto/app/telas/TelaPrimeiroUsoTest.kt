@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import br.com.anoto.app.MainActivity
@@ -33,6 +34,12 @@ class TelaPrimeiroUsoTest {
         tela.onAllNodes(hasText("Começar")).fetchSemanticsNodes().isNotEmpty()
     }
 
+    /** Ao girar, a tela é refeita e só aparece de novo depois que o banco responde. */
+    private fun girar() {
+        tela.activityRule.scenario.recreate()
+        esperarAbrir()
+    }
+
     private fun tocar(texto: String) = tela.onNodeWithText(texto).run {
         if (texto != "Começar") performScrollTo()
         performClick()
@@ -47,6 +54,37 @@ class TelaPrimeiroUsoTest {
         tela.onNodeWithText("Digite o valor. Pode ser 0").assertExists()
     }
 
+    @Test
+    fun valorMaximoAvisaJaAoDigitar() {
+        val aviso = "O valor máximo é R$\u00A0999.999.999,99"
+        digitar("Quanto você tem nela agora?", "99999999999")
+        tela.onNodeWithText(aviso).assertDoesNotExist()
+
+        tela.onNodeWithText("999.999.999,99").performTextInput("9")
+        tela.onNodeWithText(aviso).performScrollTo().assertIsDisplayed()
+        // Só o valor avisa: o nome, ainda vazio, espera a pessoa tentar continuar.
+        tela.onNodeWithText("Digite o nome da conta").assertDoesNotExist()
+
+        tela.onNodeWithText("9.999.999.999,99").performTextReplacement("1200")
+        tela.onNodeWithText(aviso).assertDoesNotExist()
+    }
+
+    @Test
+    fun nomeRepetidoAvisaENaoComeca() {
+        digitar("Qual conta você mais usa?", "Banco A")
+        digitar("Quanto você tem nela agora?", "2000")
+        tocar("+ Adicionar outra conta")
+        digitar("Qual é a outra conta?", "banco a")
+        digitar("Quanto você tem nela agora?", "0")
+        tocar("Começar")
+
+        tela.onNodeWithText("Você já tem uma conta com esse nome").performScrollTo().assertIsDisplayed()
+        tela.onNodeWithText("Começar").assertIsDisplayed()
+
+        tela.onNodeWithText("banco a").performTextReplacement("Banco B")
+        tela.onNodeWithText("Você já tem uma conta com esse nome").assertDoesNotExist()
+    }
+
     @OptIn(ExperimentalTestApi::class)
     @Test
     fun valorEntraPelaDireita() {
@@ -55,7 +93,7 @@ class TelaPrimeiroUsoTest {
         tela.onNodeWithText("12,00").assertExists()
 
         // Depois de girar, o próximo número continua entrando no fim.
-        tela.activityRule.scenario.recreate()
+        girar()
         tela.onNodeWithText("12,00").performScrollTo().performTextInput("5")
         tela.onNodeWithText("120,05").performKeyInput { pressKey(Key.Backspace) }
         tela.onNodeWithText("12,00").assertExists()
@@ -73,17 +111,17 @@ class TelaPrimeiroUsoTest {
         digitar("Qual é a outra conta?", "Banco D")
         tocar("Só tem dinheiro guardado")
         digitar("Quanto está guardado?", "20000")
-        tela.onNodeWithText("Não entra no livre para gastar").assertDoesNotExist()
+        tela.onNodeWithText("Reserva, não é para gastar").assertDoesNotExist()
 
         // Girar o celular não apaga o que foi digitado.
-        tela.activityRule.scenario.recreate()
+        girar()
         tela.onNodeWithText("Banco D").assertExists()
 
         tocar("Começar")
         tela.waitUntil(10_000) {
-            tela.onAllNodes(hasText("Passou R$\u00A020,00")).fetchSemanticsNodes().isNotEmpty()
+            tela.onAllNodes(hasText("-R$\u00A020,00")).fetchSemanticsNodes().isNotEmpty()
         }
-        tela.onNodeWithText("Livre para gastar").assertIsDisplayed()
+        tela.onNodeWithText("Você está devendo").assertIsDisplayed()
         tela.onNode(hasText("Qual conta você mais usa?")).assertDoesNotExist()
     }
 }

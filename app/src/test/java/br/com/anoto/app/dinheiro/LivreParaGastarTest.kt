@@ -29,16 +29,20 @@ class LivreParaGastarTest {
     }
 
     @Test
+    fun guardadoSomaSoOGuardado() {
+        val contas = listOf(
+            SaldoDaConta(paraGastar = -15_000, guardado = 20_010),
+            SaldoDaConta(paraGastar = null, guardado = 5_005),
+            SaldoDaConta(paraGastar = 10_000)
+        )
+        assertEquals(25_015L, totalGuardado(contas))
+        assertEquals(0L, totalGuardado(emptyList()))
+    }
+
+    @Test
     fun situacaoMudaNoZero() {
         assertEquals(SituacaoDoLivre.Positivo, situacaoDoLivre(1))
         assertEquals(SituacaoDoLivre.Zerado, situacaoDoLivre(0))
         assertEquals(SituacaoDoLivre.Negativo, situacaoDoLivre(-1))
-    }
-
-    @Test
-    fun textoNegativoMostraPassouSemSinal() {
-        assertEquals("R$ 50,00", textoDoLivre(5_000).replace('\u00A0', ' '))
-        assertEquals("R$ 0,00", textoDoLivre(0).replace('\u00A0', ' '))
-        assertEquals("Passou R$ 50,00", textoDoLivre(-5_000).replace('\u00A0', ' '))
     }
 }

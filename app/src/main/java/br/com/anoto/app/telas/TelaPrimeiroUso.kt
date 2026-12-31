@@ -193,7 +193,8 @@ private fun CamposDaConta(estado: PrimeiroUso, conta: ContaDigitada, aoMudar: (P
     val focoValor = remember { FocusRequester() }
     val focoGuardado = remember { FocusRequester() }
     fun mudar(nova: ContaDigitada) = aoMudar(estado.mudar(nova))
-    fun visivel(erro: ErroDeCampo?) = erro.takeIf { estado.mostrarErros }
+    // O valor máximo avisa já ao digitar; o resto só depois de tentar continuar (decisão 060).
+    fun visivel(erro: ErroDeCampo?) = erro.takeIf { estado.mostrarErros || it == ErroDeCampo.ValorGrande }
 
     val erroNoNome = estado.erroNoNome(estado.aberta)
 
