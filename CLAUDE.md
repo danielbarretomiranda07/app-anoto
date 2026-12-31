@@ -48,6 +48,13 @@ Se não houver `java` no PATH, aponte `JAVA_HOME` para a pasta `jbr` do Android 
 ./gradlew connectedDebugAndroidTest                                           # precisa de aparelho ou emulador
 ```
 
+Em um computador novo, instale o plugin e a skill que o projeto usa e reabra o Claude Code:
+
+```bash
+claude plugin install superpowers@claude-plugins-official --scope project
+npx skills install -a claude-code --copy --frozen-lockfile
+```
+
 ## Projeto
 
 Kotlin, Jetpack Compose e Material 3, em um único módulo (`:app`). O `applicationId` é `br.com.anoto.app` e o `minSdk`, 26. O andamento da 1A está em `docs/plano-anoto.md`.

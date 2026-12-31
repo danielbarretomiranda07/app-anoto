@@ -33,6 +33,7 @@ google-services.json
 .claude/settings.local.json
 CLAUDE.local.md
 .claude/skills/
+.agents/
 
 # Obsidian: personal vault settings
 docs/.obsidian/
