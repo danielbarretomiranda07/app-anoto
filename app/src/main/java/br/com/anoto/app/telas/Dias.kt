@@ -24,8 +24,16 @@ fun nomeDoDia(dia: LocalDate, hoje: LocalDate): String = when (dia) {
 /** "14 de janeiro", com o ano só quando não é o atual. */
 fun diaPorExtenso(dia: LocalDate, hoje: LocalDate): String {
     val numero = if (dia.dayOfMonth == 1) "1º" else dia.dayOfMonth.toString()
+    return "$numero ${mesPorExtenso(dia, hoje)}"
+}
+
+/** Ao lado do calendário, que já mostra o número: "Amanhã" ou "de janeiro" (decisão 125). */
+fun diaSemNumero(dia: LocalDate, hoje: LocalDate): String =
+    if (dia == hoje.plusDays(1)) nomeDoDia(dia, hoje) else mesPorExtenso(dia, hoje)
+
+private fun mesPorExtenso(dia: LocalDate, hoje: LocalDate): String {
     val ano = if (dia.year == hoje.year) "" else " de ${dia.year}"
-    return "$numero de ${mes(dia)}$ano"
+    return "de ${mes(dia)}$ano"
 }
 
 /** "Gasto anotado", "Renda de ontem anotada" ou "Gasto agendado para 5 de janeiro" (decisões 069 e 074). */
@@ -41,6 +49,13 @@ fun mensagemDeAnotado(tipo: Tipo, dia: LocalDate, hoje: LocalDate): String {
         else -> " de ${diaPorExtenso(dia, hoje)}"
     }
     return if (tipo == Tipo.Gasto) "Gasto$quando anotado" else "Renda$quando anotada"
+}
+
+/** Mudar o valor de um gasto que já aconteceu muda também o valor para gastar: a pessoa precisa saber qual é (decisão 128). */
+fun avisoDeCorrecao(dia: LocalDate, hoje: LocalDate): String {
+    val nome = nomeDoDia(dia, hoje).replaceFirstChar { it.lowercase() }
+    val qual = if (dia > hoje) "agendada para $nome" else "de $nome"
+    return "Você está corrigindo a anotação $qual, não criando uma nova."
 }
 
 /**

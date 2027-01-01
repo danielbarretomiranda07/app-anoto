@@ -1,7 +1,9 @@
 package br.com.anoto.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -10,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import br.com.anoto.app.telas.digitarValor
 import br.com.anoto.app.telas.fecharTecladoParaSalvar
@@ -78,13 +81,13 @@ class AnotarPeloInicioTest {
         esperar("Desfazer")
         tocar("Desfazer")
         esperar("R$\u00A0140,00")
-        tela.onNodeWithText("Hoje, desejo").assertIsDisplayed()
+        tela.onNodeWithText("Desejo").assertIsDisplayed()
     }
 
     @Test
     fun repetirComUmToqueAnotaDeNovo() {
         comecar()
-        repeat(2) {
+        repeat(3) {
             tocar("Gastei")
             listOf("1", "0", "00").forEach(::tocar)
             tela.onNodeWithContentDescription("O que foi? (opcional)").performScrollTo().performTextInput("Lanche")
@@ -94,14 +97,14 @@ class AnotarPeloInicioTest {
             tocar("Salvar")
             esperar("Gastei")
         }
-        esperar("R$\u00A0130,00")
+        esperar("R$\u00A0120,00")
         esperar("Repetir com um toque")
 
         val botao = hasText("Lanche") and hasText("R$\u00A010,00")
         // Cancelar não salva nada nem pergunta.
         tela.onNode(botao).performClick()
         tocar("Cancelar")
-        esperar("R$\u00A0130,00")
+        esperar("R$\u00A0120,00")
 
         tela.onNode(botao).performClick()
         // Girar o celular continua com tudo preenchido.
@@ -109,7 +112,7 @@ class AnotarPeloInicioTest {
         esperar("Salvar")
         tela.onNodeWithText("Lanche").assertExists()
         tela.onNodeWithText("Salvar").performClick()
-        esperar("R$\u00A0120,00")
+        esperar("R$\u00A0110,00")
         tela.onNodeWithText("Gasto anotado").assertIsDisplayed()
         tela.onNode(botao).assertIsDisplayed()
 
@@ -117,6 +120,90 @@ class AnotarPeloInicioTest {
         tocar("Gastei")
         tela.onNodeWithText("Lanche").assertDoesNotExist()
         tela.onNodeWithText("OK").assertExists()
+    }
+
+    @Test
+    fun escolherUmGastoPoeEmRepetirEDesfazerVolta() {
+        comecar()
+        val sempre = "Sempre mostrar em Repetir com um toque"
+        tocar("Gastei")
+        listOf("1", "0", "00").forEach(::tocar)
+        rolarETocar("Alimentação")
+        rolarETocar("Desejo")
+        tela.fecharTecladoParaSalvar()
+        rolarETocar(sempre)
+        tocar("Salvar")
+        esperar("Repetir com um toque")
+
+        // Desmarcar pela edição tira, e "Desfazer" traz de volta.
+        tela.onNode(hasText("Desejo")).performClick()
+        esperar("Editar anotação")
+        tela.onNodeWithText(sempre).performScrollTo().assertIsOn().performClick()
+        tocar("Salvar")
+        tela.waitUntil(10_000) { tela.onAllNodes(hasText("Repetir com um toque")).fetchSemanticsNodes().isEmpty() }
+        esperar("Desfazer")
+        tocar("Desfazer")
+        esperar("Repetir com um toque")
+
+        // Pelo botão, a caixa também vem marcada.
+        tela.onNode(hasText("Alimentação") and hasText("R$\u00A010,00")).performClick()
+        tela.onNodeWithText(sempre).performScrollTo().assertIsOn()
+    }
+
+    @Test
+    fun corrigirPorRepetirMudaAAnotacaoEOAlfinete() {
+        comecar()
+        tocar("Gastei")
+        listOf("1", "0", "00").forEach(::tocar)
+        tela.onNodeWithContentDescription("O que foi? (opcional)").performScrollTo().performTextInput("Pasagem")
+        rolarETocar("Transporte")
+        rolarETocar("Desejo")
+        rolarETocar("Sempre mostrar em Repetir com um toque")
+        tocar("Salvar")
+        esperar("Repetir com um toque")
+
+        val fixado = hasStateDescription("Escolhido por você")
+        tela.onNode(fixado).performClick()
+        tocar("Pasagem")
+        esperar("Editar anotação")
+        // Girar o celular continua na correção.
+        tela.activityRule.scenario.recreate()
+        esperar("Você está corrigindo a anotação de hoje, não criando uma nova.")
+        tela.onNodeWithText("Pasagem").performScrollTo().performTextReplacement("Passagem")
+        tocar("Salvar")
+        esperar("Anotação corrigida")
+        // Corrigiu a mesma: o saldo não muda, e só o nome certo fica fixado.
+        esperar("R$\u00A0140,00")
+        tela.waitUntil(10_000) { tela.onAllNodes(fixado and hasText("Passagem")).fetchSemanticsNodes().size == 1 }
+        tela.onNodeWithText("Pasagem").assertDoesNotExist()
+        tocar("Desfazer")
+        tela.waitUntil(10_000) { tela.onAllNodes(fixado and hasText("Pasagem")).fetchSemanticsNodes().size == 1 }
+    }
+
+    @Test
+    fun mudarONomePelaListaDeixaOAlfineteNosDois() {
+        comecar()
+        tocar("Gastei")
+        listOf("1", "0", "00").forEach(::tocar)
+        tela.onNodeWithContentDescription("O que foi? (opcional)").performScrollTo().performTextInput("Lanche")
+        rolarETocar("Alimentação")
+        rolarETocar("Desejo")
+        rolarETocar("Sempre mostrar em Repetir com um toque")
+        tocar("Salvar")
+        esperar("Repetir com um toque")
+        val fixado = hasStateDescription("Escolhido por você")
+        tela.onNode(fixado).performClick()
+        tocar("Salvar")
+        esperar("R$\u00A0130,00")
+
+        tela.onAllNodes(hasText("Lanche") and hasText("Alimentação, desejo"))[0].performScrollTo().performClick()
+        esperar("Editar anotação")
+        tela.onNodeWithText("Você está corrigindo", substring = true).assertDoesNotExist()
+        tela.onNodeWithText("Lanche").performScrollTo().performTextReplacement("Bolo")
+        tocar("Salvar")
+        esperar("Anotação corrigida")
+        tela.waitUntil(10_000) { tela.onAllNodes(fixado and hasText("Bolo")).fetchSemanticsNodes().size == 1 }
+        tela.onNode(fixado and hasText("Lanche")).assertExists()
     }
 
     @Test
@@ -135,7 +222,7 @@ class AnotarPeloInicioTest {
         esperar("R$\u00A0140,00")
         tela.onNodeWithText("Gasto anotado").assertIsDisplayed()
         tela.onNodeWithText("Alimentação").assertIsDisplayed()
-        tela.onNodeWithText("Hoje, desejo").assertIsDisplayed()
+        tela.onNodeWithText("Desejo").assertIsDisplayed()
         tela.onNodeWithText("\u2212\u00A0R$\u00A010,00").assertIsDisplayed()
 
         tocar("Recebi")
@@ -147,7 +234,7 @@ class AnotarPeloInicioTest {
 
         esperar("R$\u00A0640,00")
         tela.onNodeWithText("Renda anotada").assertIsDisplayed()
-        tela.onNodeWithText("Hoje, Extra").assertIsDisplayed()
+        tela.onNodeWithText("Extra").assertIsDisplayed()
         tela.onNodeWithText("+\u00A0R$\u00A0500,00").assertIsDisplayed()
 
         tocar("Anotar")

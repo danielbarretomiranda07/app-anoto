@@ -7,6 +7,7 @@ import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import br.com.anoto.app.dinheiro.SaldoDaConta
 import java.io.Serializable
+import java.text.Normalizer
 import java.time.LocalDate
 
 // Os nomes destas opções ficam gravados no banco: mudar um nome exige atualizar os dados já salvos.
@@ -83,10 +84,34 @@ data class Configuracao(
     val comecouEm: LocalDate
 )
 
+/** Um gasto que a pessoa pôs em Repetir com um toque (decisões 120 a 122). [descricao] fica vazia quando não há. */
+@Entity(
+    tableName = "gastos_escolhidos",
+    primaryKeys = ["categoriaId", "descricao"],
+    foreignKeys = [ForeignKey(entity = Categoria::class, parentColumns = ["id"], childColumns = ["categoriaId"])]
+)
+data class GastoEscolhido(val categoriaId: Long, val descricao: String) : Serializable
+
+data class EscolhidoNaLista(@Embedded val escolhido: GastoEscolhido, val categoria: String) {
+    val gasto get() = GastoIgual(escolhido.categoriaId, escolhido.descricao, categoria)
+}
+
+/** Dois gastos são iguais com a mesma categoria e o mesmo nome, sem diferenciar maiúsculas e acentos (decisão 117). */
+@ConsistentCopyVisibility
+data class GastoIgual private constructor(private val categoriaId: Long, private val nome: String) {
+    /** Sem descrição, vale o nome da categoria. */
+    constructor(categoriaId: Long, descricao: String?, categoria: String) :
+        this(categoriaId, semAcentos((descricao?.trim()?.ifEmpty { null } ?: categoria).trim().lowercase()))
+}
+
+/** "água" vira "agua": um acento esquecido não separa o mesmo gasto. */
+private fun semAcentos(texto: String) = Normalizer.normalize(texto, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+
 /** Uma anotação pronta para aparecer em uma lista. */
 data class AnotacaoNaLista(@Embedded val anotacao: Anotacao, val categoria: String) {
     /** Sem descrição, vale o nome da categoria. */
     val nome get() = anotacao.descricao ?: categoria
+    val gasto get() = GastoIgual(anotacao.categoriaId, anotacao.descricao, categoria)
 }
 
 data class ContaComSaldo(val id: Long, val nome: String, @Embedded val saldo: SaldoDaConta)

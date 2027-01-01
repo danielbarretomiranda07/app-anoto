@@ -67,6 +67,7 @@ import br.com.anoto.app.R
 import br.com.anoto.app.dados.Anotacao
 import br.com.anoto.app.dados.AnotacaoNaLista
 import br.com.anoto.app.dados.Comeco
+import br.com.anoto.app.dados.GastoIgual
 import br.com.anoto.app.dados.Tipo
 import br.com.anoto.app.dinheiro.SaldoDaConta
 import br.com.anoto.app.dinheiro.SituacaoDoLivre
@@ -86,7 +87,7 @@ private const val TEMPO_DO_DESFAZER = 5_000L
 private const val PASSO_DO_DESFAZER = 100L
 
 /**
- * Responde "Quanto posso gastar?" (decisões 003, 016, 017, 026, 035, 039, 061, 063, 066, 118 e 119).
+ * Responde "Quanto posso gastar?" (decisões 003, 016, 017, 026, 035, 039, 061, 063, 066, 118, 119, 123, 125 e 126).
  * [anotado] confirma o que acabou de ser salvo (069), e [mudanca], o que foi editado ou apagado (029, 079 e 080).
  */
 @Composable
@@ -96,6 +97,7 @@ fun TelaInicio(
     agendadas: List<AnotacaoNaLista>,
     hoje: LocalDate,
     repetir: List<AnotacaoNaLista> = emptyList(),
+    escolhidos: Set<GastoIgual> = emptySet(),
     aoRepetir: (Anotacao) -> Unit = {},
     anotado: String? = null,
     mudanca: Mudanca? = null,
@@ -126,7 +128,7 @@ fun TelaInicio(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     BotoesDeAnotar(aoAnotar)
-                    if (repetir.isNotEmpty()) RepetirComUmToque(repetir, MargemDaTela, aoRepetir)
+                    if (repetir.isNotEmpty()) RepetirComUmToque(repetir, escolhidos, proximosDias(agendadas), hoje, MargemDaTela, aoRepetir)
                     UltimasAnotacoes(ultimas, livre, hoje, { aoVerTodas(Secao.JaAconteceram) }, aoEditar)
                     if (agendadas.isNotEmpty()) Agendadas(agendadas, hoje, { aoVerTodas(Secao.Agendadas) }, aoEditar)
                     Guardado(totalGuardado(contas))
@@ -405,7 +407,7 @@ internal fun ValorDoComeco(valor: Long) {
     )
 }
 
-/** Tocar abre a anotação para corrigir ou apagar (decisão 029). */
+/** Três linhas em todas: nome, dia e categoria (decisão 126). Tocar abre a anotação para corrigir ou apagar (029). */
 @Composable
 internal fun LinhaDaAnotacao(item: AnotacaoNaLista, hoje: LocalDate, aoEditar: (Anotacao) -> Unit) {
     val anotacao = item.anotacao
@@ -429,7 +431,24 @@ internal fun LinhaDaAnotacao(item: AnotacaoNaLista, hoje: LocalDate, aoEditar: (
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(detalhesDaAnotacao(item, hoje), color = Cores.TextoSuave, fontSize = 14.sp)
+            Row(
+                // Reserva a altura mesmo sem calendário, para todas as linhas ficarem iguais.
+                modifier = Modifier.heightIn(min = tamanhoDoCalendarioNaLista()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val agendada = anotacao.dia > hoje
+                val diaFalado = nomeDoDia(anotacao.dia, hoje)
+                if (agendada) MiniCalendario(anotacao.dia, tamanho = tamanhoDoCalendarioNaLista())
+                Text(
+                    text = if (agendada) diaSemNumero(anotacao.dia, hoje) else diaFalado,
+                    modifier = Modifier.semantics { contentDescription = diaFalado },
+                    color = Cores.TextoSuave,
+                    fontSize = 14.sp
+                )
+            }
+            // Mesmo vazia, ocupa a linha, para todas terem a mesma altura.
+            Text(detalhesDaAnotacao(item), color = Cores.TextoSuave, fontSize = 14.sp)
             if (!anotacao.mudaSaldo) {
                 Text(stringResource(R.string.nao_muda_o_valor), color = Cores.TextoSuave, fontSize = 14.sp)
             }
@@ -445,12 +464,11 @@ internal fun LinhaDaAnotacao(item: AnotacaoNaLista, hoje: LocalDate, aoEditar: (
     HorizontalDivider(color = Cores.Borda)
 }
 
-/** "Hoje, Alimentação, desejo". Sem descrição, a categoria já é o título e não se repete aqui. */
-fun detalhesDaAnotacao(item: AnotacaoNaLista, hoje: LocalDate): String = listOfNotNull(
-    nomeDoDia(item.anotacao.dia, hoje),
+/** "Alimentação, desejo". Sem descrição, a categoria já é o título e não se repete aqui. */
+fun detalhesDaAnotacao(item: AnotacaoNaLista): String = listOfNotNull(
     item.categoria.takeIf { item.anotacao.descricao != null },
     item.anotacao.necessidadeOuDesejo?.name?.lowercase()
-).joinToString(", ")
+).joinToString(", ").replaceFirstChar { it.uppercase() }
 
 /** Com letra grande ou valor grande, o valor desce para a linha de baixo, sem cortar palavras. */
 @Composable

@@ -31,3 +31,8 @@ Anote aqui as ideias novas. Elas só entram no [plano](plano-anoto.md) entre uma
 - **Animações suaves entre as telas** (31/12/2026): uma transição suave ao passar entre Início, Anotar, Cartão e Mês. Entra depois que as telas estiverem prontas. Cartão e Mês só chegam na etapa 3.
   - **A decidir antes:**
     - Qual movimento: a tela desliza para o lado, seguindo a ordem do menu de baixo, ou só aparece aos poucos?
+
+- **Pequenas animações dentro das telas** (01/01/2027): o que aparece, some ou muda de lugar faz isso aos poucos, para o app ficar mais fluido e natural. Por exemplo, um botão de Repetir com um toque, ao deixar de ser fixado ou ao voltar pelo "Desfazer", e uma anotação que entra ou sai da lista. Entra depois, junto com as animações entre as telas.
+  - **A decidir antes:**
+    - Onde usar: só em botões e listas ou também na mensagem com "Desfazer", no teclado e no valor para gastar?
+    - Elas devem ser rápidas, não atrasar o toque e respeitar a opção do celular de remover animações.

@@ -49,6 +49,9 @@
     <string name="recebi">Recebi</string>
     <string name="repetir_com_um_toque">Repetir com um toque</string>
     <string name="repetir">Repetir</string>
+    <string name="escolhido_por_voce">Escolhido por você</string>
+    <string name="agendado_para">Agendado para %1$s</string>
+    <string name="sempre_repetir">Sempre mostrar em Repetir com um toque</string>
     <string name="ultimas_anotacoes">Últimas anotações</string>
     <string name="comecou_com">Começou com</string>
     <string name="guardado">Guardado</string>
@@ -162,6 +165,8 @@
     <string name="descartar_pergunta">Descartar esta anotação?</string>
     <string name="descartar">Descartar</string>
     <string name="continuar_anotando">Continuar anotando</string>
+    <string name="corrigir_anotacao">Corrigir a anotação</string>
+    <string name="repetir_gasto">Repetir gasto</string>
     <string name="editar_anotacao">Editar anotação</string>
     <string name="apagar">Apagar</string>
     <string name="apagar_pergunta">Apagar esta anotação?</string>

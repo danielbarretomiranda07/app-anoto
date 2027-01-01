@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.anoto.app.dados.Anotacao
+import br.com.anoto.app.dados.GastoEscolhido
 import br.com.anoto.app.dados.Registro
 import kotlinx.coroutines.launch
 
@@ -19,8 +20,16 @@ sealed interface Situacao {
     data object Apagou : Situacao
 }
 
-/** O que dá para desfazer: [antes] é a anotação ou o valor inicial como era antes de editar ou apagar. */
-data class Mudanca(val antes: Registro, val apagou: Boolean, val naoDesfez: Boolean = false) {
+/**
+ * O que dá para desfazer: [antes] é a anotação ou o valor inicial como era antes de editar ou apagar.
+ * [escolhidos] é a lista de Repetir com um toque como era antes de editar, ou `null` se não pode ter mudado.
+ */
+data class Mudanca(
+    val antes: Registro,
+    val apagou: Boolean,
+    val naoDesfez: Boolean = false,
+    val escolhidos: List<GastoEscolhido>? = null
+) {
     /** Há quantos milissegundos está na tela. Fica aqui para girar o celular não recomeçar a contagem. */
     var mostradaPor = 0L
 }
@@ -64,22 +73,22 @@ class Salvamento : ViewModel() {
         situacao = Situacao.Parado
     }
 
-    fun permitirDesfazer(antes: Registro, apagou: Boolean) {
-        mudanca = Mudanca(antes, apagou)
+    fun permitirDesfazer(antes: Registro, apagou: Boolean, escolhidos: List<GastoEscolhido>? = null) {
+        mudanca = Mudanca(antes, apagou, escolhidos = escolhidos)
     }
 
     fun esquecerMudanca() {
         mudanca = null
     }
 
-    fun desfazer(gravar: suspend (Registro) -> Unit) {
+    fun desfazer(gravar: suspend (Mudanca) -> Unit) {
         if (desfazendo) return
         val desfeita = mudanca ?: return
         mudanca = null
         desfazendo = true
         viewModelScope.launch {
             try {
-                gravar(desfeita.antes)
+                gravar(desfeita)
             } catch (_: SQLException) {
                 // Se a pessoa já mudou outra coisa, vale o "Desfazer" dela.
                 if (mudanca == null) mudanca = desfeita.copy(naoDesfez = true)

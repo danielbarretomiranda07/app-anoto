@@ -30,6 +30,7 @@ import br.com.anoto.app.dados.Anotacao
 import br.com.anoto.app.dados.Comeco
 import br.com.anoto.app.dados.AnotoDao
 import br.com.anoto.app.dados.Configuracao
+import br.com.anoto.app.dados.GastoEscolhido
 import br.com.anoto.app.dados.Tipo
 import br.com.anoto.app.telas.Filtro
 import br.com.anoto.app.telas.Salvamento
@@ -99,7 +100,10 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
     val ultimas by remember(hoje) { dao.ultimasAnotacoes(3, hoje) }.collectAsState(null, Dispatchers.Main)
     val agendadas by remember(hoje) { dao.agendadas(hoje) }.collectAsState(null, Dispatchers.Main)
     val repetir by remember(hoje) {
-        dao.gastosEntre(primeiroDiaParaRepetir(hoje), hoje).map { gastosParaRepetir(it, hoje) }
+        combine(dao.gastosParaRepetir(primeiroDiaParaRepetir(hoje), hoje), dao.escolhidos()) { gastos, escolhidos ->
+            val osEscolhidos = escolhidos.map { it.gasto }.toSet()
+            gastosParaRepetir(gastos, osEscolhidos, hoje) to osEscolhidos
+        }
     }.collectAsState(null, Dispatchers.Main)
     val categorias by remember {
         combine(dao.categorias(Tipo.Gasto), dao.categorias(Tipo.Renda)) { gasto, renda -> gasto + renda }
@@ -128,6 +132,12 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
     var editando by rememberSaveable { mutableStateOf<Anotacao?>(null) }
     /** O gasto que preencheu uma anotação nova, em Repetir com um toque. */
     var repetindo by rememberSaveable { mutableStateOf<Anotacao?>(null) }
+    /** A caixa "Sempre mostrar em Repetir com um toque" já vem marcada (decisão 120). */
+    var jaEscolhido by rememberSaveable { mutableStateOf(false) }
+    /** Os gastos escolhidos como estavam ao abrir uma edição, para o "Desfazer". */
+    var escolhidosAntes by rememberSaveable { mutableStateOf<List<GastoEscolhido>?>(null) }
+    /** A edição foi aberta por "Corrigir", em Repetir com um toque (decisão 128). */
+    var veioDeRepetir by rememberSaveable { mutableStateOf(false) }
     /** Reservado ao abrir uma anotação nova: salvar de novo a mesma não cria outra. */
     var novoId by rememberSaveable { mutableStateOf<Long?>(null) }
     var anotado by remember { mutableStateOf<String?>(null) }
@@ -137,11 +147,13 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
      */
     var abertura by rememberSaveable { mutableIntStateOf(0) }
 
-    fun abrir(tipo: Tipo, anotacao: Anotacao? = null, repetida: Anotacao? = null) {
+    fun abrir(tipo: Tipo, anotacao: Anotacao? = null, repetida: Anotacao? = null, escolhido: Boolean = false) {
         anotado = null
         salvamento.esquecerMudanca()
         editando = anotacao
         repetindo = repetida
+        jaEscolhido = escolhido
+        veioDeRepetir = false
         novoId = null
         abertura++
         anotando = tipo
@@ -149,11 +161,19 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
 
     // A lista pode demorar um instante para mudar: vale o que está no banco, e uma apagada não abre.
     val escopo = rememberCoroutineScope()
-    fun abrirParaEditar(id: Long) {
+    fun abrirParaEditar(id: Long, deRepetir: Boolean = false) {
         if (salvamento.desfazendo) return
         escopo.launch {
-            val salva = dao.anotacao(id)
-            if (salva != null && anotando == null && corrigindo == null && !salvamento.desfazendo) abrir(salva.tipo, salva)
+            val salva = dao.anotacao(id) ?: return@launch
+            val escolhido = dao.foiEscolhido(salva)
+            val escolhidos = dao.escolhidosAgora().map { it.escolhido }
+            // "Corrigir" troca a tela Repetir gasto pela edição, se ela ainda estiver aberta e sem salvar.
+            val podeAbrir = if (deRepetir) anotando != null && repetindo?.id == id && !salvamento.ocupado else anotando == null
+            if (podeAbrir && corrigindo == null && !salvamento.desfazendo) {
+                abrir(salva.tipo, salva, escolhido = escolhido)
+                veioDeRepetir = deRepetir
+                escolhidosAntes = ArrayList(escolhidos)
+            }
         }
     }
 
@@ -234,7 +254,7 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
                 hoje = hoje,
                 altura = altura,
                 mudanca = salvamento.mudanca,
-                aoDesfazer = { salvamento.desfazer { dao.devolver(it) } },
+                aoDesfazer = { salvamento.desfazer { dao.devolver(it.antes, it.escolhidos) } },
                 aoPassarOTempoDeDesfazer = salvamento::esquecerMudanca,
                 aoEditar = { abrirParaEditar(it.id) },
                 aoCorrigir = ::abrirParaCorrigir,
@@ -245,16 +265,20 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
         // A lista ainda está carregando: o Início não pode piscar no lugar dela.
         BackHandler { vendoTodas = false }
     } else if (tipo == null) {
+        val (paraRepetir, osEscolhidos) = repetir ?: return
         TelaInicio(
             contas = contas?.map { it.saldo } ?: return,
             ultimas = ultimas ?: return,
             agendadas = agendadas ?: return,
             hoje = hoje,
-            repetir = repetir ?: return,
-            aoRepetir = { abrir(it.tipo, repetida = it) },
+            repetir = paraRepetir,
+            escolhidos = osEscolhidos,
+            aoRepetir = { gasto ->
+                abrir(gasto.tipo, repetida = gasto, escolhido = paraRepetir.any { it.anotacao == gasto && it.gasto in osEscolhidos })
+            },
             anotado = anotado,
             mudanca = salvamento.mudanca,
-            aoDesfazer = { salvamento.desfazer { dao.devolver(it) } },
+            aoDesfazer = { salvamento.desfazer { dao.devolver(it.antes, it.escolhidos) } },
             aoPassarOTempoDeDesfazer = salvamento::esquecerMudanca,
             aoEditar = { abrirParaEditar(it.id) },
             aoVerTodas = ::verTodas,
@@ -271,16 +295,23 @@ internal fun InicioEAnotar(dao: AnotoDao, salvamento: Salvamento, configuracao: 
                 configuracao = configuracao,
                 hoje = hoje,
                 salvamento = salvamento,
-                gravar = { dao.salvar(if (editando == null) it.copy(id = novoId ?: 0) else it) },
+                gravar = { anotacao, sempreRepetir ->
+                    // Vale a anotação que veio da tela: "Corrigir" muda [editando] um instante antes de a tela trocar.
+                    val comId = if (anotacao.id == 0L) anotacao.copy(id = novoId ?: 0) else anotacao
+                    dao.salvar(comId, sempreRepetir, aberta = editando ?: repetindo, mudarAlfinete = veioDeRepetir)
+                },
                 aoSair = { anotando = null },
                 aoSalvar = { salva ->
-                    val antes = editando
+                    val antes = editando.takeIf { salva.id != 0L }
                     if (antes == null) anotado = mensagemDeAnotado(salva.tipo, salva.dia, hoje)
-                    else salvamento.permitirDesfazer(antes, apagou = false)
+                    else salvamento.permitirDesfazer(antes, apagou = false, escolhidosAntes)
                     anotando = null
                 },
                 editando = editando,
                 repetindo = repetindo,
+                jaEscolhido = jaEscolhido,
+                aoCorrigir = { repetindo?.let { abrirParaEditar(it.id, deRepetir = true) } },
+                corrigindo = veioDeRepetir,
                 apagar = { dao.apagar(it) },
                 aoApagar = {
                     editando?.let { salvamento.permitirDesfazer(it, apagou = true) }

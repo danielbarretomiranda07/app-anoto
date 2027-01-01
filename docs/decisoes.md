@@ -320,6 +320,7 @@ Aparecem até 3 gastos: os mais anotados nos últimos 30 dias, com o mesmo nome 
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
+- **Mudou em parte:** entra a partir de 3 vezes (129)
 - **Mudou em parte:** a pessoa também pode escolher gastos, que não seguem a regra e vêm primeiro (120 e 121)
 - **Mudou em parte:** mostra todos, e não só 3, e desliza para o lado (119)
 - **Motivo (da recomendação):** mostra o que a pessoa de fato repete, sem precisar configurar e sem copiar a lista "Últimas anotações".
@@ -659,6 +660,7 @@ Registro:
 
 - **Situação:** Validada
 - **Data da resposta:** 30/12/2026
+- **Mudou em parte:** em Repetir com um toque, o nome, a categoria e o tipo ficam parados (127)
 - **Mudou em parte:** ao voltar para um tipo, a categoria que estava marcada nele continua (084)
 - **Muda:** nenhuma decisão validada. Completa as decisões 038 e 063
 - **Data:** 30/12/2026
@@ -710,6 +712,7 @@ Registro:
 - **Situação:** Validada
 - **Data:** 30/12/2026
 - **Data da resposta:** 30/12/2026
+- **Mudou em parte:** a pergunta aparece também ao tocar em "Corrigir", em Repetir gasto (128)
 - **Mudou em parte:** em Repetir com um toque, só pergunta se algo mudou (118)
 - **Motivo (da recomendação):** o gesto de voltar pode ser acidental, e refazer a anotação dá mais trabalho que um toque a mais. Quem não preencheu nada sai sem pergunta.
 - **Outras opções:** sair sempre direto e descartar; "Cancelar" descarta direto, e só o voltar do celular pergunta.
@@ -899,6 +902,7 @@ Uma anotação de gasto pode virar renda, e o contrário também. Cada tipo lemb
 - **Situação:** Validada
 - **Data:** 31/12/2026
 - **Data da resposta:** 31/12/2026
+- **Mudou em parte:** em Repetir com um toque, o nome, a categoria e o tipo ficam parados (127)
 - **Muda em parte:** 038 e 064
 - **Motivo:** ao testar no celular, a pessoa trocou o tipo, voltou e perdeu o que já tinha escolhido.
 
@@ -981,6 +985,7 @@ No Primeiro uso, confirmar um campo abre o próximo que ainda está vazio: do no
 - **Situação:** Validada
 - **Data:** 31/12/2026
 - **Data da resposta:** 31/12/2026
+- **Mudou em parte:** em Repetir com um toque, o nome, a categoria e o tipo ficam parados (127)
 - **Muda em parte:** 083 e 090
 - **Motivo:** a pessoa sugeriu, para preencher vários campos sem precisar tocar em cada um. Em Anotar, é o caminho que ela sempre faz.
 
@@ -1354,6 +1359,7 @@ Completa as decisões 014 e 035.
 - **Muda em parte:** 068 (o que veio preenchido não conta), 071 e 081 (o teclado não abre junto nesta anotação nova)
 - **Data:** 31/12/2026
 - **Data da resposta:** 31/12/2026
+- **Mudou em parte:** em Repetir com um toque, o nome, a categoria e o tipo ficam parados (127)
 - **Motivo (da recomendação):** quase sempre basta tocar em "Salvar", e sair sem ter mudado nada não perde trabalho da pessoa.
 - **Outras opções:** botões sempre um embaixo do outro, que empurrariam as últimas anotações para baixo; uma fileira que rola para o lado, que esconderia parte dos botões.
 
@@ -1368,6 +1374,7 @@ Completa as decisões 014 e 035.
 - **Situação:** Validada
 - **Data:** 31/12/2026
 - **Data da resposta:** 31/12/2026
+- **Mudou em parte:** entra a partir de 3 vezes (129)
 - **Mudou em parte:** a pessoa também pode escolher gastos, que não seguem a regra e vêm primeiro (120 e 121)
 - **Muda em parte:** 035 e 118
 - **Motivo:** ao testar no celular, a pessoa tentou deslizar os botões por instinto.
@@ -1388,6 +1395,7 @@ Registro:
 - **Muda em parte:** 035, 117 e 119 (um gasto escolhido não precisa de 2 vezes em 30 dias)
 - **Data:** 01/01/2027
 - **Data da resposta:** 01/01/2027
+- **Mudou em parte:** a regra passou a 3 vezes (129)
 - **Motivo:** a pessoa pediu para colocar um gasto na lista sem ele precisar seguir a regra.
 - **Motivo (da recomendação):** a caixa fica à vista, e o mesmo lugar serve para colocar e tirar. "Sempre" deixa claro que, sem ela, o gasto ainda pode aparecer pela regra.
 - **Outras opções:** segurar o dedo em uma anotação ou em um botão, mais rápido, mas escondido; uma tela só para arrumar a lista, que também poderia esconder gastos, mas dá mais trabalho.
@@ -1397,9 +1405,9 @@ Registro:
 - **O que o botão preenche:** o mesmo de hoje, com o valor, a categoria, a conta e a necessidade ou desejo da última vez, e a data de hoje.
 - **Ordem:** primeiro os escolhidos, depois os que entraram pela regra. Dentro de cada grupo, vale a ordem da 035: mais anotados nos últimos 30 dias e, no empate, o mais recente.
 - **Sem repetir:** um gasto escolhido que também segue a regra aparece uma vez só, entre os escolhidos.
-- **Desenho:** todos os botões são iguais, sem marca.
+- **Desenho:** todos os botões são iguais, sem marca. Mudou na 123.
 - **Depois de 30 dias sem anotar:** o escolhido continua na lista, com os dados da última vez, até a pessoa tirar.
-- **Agendado:** só aparece quando o dia chegar, como na 117.
+- **Agendado:** só aparece quando o dia chegar, como na 117. Mudou na 124.
 - **Mudar o nome ou a categoria, com a caixa marcada:** o gasto com o nome novo entra na lista. O antigo só continua se ainda houver outra anotação dele.
 - **Apagar uma anotação:** se houver outra do mesmo gasto, o botão passa a usar a mais recente. Se era a única, o botão some, e "Desfazer" traz de volta. Se a pessoa anotar o mesmo gasto de novo, ele volta como escolhido.
 
@@ -1409,6 +1417,9 @@ Completa a decisão 120.
 - **Muda em parte:** 035, 117 e 119 (a ordem, e os 30 dias não valem para os escolhidos)
 - **Data:** 01/01/2027
 - **Data da resposta:** 01/01/2027
+- **Mudou em parte:** ao corrigir por Repetir gasto, o alfinete passa para o nome novo (128)
+- **Mudou em parte:** em Repetir com um toque, o nome, a categoria e o tipo ficam parados (127)
+- **Mudou em parte:** os escolhidos têm um alfinete (123), e um agendado aparece na hora (124)
 - **Motivo (da recomendação):** o valor se atualiza sozinho quando o preço muda, e o que a pessoa escolheu fica fácil de achar.
 - **Outras opções:** guardar valores fixos, que ficariam velhos e precisariam de um lugar para corrigir; misturar todos pela quantidade de vezes; pôr um alfinete pequeno nos escolhidos.
 
@@ -1426,3 +1437,115 @@ Completa as decisões 047, 120 e 121.
 - **Data da resposta:** 01/01/2027
 - **Motivo (da recomendação):** apagar uma anotação não faz perder a escolha, e a conferência final da 1A já inclui a novidade. Separar evita misturar a mudança no banco com os botões que já estão em teste.
 - **Outras opções:** uma marca em cada anotação, que se perderia ao apagar a anotação marcada; fazer junto com o pedaço 9; fazer entre o pedaço 10 e a 1B, o que pediria outra conferência.
+
+### 123. Alfinete nos gastos escolhidos
+
+Em Repetir com um toque, os gastos que a pessoa escolheu têm um alfinete pequeno no canto de cima, à direita. Os que entraram pela regra não têm.
+
+- **Situação:** Validada
+- **Data:** 01/01/2027
+- **Data da resposta:** 01/01/2027
+- **Muda em parte:** 121
+- **Motivo:** ao testar no celular, a pessoa achou importante diferenciar os que ela escolheu dos automáticos.
+- **Motivo (do lugar):** ao lado do valor, pareceria um preço fixo; ao lado do nome, nomes comuns quebrariam em duas linhas.
+- **Outras opções:** sem marca, que era a recomendação da 121.
+
+### 124. Gasto escolhido que só está agendado
+
+Ao marcar "Sempre mostrar em Repetir com um toque" em um gasto agendado, o botão aparece na hora, com o alfinete, mesmo que o gasto nunca tenha acontecido.
+
+- **O que o botão preenche:** os dados da agendada mais próxima. Se o gasto já aconteceu antes, continuam valendo os da última vez.
+- **Ao tocar:** abre Anotar com a data de hoje, como nos outros. A agendada continua como está.
+- **Sem escolher:** agendadas continuam sem contar para a regra das 2 vezes (117).
+
+Registro:
+
+- **Situação:** Validada
+- **Data:** 01/01/2027
+- **Data da resposta:** 01/01/2027
+- **Mudou em parte:** a regra passou a 3 vezes (129)
+- **Muda em parte:** 121
+- **Motivo:** para a pessoa, faz mais sentido o botão aparecer assim que ela pede. Ela avisa se mudar de ideia.
+- **O que se perde:** dá para anotar hoje, pelo botão, um gasto que já está agendado, e ficar com os dois.
+- **Outras opções:** só aparecer quando o dia chegar, com um aviso curto embaixo da caixa, que era a recomendação.
+
+### 125. Calendário nos gastos agendados
+
+Um calendário pequeno, com o número do dia, marca o que está agendado.
+
+- **Em Repetir com um toque:** aparece no canto de cima, à esquerda, em todo gasto que tem uma agendada, fixado ou não. Mostra o dia da mais próxima. O alfinete continua à direita.
+- **Nas listas:** aparece em cada agendada, no Início e em "Ver todas". O número fica só no calendário, e ao lado vem o resto da data: "de janeiro" ou, em outro ano, "de janeiro de 2028". No dia seguinte, continua "Amanhã". Aqui ele é um pouco maior e cresce com a letra do celular.
+
+Registro:
+
+- **Situação:** Validada
+- **Data:** 01/01/2027
+- **Data da resposta:** 01/01/2027
+- **Motivo:** sem um aviso, a pessoa pode anotar hoje, pelo botão, um gasto que já está agendado, e o valor sai duas vezes. Ela pediu um ícone igual nos botões e nas listas, para um explicar o outro, e quer testar no celular.
+- **Motivo (do número):** com "4 de janeiro" ao lado, o dia aparecia duas vezes.
+- **Outras opções:** "[4] / janeiro", que parece um código; uma frase em Anotar, como "Você já tem este gasto agendado para 5 de janeiro"; um reloginho, que não mostraria o dia.
+
+### 126. Três linhas em cada anotação das listas
+
+Cada anotação, no Início e em "Ver todas", ocupa três linhas: o nome; o dia; e a categoria com necessidade ou desejo. A terceira fica vazia quando não há o que mostrar. "Não muda o valor para gastar" continua sendo uma linha a mais.
+
+- **Situação:** Validada
+- **Data:** 01/01/2027
+- **Data da resposta:** 01/01/2027
+- **Motivo:** as agendadas ocupavam três linhas e as outras, duas, porque o dia por extenso não cabia. A pessoa prefere todas iguais e mais espaçadas.
+- **Outras opções:** todas com duas linhas.
+
+### 127. O que dá para mudar em Repetir com um toque
+
+Ao tocar em um botão de Repetir com um toque, fixado ou automático, o nome, a categoria e o tipo ficam parados. O botão sempre anota aquele mesmo gasto.
+
+- **Dá para mudar:** o valor, a necessidade ou desejo, a conta, o dia e a caixa "Sempre mostrar em Repetir com um toque".
+- **No alto:** "Repetir gasto" e "Cancelar". Embaixo, o nome e a categoria, só como texto. Sem descrição, aparece só a categoria. O seletor de tipo, "O que foi?" e as categorias não aparecem.
+- **Caixa:** em um fixado, vem marcada, e desmarcar e salvar tira o alfinete. Em um automático, marcar e salvar fixa.
+- **Sair sem salvar:** só o valor e a necessidade ou desejo contam como mudança.
+- **Tecla "OK":** só fecha o teclado.
+- **Editar:** continua mudando tudo, e é por lá que se corrige o nome.
+
+Registro:
+
+- **Situação:** Validada
+- **Data:** 01/01/2027
+- **Data da resposta:** 01/01/2027
+- **Mudou em parte:** o nome e a categoria ficam em uma linha com "Corrigir" (128)
+- **Muda em parte:** 064 e 084 (sem o seletor de tipo nesta tela), 091 (a tecla "OK"), 118 (o que conta ao sair) e 121 (mudar o nome ou a categoria só vale ao editar)
+- **Motivo:** para a pessoa, quem toca no botão quer confirmar os dados ou mudar o valor ou o dia, e não o nome nem a categoria. Antes, trocar o nome fixava o gasto novo sem querer ou tirava o alfinete do antigo.
+- **O que se perde:** usar o botão como modelo de outro gasto e corrigir o nome antes de salvar.
+- **Outras opções:** a caixa se desmarcar sozinha ao trocar o nome; a caixa abrir desligada; não mostrar a caixa.
+
+### 128. Corrigir um gasto por Repetir com um toque
+
+Em "Repetir gasto", o nome e a categoria ficam em uma linha com a palavra "Corrigir" no canto. Tocar em qualquer lugar dela abre a edição da última anotação daquele gasto, onde dá para mudar tudo. Se ele só estiver agendado, abre a agendada mais próxima.
+
+- **Em todos os botões,** fixados ou automáticos.
+- **Aviso no alto da edição:** "Você está corrigindo a anotação de 28 de dezembro, não criando uma nova.", só ao entrar por aqui.
+- **Antes de abrir:** se o valor ou a necessidade ou desejo mudou em "Repetir gasto", o app pergunta "Descartar esta anotação?".
+- **Depois de salvar, cancelar ou apagar:** volta ao Início, com a mensagem e o "Desfazer" de sempre.
+- **Alfinete:** ao mudar o nome ou a categoria por aqui, com a caixa marcada, ele passa do gasto antigo para o novo. Pela lista, continua como na 121.
+- **As outras anotações com o nome errado:** continuam assim. O botão antigo some quando deixa de ter 3 em 30 dias (129). Usar o botão antigo anota de novo com o nome errado.
+
+Registro:
+
+- **Situação:** Validada
+- **Data:** 01/01/2027
+- **Data da resposta:** 01/01/2027
+- **Muda em parte:** 068, 121 e 127
+- **Motivo:** a pessoa quer chegar à anotação sem procurar na lista e poder corrigir um nome errado.
+- **Motivo (da palavra):** ela sugeriu "Alterar". "Corrigir" já é usada no app e não parece mudar só o botão.
+- **Outras opções:** só nos fixados; no alto, ao lado de "Cancelar"; corrigir todas as anotações iguais de uma vez; o alfinete mudar em qualquer edição, o que tiraria o de "Mercado" ao corrigir uma só anotação.
+
+### 129. Três vezes em 30 dias
+
+Um gasto entra sozinho em Repetir com um toque a partir de 3 vezes nos últimos 30 dias, e não mais de 2.
+
+- **Situação:** Validada
+- **Data:** 01/01/2027
+- **Data da resposta:** 01/01/2027
+- **Muda em parte:** 035, 119, 120, 124 e 127
+- **Motivo:** com 2 vezes, apareceria muita coisa. Quem quiser um gasto antes disso pode fixar.
+- **O que se perde:** um gasto de 15 em 15 dias quase só aparece se for fixado, e a seção demora mais a aparecer no começo.
+- **Outras opções:** continuar com 2 vezes.

@@ -32,7 +32,7 @@ class SalvamentoTest {
         assertEquals(Mudanca(antes, apagou = true, naoDesfez = true), salvamento.mudanca)
         assertFalse(salvamento.desfazendo)
 
-        salvamento.desfazer { gravadas += it }
+        salvamento.desfazer { gravadas += it.antes }
         esperar()
         assertEquals(listOf(antes), gravadas)
         assertNull(salvamento.mudanca)
@@ -42,7 +42,7 @@ class SalvamentoTest {
     fun doisToquesDesfazemUmaVezSo() {
         val gravou = CompletableDeferred<Unit>()
         salvamento.permitirDesfazer(antes, apagou = false)
-        repeat(2) { salvamento.desfazer { gravadas += it; gravou.await() } }
+        repeat(2) { salvamento.desfazer { gravadas += it.antes; gravou.await() } }
         esperar()
         assertTrue(salvamento.desfazendo)
         gravou.complete(Unit)

@@ -57,14 +57,11 @@ class AnotarTest {
         val ultima = Anotacao(9, Tipo.Gasto, 1_250, 3, 4, hoje.minusDays(1), "Lanche", NecessidadeOuDesejo.Desejo)
         val nova = repetida(ultima, configuracao)
         listOf(
-            nova, nova.copy(contaId = 1), nova.copy(dia = hoje.minusDays(2)), nova.copy(descricao = "Lanche "),
-            nova.trocarTipo(Tipo.Renda), nova.trocarTipo(Tipo.Renda).trocarTipo(Tipo.Gasto), nova.mostrarOQueFalta()
+            nova, nova.copy(contaId = 1), nova.copy(dia = hoje.minusDays(2)), nova.copy(sempreRepetir = true),
+            nova.digitar("5").apagarNumero(), nova.mostrarOQueFalta()
         ).forEach { assertFalse("$it", it.mudouOQueRepetiu(ultima)) }
         listOf(
-            nova.digitar("0"), nova.copy(descricao = ""), nova.copy(categoriaId = 5),
-            nova.copy(necessidadeOuDesejo = NecessidadeOuDesejo.Necessidade),
-            nova.trocarTipo(Tipo.Renda).copy(categoriaId = 12),
-            nova.trocarTipo(Tipo.Renda).copy(categoriaId = 12).trocarTipo(Tipo.Gasto)
+            nova.digitar("0"), nova.copy(necessidadeOuDesejo = NecessidadeOuDesejo.Necessidade)
         ).forEach { assertTrue("$it", it.mudouOQueRepetiu(ultima)) }
     }
 
@@ -194,7 +191,12 @@ class AnotarTest {
     @Test
     fun semDescricaoACategoriaNaoSeRepete() {
         val anotacao = gasto.paraAnotacao(configuracao, hoje)
-        assertEquals("Ontem, Lazer, desejo", detalhesDaAnotacao(AnotacaoNaLista(anotacao, "Lazer"), hoje))
-        assertEquals("Ontem, desejo", detalhesDaAnotacao(AnotacaoNaLista(anotacao.copy(descricao = null), "Lazer"), hoje))
+        assertEquals("Você está corrigindo a anotação de ontem, não criando uma nova.", avisoDeCorrecao(hoje.minusDays(1), hoje))
+        assertEquals("Você está corrigindo a anotação agendada para 20 de janeiro, não criando uma nova.", avisoDeCorrecao(hoje.plusDays(4), hoje))
+        assertEquals("de janeiro", diaSemNumero(hoje.plusDays(2), hoje))
+        assertEquals("Amanhã", diaSemNumero(hoje.plusDays(1), hoje))
+        assertEquals("de janeiro de 2028", diaSemNumero(LocalDate.of(2028, 1, 4), hoje))
+        assertEquals("Lazer, desejo", detalhesDaAnotacao(AnotacaoNaLista(anotacao, "Lazer")))
+        assertEquals("Desejo", detalhesDaAnotacao(AnotacaoNaLista(anotacao.copy(descricao = null), "Lazer")))
     }
 }

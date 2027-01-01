@@ -6,10 +6,16 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -19,15 +25,17 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import br.com.anoto.app.dados.Anotacao
 import br.com.anoto.app.dados.AnotacaoNaLista
+import br.com.anoto.app.dados.GastoIgual
 import br.com.anoto.app.dados.Tipo
 import br.com.anoto.app.dinheiro.SaldoDaConta
 import br.com.anoto.app.ui.theme.AnotoTheme
 import br.com.anoto.app.ui.theme.Cores
+import java.time.LocalDate
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -35,8 +43,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.time.LocalDate
-import kotlin.math.roundToInt
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -48,6 +54,7 @@ class TelaInicioTest {
     private var ultimas = emptyList<AnotacaoNaLista>()
     private var agendadas = emptyList<AnotacaoNaLista>()
     private var repetir = emptyList<AnotacaoNaLista>()
+    private var escolhidos = emptySet<GastoIgual>()
     private val repetidos = mutableListOf<Anotacao>()
     private val abertos = mutableListOf<Tipo>()
 
@@ -57,7 +64,7 @@ class TelaInicioTest {
         AnotoTheme {
             TelaInicio(
                 contas.toList(), ultimas, agendadas, LocalDate.of(2027, 1, 2),
-                repetir = repetir, aoRepetir = { repetidos += it }, aoVerTodas = { viuTodas += it }
+                repetir = repetir, escolhidos = escolhidos, aoRepetir = { repetidos += it }, aoVerTodas = { viuTodas += it }
             ) { abertos += it }
         }
     }
@@ -127,7 +134,7 @@ class TelaInicioTest {
         abrir(SaldoDaConta(17_000))
         mostra("Não muda o valor para gastar")
         mostra("Agendadas")
-        mostra("5 de janeiro")
+        tela.onNodeWithContentDescription("5 de janeiro").performScrollTo().assertIsDisplayed()
         tela.onNodeWithContentDescription("Ver todas as agendadas").assertDoesNotExist()
     }
 
@@ -135,8 +142,8 @@ class TelaInicioTest {
     fun comMaisDeTresAgendadasApareceVerTodas() {
         agendadas = (5..8).map { AnotacaoNaLista(Anotacao(1, Tipo.Renda, 100, 1, 1, LocalDate.of(2027, 1, it)), "Extra") }
         abrir(SaldoDaConta(17_000))
-        mostra("7 de janeiro")
-        tela.onNodeWithText("8 de janeiro").assertDoesNotExist()
+        tela.onNodeWithContentDescription("7 de janeiro").performScrollTo().assertIsDisplayed()
+        tela.onNodeWithContentDescription("8 de janeiro").assertDoesNotExist()
         tela.onNodeWithContentDescription("Ver todas as agendadas").performScrollTo().performClick()
         tela.runOnIdle { assertEquals(listOf(Secao.Agendadas), viuTodas) }
     }
@@ -234,12 +241,54 @@ class TelaInicioTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h700dp-xhdpi")
     fun aoDeslizarUmValorGrandeAlargaOsBotoes() {
         repetir = listOf(gasto("Lanche", 1_000), gasto("Passagem", 500), gasto("Eletrodomésticos importados", 99_999_999_999))
         abrir(SaldoDaConta(17_000))
         val lugares = listOf("Lanche", "Passagem", "Eletrodomésticos importados").map(::lugar)
         assertEquals(1, lugares.map { it.top }.distinct().size)
         assertTrue((lugares[0].right - lugares[0].left).value >= 137f)
+    }
+
+    @Test
+    fun todasAsLinhasTemAMesmaAltura() {
+        val lanche = gasto("Lanche", 1_000)
+        val semDescricao = lanche.copy(anotacao = lanche.anotacao.copy(descricao = null), categoria = "Casa")
+        val renda = AnotacaoNaLista(Anotacao(2, Tipo.Renda, 100, 1, 1, LocalDate.of(2027, 1, 2)), "Extra")
+        ultimas = listOf(lanche, semDescricao, renda)
+        agendadas = listOf(
+            AnotacaoNaLista(lanche.anotacao.copy(descricao = "Internet", dia = LocalDate.of(2027, 1, 25)), "Alimentação")
+        )
+        abrir(SaldoDaConta(17_000))
+        val alturas = listOf("Lanche", "Casa", "Extra", "Internet").map { lugar(it).run { (bottom - top).value } }
+        assertEquals(alturas.toString(), 1, alturas.distinct().size)
+    }
+
+    @Test
+    fun repetirMostraQuandoOGastoJaEstaAgendado() {
+        val internet = gasto("Internet", 9_000)
+        repetir = listOf(internet, gasto("Lanche", 1_000), gasto("Passagem", 500))
+        escolhidos = setOf(internet.gasto)
+        // Vale a mais próxima, e o nome não diferencia maiúsculas.
+        agendadas = listOf(5, 25).map {
+            AnotacaoNaLista(internet.anotacao.copy(descricao = "internet", dia = LocalDate.of(2027, 1, it)), "Alimentação")
+        }
+        abrir(SaldoDaConta(17_000))
+        tela.onNode(hasStateDescription("Escolhido por você, Agendado para 5 de janeiro")).assert(hasText("Internet"))
+        assertEquals(lugar("Lanche").top, lugar("Internet").top)
+    }
+
+    @Test
+    fun soOsEscolhidosTemAlfineteETocarNeleAbreOGasto() {
+        repetir = listOf(gasto("Praia", 3_000), gasto("Lanche", 1_000), gasto("Passagem", 500))
+        escolhidos = setOf(repetir[0].gasto)
+        abrir(SaldoDaConta(17_000))
+        val comAlfinete = tela.onNode(hasStateDescription("Escolhido por você"))
+        comAlfinete.assert(hasText("Praia"))
+        // O alfinete não muda o tamanho do botão.
+        assertEquals(lugar("Lanche").top, lugar("Praia").top)
+        comAlfinete.performTouchInput { click(topRight + Offset(-4f, 12f)) }
+        assertEquals(listOf(repetir[0].anotacao), repetidos)
     }
 
     @Test

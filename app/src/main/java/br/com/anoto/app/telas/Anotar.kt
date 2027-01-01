@@ -22,6 +22,8 @@ data class AnotacaoDigitada(
     val dia: LocalDate? = null,
     /** Resposta a "Muda o valor para gastar?", que só vale para dias anteriores ao Primeiro uso. */
     val mudaSaldo: Boolean? = null,
+    /** A caixa "Sempre mostrar em Repetir com um toque", que só existe em Gasto (decisão 120). */
+    val sempreRepetir: Boolean = false,
     /** O que estava marcado no outro tipo, para voltar se a pessoa trocar de novo (decisão 084). */
     val doOutroTipo: Marcadas = Marcadas(),
     val mostrarErros: Boolean = false,
@@ -55,23 +57,25 @@ data class AnotacaoDigitada(
             necessidadeOuDesejo != null || doOutroTipo != Marcadas()
 
     /** Ao editar, sair só pergunta se algo ficou diferente do que está salvo (decisão 078). */
-    fun mudou(salva: Anotacao, configuracao: Configuracao) =
-        comparavel(configuracao) != digitada(salva, configuracao).comparavel(configuracao)
+    fun mudou(salva: Anotacao, configuracao: Configuracao, jaEscolhido: Boolean = false) =
+        comparavel(configuracao) != digitada(salva, configuracao, jaEscolhido).comparavel(configuracao)
 
-    /** Em Repetir com um toque, o que já veio preenchido não conta como trabalho da pessoa (decisão 118). */
-    fun mudouOQueRepetiu(repetida: Anotacao): Boolean {
-        // Trocar só o tipo não conta: compara como se a pessoa tivesse voltado a ele.
-        val noMesmoTipo = trocarTipo(repetida.tipo)
-        return noMesmoTipo.valor != repetida.valor.toString() ||
-            noMesmoTipo.descricao.trim() != repetida.descricao.orEmpty() ||
-            noMesmoTipo.categoriaId != repetida.categoriaId ||
-            noMesmoTipo.necessidadeOuDesejo != repetida.necessidadeOuDesejo ||
-            noMesmoTipo.doOutroTipo != Marcadas()
+    /** `true` põe o gasto em Repetir com um toque, `false` tira e `null` não mexe. Só tira quem desmarca (decisão 120). */
+    fun escolhaParaRepetir(jaEscolhido: Boolean) = when {
+        tipo != Tipo.Gasto -> null
+        sempreRepetir -> true
+        jaEscolhido -> false
+        else -> null
     }
+
+    /** Em Repetir com um toque, o que já veio preenchido não conta como trabalho da pessoa (118). O nome, a categoria e o tipo não mudam (127). */
+    fun mudouOQueRepetiu(repetida: Anotacao) =
+        valor != repetida.valor.toString() || necessidadeOuDesejo != repetida.necessidadeOuDesejo
 
     private fun comparavel(configuracao: Configuracao) = copy(
         descricao = descricao.trim(),
         mudaSaldo = mudaSaldo.takeIf { antesDoComeco(configuracao) },
+        sempreRepetir = sempreRepetir && tipo == Tipo.Gasto,
         doOutroTipo = Marcadas(),
         mostrarErros = false,
         tentativas = 0
@@ -113,7 +117,7 @@ data class AnotacaoDigitada(
 }
 
 /** Para editar: abre com o que foi salvo (decisão 038). */
-fun digitada(salva: Anotacao, configuracao: Configuracao) = AnotacaoDigitada(
+fun digitada(salva: Anotacao, configuracao: Configuracao, jaEscolhido: Boolean = false) = AnotacaoDigitada(
     tipo = salva.tipo,
     valor = salva.valor.toString(),
     descricao = salva.descricao.orEmpty(),
@@ -122,9 +126,10 @@ fun digitada(salva: Anotacao, configuracao: Configuracao) = AnotacaoDigitada(
     contaId = salva.contaId,
     dia = salva.dia,
     // Nos outros dias ninguém respondeu: se o dia mudar para antes do começo, é preciso escolher (decisão 074).
-    mudaSaldo = salva.mudaSaldo.takeIf { salva.dia < configuracao.comecouEm }
+    mudaSaldo = salva.mudaSaldo.takeIf { salva.dia < configuracao.comecouEm },
+    sempreRepetir = jaEscolhido
 )
 
 /** Para repetir: tudo da última vez, menos o dia, que volta a ser hoje (decisão 035). */
-fun repetida(ultima: Anotacao, configuracao: Configuracao) =
-    digitada(ultima, configuracao).copy(dia = null, mudaSaldo = null)
+fun repetida(ultima: Anotacao, configuracao: Configuracao, jaEscolhido: Boolean = false) =
+    digitada(ultima, configuracao, jaEscolhido).copy(dia = null, mudaSaldo = null)

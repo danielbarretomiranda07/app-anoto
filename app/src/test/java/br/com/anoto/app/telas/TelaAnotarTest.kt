@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
@@ -58,8 +60,10 @@ class TelaAnotarTest {
     private val girar = StateRestorationTester(tela)
     private val salvamento = Salvamento()
     private val salvas = mutableListOf<Anotacao>()
+    private val escolhas = mutableListOf<Boolean?>()
     private var saiu = 0
     private var concluiu = 0
+    private var corrigiu = 0
     private val apagadas = mutableListOf<Anotacao>()
     private var apagou = 0
     private val lanche = Anotacao(9, Tipo.Gasto, 1_000, 3, 2, hoje.minusDays(1), "Lanche", NecessidadeOuDesejo.Desejo)
@@ -70,14 +74,17 @@ class TelaAnotarTest {
         inicio: LocalDate = hoje.minusDays(9),
         editando: Anotacao? = null,
         repetindo: Anotacao? = null,
+        jaEscolhido: Boolean = false,
+        corrigindo: Boolean = false,
         apagar: suspend () -> Unit = {},
         salvar: suspend () -> Unit = {}
     ) = girar.setContent {
         AnotoTheme {
             TelaAnotar(
                 tipo, contas, categorias, Configuracao(contaDeGastosId = 1, contaDeRendasId = 1, comecouEm = inicio), hoje,
-                salvamento = salvamento, gravar = { salvas += it; salvar() }, aoSair = { saiu++ }, aoSalvar = { concluiu++ },
-                editando = editando, repetindo = repetindo, apagar = { apagadas += it; apagar() }, aoApagar = { apagou++ }
+                salvamento = salvamento, gravar = { anotacao, escolha -> salvas += anotacao; escolhas += escolha; salvar() }, aoSair = { saiu++ }, aoSalvar = { concluiu++ },
+                editando = editando, repetindo = repetindo, jaEscolhido = jaEscolhido, aoCorrigir = { corrigiu++ }, corrigindo = corrigindo,
+                apagar = { apagadas += it; apagar() }, aoApagar = { apagou++ }
             )
         }
     }
@@ -103,6 +110,49 @@ class TelaAnotarTest {
         tocar("00")
         rolarETocar("Alimentação")
         rolarETocar("Desejo")
+    }
+
+    private val sempre = "Sempre mostrar em Repetir com um toque"
+
+    @Test
+    fun aCaixaDeRepetirSoExisteEmGastoEVaiJuntoAoSalvar() {
+        abrir()
+        fecharTeclado()
+        tela.onNodeWithText(sempre).performScrollTo().assertIsOff()
+        tocar("Renda")
+        naoMostra(sempre)
+        tocar("Gasto")
+        // Só a caixa marcada não é trabalho perdido.
+        rolarETocar(sempre)
+        tela.onNodeWithText(sempre).assertIsOn()
+        tocar("Cancelar")
+        tela.runOnIdle { assertEquals(1, saiu) }
+        tocar("R$\u00A00,00")
+        preencherGasto()
+        tocar("Salvar")
+        tela.runOnIdle { assertEquals(listOf<Boolean?>(true), escolhas) }
+    }
+
+    @Test
+    fun aoEditarMexerSoNaCaixaContaComoMudanca() {
+        abrir(editando = lanche, jaEscolhido = true)
+        tela.onNodeWithText(sempre).performScrollTo().assertIsOn().performClick()
+        tocar("Cancelar")
+        mostra("Sair sem salvar as mudanças?")
+        tocar("Continuar editando")
+        tocar("Salvar")
+        tela.runOnIdle {
+            assertEquals(listOf(lanche), salvas)
+            assertEquals(listOf<Boolean?>(false), escolhas)
+        }
+    }
+
+    @Test
+    fun aoRepetirACaixaVemMarcadaESairNaoPergunta() {
+        abrir(repetindo = lanche, jaEscolhido = true)
+        tela.onNodeWithText(sempre).performScrollTo().assertIsOn().performClick()
+        tocar("Cancelar")
+        tela.runOnIdle { assertEquals(1, saiu) }
     }
 
     @Test
@@ -148,6 +198,69 @@ class TelaAnotarTest {
         tela.onNodeWithText("Banco B").assertExists()
         tela.onNodeWithText("Salvar").assertIsDisplayed().performClick()
         tela.runOnIdle { assertEquals(listOf(lanche.copy(id = 0, dia = hoje)), salvas) }
+    }
+
+    @Test
+    fun repetirMostraONomeEACategoriaSemDeixarMudar() {
+        abrir(repetindo = lanche)
+        listOf("Repetir gasto", "Lanche", "Casa").forEach(::mostra)
+        listOf("Anotar", "Gasto", "Renda", "Guardar", "Mais").forEach(::naoMostra)
+        tela.onNodeWithContentDescription("O que foi? (opcional)").assertDoesNotExist()
+        rolarETocar("Necessidade")
+        trocar("a conta")
+        tocar("Banco A")
+        trocar("o dia")
+        tocar("Ontem")
+        tocar("Salvar")
+        tela.runOnIdle {
+            val salva = lanche.copy(
+                id = 0, dia = hoje.minusDays(1), contaId = 1, necessidadeOuDesejo = NecessidadeOuDesejo.Necessidade
+            )
+            assertEquals(listOf(salva), salvas)
+        }
+    }
+
+    @Test
+    fun corrigirPelaLinhaDoNomeSoPerguntaSeAlgoMudou() {
+        abrir(repetindo = lanche)
+        tocar("Lanche")
+        tela.runOnIdle { assertEquals(1, corrigiu) }
+        rolarETocar("Necessidade")
+        tocar("Lanche")
+        tocar("Continuar anotando")
+        tela.runOnIdle { assertEquals(1, corrigiu) }
+        tocar("Lanche")
+        tocar("Descartar")
+        tela.runOnIdle {
+            assertEquals(2, corrigiu)
+            assertEquals(0, saiu)
+            assertEquals(emptyList<Anotacao>(), salvas)
+        }
+    }
+
+    @Test
+    fun soAvisaQualAnotacaoCorrigeQuandoVemDeRepetir() {
+        abrir(editando = lanche, corrigindo = true)
+        mostra("Você está corrigindo a anotação de ontem, não criando uma nova.")
+    }
+
+    @Test
+    fun editarPelaListaNaoMostraOAviso() {
+        abrir(editando = lanche)
+        naoMostra("Você está corrigindo a anotação de ontem, não criando uma nova.")
+    }
+
+    @Test
+    fun repetirSemDescricaoMostraACategoriaUmaVezEOkSoFechaOTeclado() {
+        abrir(repetindo = lanche.copy(descricao = null))
+        mostra("Casa")
+        tocar("R$\u00A010,00")
+        tocar("5")
+        tocar("OK")
+        naoMostra("OK")
+        mostra("R$\u00A0100,05")
+        tocar("Salvar")
+        tela.runOnIdle { assertEquals(listOf(lanche.copy(id = 0, dia = hoje, descricao = null, valor = 10_005)), salvas) }
     }
 
     @Test

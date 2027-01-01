@@ -36,14 +36,19 @@ abstract class AnotoDao {
     /** Todas, fora as agendadas. No SQLite, um limite negativo é o mesmo que não ter limite. */
     fun jaAconteceram(hoje: LocalDate) = ultimasAnotacoes(-1, hoje)
 
-    /** Os gastos de um dia até outro, na ordem de "Últimas anotações". */
+    /** Os gastos de um dia até outro e, de qualquer dia, os que podem ter sido escolhidos. Os de dia maior vêm primeiro. */
     @Query(
         """
         SELECT a.*, c.nome AS categoria FROM anotacoes a JOIN categorias c ON c.id = a.categoriaId
-        WHERE a.tipo = 'Gasto' AND a.dia BETWEEN :de AND :ate ORDER BY a.dia DESC, a.id DESC
+        WHERE a.tipo = 'Gasto'
+            AND (a.dia BETWEEN :de AND :ate OR a.categoriaId IN (SELECT categoriaId FROM gastos_escolhidos))
+        ORDER BY a.dia DESC, a.id DESC
         """
     )
-    abstract fun gastosEntre(de: LocalDate, ate: LocalDate): Flow<List<AnotacaoNaLista>>
+    abstract fun gastosParaRepetir(de: LocalDate, ate: LocalDate): Flow<List<AnotacaoNaLista>>
+
+    @Query("SELECT e.*, c.nome AS categoria FROM gastos_escolhidos e JOIN categorias c ON c.id = e.categoriaId")
+    abstract fun escolhidos(): Flow<List<EscolhidoNaLista>>
 
     /** As de dias que ainda não chegaram, da mais próxima para a mais distante (decisão 074). */
     @Query(
@@ -108,6 +113,40 @@ abstract class AnotoDao {
         gravar(anotacao.copy(descricao = anotacao.descricao?.trim()?.ifEmpty { null }))
     }
 
+    /**
+     * Salva e, conforme a caixa "Sempre mostrar em Repetir com um toque", põe o gasto na lista ou tira (decisão 120).
+     * Com [sempreRepetir] `null`, a lista não muda. [aberta] é a que preencheu a tela, onde a caixa veio marcada.
+     * Com [mudarAlfinete], um nome ou uma categoria corrigidos levam a escolha junto, em vez de ficar nos dois (128).
+     */
+    @Transaction
+    open suspend fun salvar(anotacao: Anotacao, sempreRepetir: Boolean?, aberta: Anotacao?, mudarAlfinete: Boolean = false) {
+        salvar(anotacao)
+        if (sempreRepetir == null) return
+        require(anotacao.tipo == Tipo.Gasto) { "Só gasto entra em Repetir com um toque" }
+        if (sempreRepetir) {
+            if (mudarAlfinete && aberta != null && gastoDe(aberta) != gastoDe(anotacao)) tirarDaLista(aberta)
+            if (!foiEscolhido(anotacao)) {
+                escolher(listOf(GastoEscolhido(anotacao.categoriaId, anotacao.descricao?.trim().orEmpty())))
+            }
+        } else {
+            listOfNotNull(anotacao, aberta).forEach { tirarDaLista(it) }
+        }
+    }
+
+    private suspend fun tirarDaLista(anotacao: Anotacao) {
+        val gasto = gastoDe(anotacao)
+        escolhidosAgora().filter { it.gasto == gasto }.forEach { tirar(it.escolhido) }
+    }
+
+    suspend fun foiEscolhido(anotacao: Anotacao) =
+        anotacao.tipo == Tipo.Gasto && gastoDe(anotacao).let { gasto -> escolhidosAgora().any { it.gasto == gasto } }
+
+    private suspend fun gastoDe(anotacao: Anotacao) =
+        GastoIgual(anotacao.categoriaId, anotacao.descricao, nomeDaCategoria(anotacao.categoriaId))
+
+    @Query("SELECT e.*, c.nome AS categoria FROM gastos_escolhidos e JOIN categorias c ON c.id = e.categoriaId")
+    abstract suspend fun escolhidosAgora(): List<EscolhidoNaLista>
+
     @Delete
     abstract suspend fun apagar(anotacao: Anotacao)
 
@@ -126,11 +165,30 @@ abstract class AnotoDao {
         require(mudadas == 1) { "A conta não tem essa parte" }
     }
 
-    /** Volta uma anotação ou um valor inicial para como era antes. */
-    suspend fun devolver(registro: Registro) = when (registro) {
-        is Anotacao -> salvar(registro)
-        is Comeco -> corrigir(registro)
+    /** Volta uma anotação ou um valor inicial para como era antes e, se houver [escolhidos], a lista de Repetir também. */
+    @Transaction
+    open suspend fun devolver(registro: Registro, escolhidos: List<GastoEscolhido>? = null) {
+        when (registro) {
+            is Anotacao -> salvar(registro)
+            is Comeco -> corrigir(registro)
+        }
+        if (escolhidos != null) {
+            tirarTodos()
+            escolher(escolhidos)
+        }
     }
+
+    @Insert
+    protected abstract suspend fun escolher(gastos: List<GastoEscolhido>)
+
+    @Delete
+    protected abstract suspend fun tirar(gasto: GastoEscolhido)
+
+    @Query("DELETE FROM gastos_escolhidos")
+    protected abstract suspend fun tirarTodos()
+
+    @Query("SELECT nome FROM categorias WHERE id = :id")
+    protected abstract suspend fun nomeDaCategoria(id: Long): String
 
     @Query("UPDATE contas SET inicialParaGastar = :valor WHERE id = :id AND inicialParaGastar IS NOT NULL")
     protected abstract suspend fun mudarInicialParaGastar(id: Long, valor: Long): Int

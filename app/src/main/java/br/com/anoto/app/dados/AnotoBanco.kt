@@ -11,9 +11,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import java.time.LocalDate
 
 @Database(
-    entities = [Conta::class, Categoria::class, Anotacao::class, Configuracao::class],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)]
+    entities = [Conta::class, Categoria::class, Anotacao::class, Configuracao::class, GastoEscolhido::class],
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)]
 )
 @TypeConverters(Conversores::class)
 abstract class AnotoBanco : RoomDatabase() {

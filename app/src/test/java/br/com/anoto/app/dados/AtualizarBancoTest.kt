@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -19,9 +20,9 @@ class AtualizarBancoTest {
     private val contexto = ApplicationProvider.getApplicationContext<Context>()
     private val dia = LocalDate.of(2027, 1, 2)
 
-    /** Monta o banco como a versão 1 do app deixava, a partir do desenho guardado em `schemas`. */
-    private fun criarVersao1() {
-        val desenho = JSONObject(File("schemas/br.com.anoto.app.dados.AnotoBanco/1.json").readText())
+    /** Monta o banco como uma versão antiga do app deixava, a partir do desenho guardado em `schemas`. */
+    private fun criarVersao(versao: Int) {
+        val desenho = JSONObject(File("schemas/br.com.anoto.app.dados.AnotoBanco/$versao.json").readText())
             .getJSONObject("database")
         val arquivo = contexto.getDatabasePath("anoto.db").apply { parentFile?.mkdirs() }
         SQLiteDatabase.openOrCreateDatabase(arquivo, null).use { banco ->
@@ -42,13 +43,18 @@ class AtualizarBancoTest {
                 "INSERT INTO anotacoes (id, tipo, valor, categoriaId, contaId, dia, descricao, necessidadeOuDesejo) " +
                     "VALUES (7, 'Gasto', 1000, 1, 1, ${dia.toEpochDay()}, 'Cinema', 'Desejo')"
             )
-            banco.version = 1
+            banco.version = versao
         }
     }
 
     @Test
-    fun daVersao1ParaA2MantemTudo() = runBlocking {
-        criarVersao1()
+    fun daVersao1ParaAAtualMantemTudo() = mantemTudo(1)
+
+    @Test
+    fun daVersao2ParaAAtualMantemTudo() = mantemTudo(2)
+
+    private fun mantemTudo(versao: Int) = runBlocking {
+        criarVersao(versao)
         val banco = AnotoBanco.abrir(contexto)
         val dao = banco.dao()
         assertEquals(
@@ -59,6 +65,12 @@ class AtualizarBancoTest {
         assertEquals(14_000L, conta.saldo.paraGastar)
         assertEquals(20_000L, conta.saldo.guardado)
         assertEquals(dia, dao.configuracao().first()!!.comecouEm)
+        assertEquals(listOf(Categoria(1, "Lazer", Tipo.Gasto, 0)), dao.categorias(Tipo.Gasto).first())
+        // A lista de gastos escolhidos começa vazia e já funciona.
+        assertEquals(emptyList<EscolhidoNaLista>(), dao.escolhidosAgora())
+        val cinema = dao.anotacao(7)!!
+        dao.salvar(cinema, sempreRepetir = true, aberta = cinema)
+        assertTrue(dao.foiEscolhido(cinema))
         banco.close()
     }
 }

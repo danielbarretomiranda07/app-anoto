@@ -96,11 +96,13 @@ private val CantoRedondo = RoundedCornerShape(22.dp)
 
 fun corDoTipo(tipo: Tipo) = if (tipo == Tipo.Gasto) Cores.Gastar else Cores.Receber
 
-private enum class Painel { Categorias, Contas, Dias, Calendario, Descartar, Apagar, ExplicaAntes, ExplicaAgendada, ExplicaNecessidade }
+private enum class Painel { Categorias, Contas, Dias, Calendario, Descartar, DescartarParaCorrigir, Apagar, ExplicaAntes, ExplicaAgendada, ExplicaNecessidade }
 
 /**
- * Responde "O que entrou ou saiu agora?" (decisões 019, 033, 038, 041, 042, 046, 053, 058, 064, 068, 069, 078, 081, 086, 088, 090 e 091).
- * Com [editando], abre preenchida e com a opção Apagar. Com [repetindo], é uma nova já preenchida (014, 035 e 118).
+ * Responde "O que entrou ou saiu agora?" (decisões 019, 033, 038, 041, 042, 046, 053, 058, 064, 068, 069, 078, 081, 086, 088, 090, 091 e 120).
+ * Com [editando], abre preenchida e com a opção Apagar. Com [repetindo], é uma nova já preenchida (014, 035 e 118), em que o nome, a
+ * categoria e o tipo ficam parados (127), e [aoCorrigir] abre a edição dela. [corrigindo] avisa que veio de lá (128).
+ * Com [jaEscolhido], a caixa de Repetir com um toque vem marcada. [gravar] recebe o que fazer com ela.
  */
 @Composable
 fun TelaAnotar(
@@ -110,11 +112,14 @@ fun TelaAnotar(
     configuracao: Configuracao,
     hoje: LocalDate,
     salvamento: Salvamento,
-    gravar: suspend (Anotacao) -> Unit,
+    gravar: suspend (Anotacao, Boolean?) -> Unit,
     aoSair: () -> Unit,
     aoSalvar: (Anotacao) -> Unit,
     editando: Anotacao? = null,
     repetindo: Anotacao? = null,
+    jaEscolhido: Boolean = false,
+    aoCorrigir: () -> Unit = {},
+    corrigindo: Boolean = false,
     apagar: suspend (Anotacao) -> Unit = {},
     aoApagar: () -> Unit = {}
 ) {
@@ -122,8 +127,8 @@ fun TelaAnotar(
     var estado by rememberSaveable {
         mutableStateOf(
             when {
-                editando != null -> digitada(editando, configuracao)
-                repetindo != null -> repetida(repetindo, configuracao)
+                editando != null -> digitada(editando, configuracao, jaEscolhido)
+                repetindo != null -> repetida(repetindo, configuracao, jaEscolhido)
                 else -> AnotacaoDigitada(tipoInicial)
             }
         )
@@ -157,7 +162,7 @@ fun TelaAnotar(
     }
     fun sair() {
         val perdeAlgo = when {
-            editando != null -> estado.mudou(editando, configuracao)
+            editando != null -> estado.mudou(editando, configuracao, jaEscolhido)
             repetindo != null -> estado.mudouOQueRepetiu(repetindo)
             else -> estado.temAlgoPreenchido
         }
@@ -167,14 +172,27 @@ fun TelaAnotar(
             else -> sairSemPerguntar()
         }
     }
+    fun corrigir() {
+        when {
+            salvamento.ocupado || repetindo == null -> Unit
+            estado.mudouOQueRepetiu(repetindo) -> abrir(Painel.DescartarParaCorrigir)
+            else -> {
+                salvamento.limpar()
+                aoCorrigir()
+            }
+        }
+    }
     fun tentarSalvar() {
         foco.clearFocus()
         when {
             salvamento.ocupado -> Unit
             !estado.pronta(configuracao) -> mudar(estado.mostrarOQueFalta())
             // Nada mudou: não há o que salvar nem desfazer.
-            editando != null && !estado.mudou(editando, configuracao) -> sairSemPerguntar()
-            else -> salvamento.salvar(estado.paraAnotacao(configuracao, hoje).copy(id = editando?.id ?: 0), gravar)
+            editando != null && !estado.mudou(editando, configuracao, jaEscolhido) -> sairSemPerguntar()
+            else -> {
+                val escolha = estado.escolhaParaRepetir(jaEscolhido)
+                salvamento.salvar(estado.paraAnotacao(configuracao, hoje).copy(id = editando?.id ?: 0)) { gravar(it, escolha) }
+            }
         }
     }
 
@@ -196,7 +214,9 @@ fun TelaAnotar(
         aoAbrir = ::abrir,
         aoSair = ::sair,
         aoSalvar = ::tentarSalvar,
-        aoApagar = { if (!salvamento.ocupado) abrir(Painel.Apagar) }.takeIf { editando != null }
+        aoApagar = { if (!salvamento.ocupado) abrir(Painel.Apagar) }.takeIf { editando != null },
+        aoCorrigir = ::corrigir.takeIf { repetindo != null },
+        avisoNoAlto = if (corrigindo && editando != null) avisoDeCorrecao(editando.dia, hoje) else null
     )
 
     val fechar = { painel = null }
@@ -230,6 +250,13 @@ fun TelaAnotar(
             ) else Pergunta(
                 R.string.sair_sem_salvar_pergunta, R.string.continuar_editando, R.string.sair_sem_salvar, fechar, ::sairSemPerguntar
             )
+        Painel.DescartarParaCorrigir -> Pergunta(
+            R.string.descartar_pergunta, R.string.continuar_anotando, R.string.descartar, fechar
+        ) {
+            fechar()
+            salvamento.limpar()
+            aoCorrigir()
+        }
         Painel.Apagar -> Pergunta(R.string.apagar_pergunta, R.string.continuar_editando, R.string.apagar, fechar) {
             fechar()
             editando?.let { salvamento.apagar(it, apagar) }
@@ -256,8 +283,12 @@ private fun Conteudo(
     aoSair: () -> Unit,
     aoSalvar: () -> Unit,
     /** `null` em uma anotação nova. */
-    aoApagar: (() -> Unit)?
+    aoApagar: (() -> Unit)?,
+    /** Só existe em Repetir com um toque. */
+    aoCorrigir: (() -> Unit)?,
+    avisoNoAlto: String?
 ) {
+    val repetindo = aoCorrigir != null
     val foco = LocalFocusManager.current
     val aviso = rememberAviso()
     val emBreve = aviso.emBreve()
@@ -327,7 +358,7 @@ private fun Conteudo(
             aoApagar = { aoMudar(estado.apagarNumero()) },
             // A descrição recebe o foco e fecha este teclado (decisão 091).
             aoConfirmar = {
-                if (estado.descricao.isBlank()) irParaDescricao.requestFocus() else tecladoAberto = false
+                if (!repetindo && estado.descricao.isBlank()) irParaDescricao.requestFocus() else tecladoAberto = false
             },
             aoFechar = { tecladoAberto = false }
         )
@@ -337,7 +368,20 @@ private fun Conteudo(
         val tecladoFixo = cabeTecladoFixo()
         Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column {
-                Cabecalho(aoSair, aoApagar)
+                val titulo = when {
+                    repetindo -> R.string.repetir_gasto
+                    aoApagar != null -> R.string.editar_anotacao
+                    else -> R.string.anotar
+                }
+                Cabecalho(titulo, aoSair, aoApagar)
+                if (avisoNoAlto != null) {
+                    Text(
+                        text = avisoNoAlto,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                        color = Cores.TextoSuave,
+                        fontSize = 14.sp
+                    )
+                }
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -345,23 +389,31 @@ private fun Conteudo(
                         .padding(horizontal = 20.dp, vertical = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
-                    Bandeja {
-                        Opcao(R.string.gasto, estado.tipo == Tipo.Gasto, Cores.Gastar) {
-                            aoMudar(estado.trocarTipo(Tipo.Gasto))
+                    if (aoCorrigir != null) {
+                        OQueRepete(estado, categorias, aoCorrigir)
+                    } else {
+                        Bandeja {
+                            Opcao(R.string.gasto, estado.tipo == Tipo.Gasto, Cores.Gastar) {
+                                aoMudar(estado.trocarTipo(Tipo.Gasto))
+                            }
+                            Opcao(R.string.renda, estado.tipo == Tipo.Renda, Cores.Receber) {
+                                aoMudar(estado.trocarTipo(Tipo.Renda))
+                            }
+                            OpcaoEmBreve(R.string.guardar, emBreve)
                         }
-                        Opcao(R.string.renda, estado.tipo == Tipo.Renda, Cores.Receber) {
-                            aoMudar(estado.trocarTipo(Tipo.Renda))
-                        }
-                        OpcaoEmBreve(R.string.guardar, emBreve)
                     }
                     Valor(estado, Modifier.bringIntoViewRequester(verValor), abrirTeclado.takeUnless { mostrarTeclado })
                     if (!tecladoFixo && mostrarTeclado) teclado()
-                    Descricao(estado.descricao, Modifier.focusRequester(irParaDescricao), aoEscrever) { aoMudar(estado.copy(descricao = it)) }
-                    ComErro(
-                        erro = R.string.escolha_categoria.takeIf { estado.mostrarErros && estado.faltaCategoria },
-                        modifier = Modifier.bringIntoViewRequester(verCategoria)
-                    ) { falta ->
-                        Categorias(estado, categorias, falta, aoMudar) { aoAbrir(Painel.Categorias) }
+                    if (!repetindo) {
+                        Descricao(estado.descricao, Modifier.focusRequester(irParaDescricao), aoEscrever) {
+                            aoMudar(estado.copy(descricao = it))
+                        }
+                        ComErro(
+                            erro = R.string.escolha_categoria.takeIf { estado.mostrarErros && estado.faltaCategoria },
+                            modifier = Modifier.bringIntoViewRequester(verCategoria)
+                        ) { falta ->
+                            Categorias(estado, categorias, falta, aoMudar) { aoAbrir(Painel.Categorias) }
+                        }
                     }
                     if (estado.tipo == Tipo.Gasto) {
                         ComErro(
@@ -418,6 +470,9 @@ private fun Conteudo(
                             }
                         }
                     }
+                    if (estado.tipo == Tipo.Gasto) {
+                        Caixa(R.string.sempre_repetir, estado.sempreRepetir) { aoMudar(estado.copy(sempreRepetir = it)) }
+                    }
                 }
                 Column(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
@@ -443,14 +498,14 @@ private fun Conteudo(
 }
 
 @Composable
-private fun Cabecalho(aoSair: () -> Unit, aoApagar: (() -> Unit)?) {
+private fun Cabecalho(@StringRes titulo: Int, aoSair: () -> Unit, aoApagar: (() -> Unit)?) {
     Row(
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = stringResource(if (aoApagar == null) R.string.anotar else R.string.editar_anotacao),
+            text = stringResource(titulo),
             modifier = Modifier.weight(1f).semantics { heading() },
             // Diminui um pouco em celular estreito, para caber ao lado dos botões.
             autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 20.sp),
@@ -459,6 +514,31 @@ private fun Cabecalho(aoSair: () -> Unit, aoApagar: (() -> Unit)?) {
         )
         if (aoApagar != null) BotaoDoAlto(R.string.apagar, aoApagar)
         BotaoDoAlto(R.string.cancelar, aoSair)
+    }
+}
+
+/** O nome e a categoria não mudam aqui (decisão 127). Tocar abre a última anotação do gasto, para corrigir (128). */
+@Composable
+private fun OQueRepete(estado: AnotacaoDigitada, categorias: List<Categoria>, aoCorrigir: () -> Unit) {
+    val categoria = categorias.firstOrNull { it.id == estado.categoriaId }?.nome.orEmpty()
+    val descricao = stringResource(R.string.corrigir_anotacao)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(CantoDaBandeja)
+            .background(Cores.Fundo)
+            .border(1.dp, Cores.Borda, CantoDaBandeja)
+            .clickable(onClickLabel = descricao, role = Role.Button, onClick = aoCorrigir)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(estado.descricao.ifBlank { categoria }, fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold)
+            if (estado.descricao.isNotBlank()) Text(categoria, color = Cores.TextoSuave, fontSize = 15.sp)
+        }
+        PalavraDaLinha(R.string.corrigir, Modifier.semantics { contentDescription = descricao })
     }
 }
 
@@ -949,7 +1029,7 @@ private fun TelaAnotarPreview() {
             configuracao = Configuracao(contaDeGastosId = 1, contaDeRendasId = 1, comecouEm = hoje.minusDays(9)),
             hoje = hoje,
             salvamento = remember { Salvamento() },
-            gravar = {},
+            gravar = { _, _ -> },
             aoSair = {},
             aoSalvar = {}
         )

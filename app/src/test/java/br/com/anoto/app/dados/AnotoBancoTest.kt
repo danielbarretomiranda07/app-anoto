@@ -65,6 +65,95 @@ class AnotoBancoTest {
         assertTrue("Deveria recusar, mas veio $erro", erro is IllegalArgumentException)
     }
 
+    private suspend fun escolhidos() = dao.escolhidosAgora().map { it.escolhido.descricao }
+
+    @Test
+    fun escolherETirarValeParaOGastoInteiro() = runBlocking {
+        comecar()
+        val agua = gasto(500).copy(id = 1, descricao = " Água ")
+        dao.salvar(agua, sempreRepetir = true, aberta = null)
+        assertEquals(listOf("Água"), escolhidos())
+        val outra = gasto(700).copy(id = 2, descricao = "agua")
+        assertTrue(dao.foiEscolhido(outra))
+        // De novo não repete, e salvar sem mexer na caixa não tira.
+        dao.salvar(outra, sempreRepetir = true, aberta = null)
+        dao.salvar(outra, sempreRepetir = null, aberta = outra)
+        assertEquals(listOf("Água"), escolhidos())
+        // Mudar o nome e desmarcar tira o gasto que estava marcado.
+        dao.salvar(outra.copy(descricao = "Suco"), sempreRepetir = false, aberta = outra)
+        assertEquals(emptyList<String>(), escolhidos())
+    }
+
+    @Test
+    fun semDescricaoValeONomeDaCategoriaAoEscolher() = runBlocking {
+        comecar()
+        dao.salvar(gasto(500), sempreRepetir = true, aberta = null)
+        assertEquals(listOf(""), escolhidos())
+        assertTrue(dao.foiEscolhido(gasto(500).copy(descricao = "alimentacao")))
+    }
+
+    @Test
+    fun apagarNaoPerdeAEscolhaEDesfazerAEdicaoVoltaALista() = runBlocking {
+        comecar()
+        val lanche = gasto(500).copy(id = 1, descricao = "Lanche")
+        dao.salvar(lanche, sempreRepetir = true, aberta = null)
+        val antes = dao.escolhidosAgora().map { it.escolhido }
+        dao.apagar(lanche)
+        assertEquals(listOf("Lanche"), escolhidos())
+        dao.devolver(lanche)
+        assertEquals(listOf("Lanche"), escolhidos())
+        dao.salvar(lanche.copy(descricao = "Jantar"), sempreRepetir = true, aberta = lanche)
+        assertEquals(setOf("Lanche", "Jantar"), escolhidos().toSet())
+        dao.devolver(lanche, antes)
+        assertEquals(listOf("Lanche"), escolhidos())
+        assertEquals("Lanche", dao.anotacao(1)!!.descricao)
+        // Renda não entra, e nada fica salvo pela metade.
+        val salario = renda(500).copy(id = 9)
+        recusa { dao.salvar(salario, sempreRepetir = true, aberta = null) }
+        assertNull(dao.anotacao(9))
+    }
+
+    @Test
+    fun corrigirPorRepetirLevaOAlfineteParaONomeNovo() = runBlocking {
+        comecar()
+        val errado = gasto(500).copy(id = 1, descricao = "Pasagem")
+        dao.salvar(errado.copy(id = 2))
+        dao.salvar(errado, sempreRepetir = true, aberta = null)
+        // Só o acento ou a maiúscula: é o mesmo gasto, e nada muda.
+        dao.salvar(errado.copy(descricao = "PASÁGEM"), sempreRepetir = true, aberta = errado, mudarAlfinete = true)
+        assertEquals(listOf("Pasagem"), escolhidos())
+        dao.salvar(errado.copy(descricao = "Passagem"), sempreRepetir = true, aberta = errado, mudarAlfinete = true)
+        assertEquals(listOf("Passagem"), escolhidos())
+        // O nome novo já era escolhido: fica um só.
+        val outro = errado.copy(id = 2)
+        dao.salvar(outro, sempreRepetir = true, aberta = outro)
+        dao.salvar(outro.copy(descricao = "passagem"), sempreRepetir = true, aberta = outro, mudarAlfinete = true)
+        assertEquals(listOf("Passagem"), escolhidos())
+    }
+
+    @Test
+    fun escolhidoAntigoContinuaNaConsultaDeRepetir() = runBlocking {
+        comecar()
+        val antigo = gasto(500, inicio).copy(id = 1, descricao = "Revisão")
+        dao.salvar(antigo)
+        val muitoDepois = inicio.plusDays(90)
+        suspend fun nomes() = dao.gastosParaRepetir(muitoDepois.minusDays(29), muitoDepois).first().map { it.nome }
+        assertEquals(emptyList<String>(), nomes())
+        dao.salvar(antigo, sempreRepetir = true, aberta = antigo)
+        assertEquals(listOf("Revisão"), nomes())
+    }
+
+    @Test
+    fun agendadoSoEntraNaConsultaDeRepetirSeForEscolhido() = runBlocking {
+        comecar()
+        val agendado = gasto(500, hoje.plusDays(20)).copy(id = 1, descricao = "Internet")
+        dao.salvar(agendado)
+        suspend fun nomes() = dao.gastosParaRepetir(hoje.minusDays(29), hoje).first().map { it.nome }
+        assertEquals(emptyList<String>(), nomes())
+        dao.salvar(agendado, sempreRepetir = true, aberta = agendado)
+        assertEquals(listOf("Internet"), nomes())
+    }
+
     @Test
     fun categoriasProntasVemNaOrdemENaoSeRepetem() = runBlocking {
         dao.categorias(Tipo.Gasto).first()
@@ -111,7 +200,7 @@ class AnotoBancoTest {
         comecar()
         listOf(0L, 1, 1, 2, 3).forEachIndexed { i, dias -> salvar(gasto(i + 1L, inicio.plusDays(dias))) }
         salvar(renda(900).copy(dia = inicio.plusDays(1)))
-        val achados = dao.gastosEntre(inicio.plusDays(1), inicio.plusDays(2)).first()
+        val achados = dao.gastosParaRepetir(inicio.plusDays(1), inicio.plusDays(2)).first()
         assertEquals(listOf(4L, 3L, 2L), achados.map { it.anotacao.valor })
         assertEquals("Alimentação", achados.first().nome)
     }
