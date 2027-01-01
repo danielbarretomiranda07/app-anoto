@@ -24,9 +24,9 @@ class RepetirTest {
     }
 
     @Test
-    fun ateTresPrimeiroOsMaisAnotadosENoEmpateOMaisRecente() {
+    fun todosOsRepetidosPrimeiroOsMaisAnotadosENoEmpateOMaisRecente() {
         assertEquals(
-            listOf("C", "A", "B"),
+            listOf("C", "A", "B", "D"),
             nomes(*listOf("A", "B", "C", "D", "D", "B", "A", "C", "C").map { anotacao(it) }.toTypedArray())
         )
     }
@@ -38,9 +38,11 @@ class RepetirTest {
     }
 
     @Test
-    fun oNomeIgnoraMaiusculasEEspacosMasNaoAcentos() {
+    fun oNomeIgnoraMaiusculasEspacosEAcentos() {
         assertEquals(listOf("ÁGUA "), nomes(anotacao("ÁGUA "), anotacao("água")))
-        assertEquals(emptyList<String>(), nomes(anotacao("Água"), anotacao("Agua")))
+        // Vale o jeito como foi escrito da última vez.
+        assertEquals(listOf("Agua"), nomes(anotacao("Agua"), anotacao("Água")))
+        assertEquals(listOf("Pão de açúcar"), nomes(anotacao("Pão de açúcar"), anotacao("pao de acucar")))
         // Sem descrição, vale o nome da categoria.
         assertEquals(listOf("Alimentação"), nomes(anotacao(null), anotacao("alimentação")))
     }

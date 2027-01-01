@@ -81,11 +81,12 @@ import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 
 private const val AGENDADAS_VISIVEIS = 3
+private val MargemDaTela = 20.dp
 private const val TEMPO_DO_DESFAZER = 5_000L
 private const val PASSO_DO_DESFAZER = 100L
 
 /**
- * Responde "Quanto posso gastar?" (decisões 003, 016, 017, 026, 035, 039, 061, 063, 066 e 118).
+ * Responde "Quanto posso gastar?" (decisões 003, 016, 017, 026, 035, 039, 061, 063, 066, 118 e 119).
  * [anotado] confirma o que acabou de ser salvo (069), e [mudanca], o que foi editado ou apagado (029, 079 e 080).
  */
 @Composable
@@ -121,11 +122,11 @@ fun TelaInicio(
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 Topo(livre, cores, hoje, emBreve, Modifier.fillMaxWidth().background(cores.fundo).then(lados))
                 Column(
-                    modifier = lados.padding(horizontal = 20.dp, vertical = 16.dp),
+                    modifier = lados.padding(horizontal = MargemDaTela, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     BotoesDeAnotar(aoAnotar)
-                    if (repetir.isNotEmpty()) RepetirComUmToque(repetir, aoRepetir)
+                    if (repetir.isNotEmpty()) RepetirComUmToque(repetir, MargemDaTela, aoRepetir)
                     UltimasAnotacoes(ultimas, livre, hoje, { aoVerTodas(Secao.JaAconteceram) }, aoEditar)
                     if (agendadas.isNotEmpty()) Agendadas(agendadas, hoje, { aoVerTodas(Secao.Agendadas) }, aoEditar)
                     Guardado(totalGuardado(contas))

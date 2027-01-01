@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -16,6 +17,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -33,6 +36,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -198,10 +202,10 @@ class TelaInicioTest {
 
     @Test
     fun repetirFicaLadoALadoComAMesmaAltura() {
-        repetir = listOf(gasto("Lanche da tarde no parque", 1_000), gasto("Passagem", 500), gasto("Alimentação", 123_456))
+        repetir = listOf(gasto("Lanche da tarde no parque da cidade", 1_000), gasto("Passagem", 500))
         abrir(SaldoDaConta(17_000))
         mostra("Repetir com um toque")
-        val lugares = listOf("Lanche da tarde no parque", "Passagem", "Alimentação").map(::lugar)
+        val lugares = listOf("Lanche da tarde no parque da cidade", "Passagem").map(::lugar)
         assertEquals(1, lugares.map { it.top }.distinct().size)
         assertEquals(1, lugares.map { it.bottom }.distinct().size)
         assertTrue(lugar("Gastei").bottom <= lugares[0].top && lugares[0].bottom <= lugar("Últimas anotações").top)
@@ -211,25 +215,47 @@ class TelaInicioTest {
 
     @Test
     @Config(qualifiers = "w360dp-h700dp-xhdpi")
-    fun emCelularEstreitoAsCategoriasProntasCabemLadoALado() {
-        repetir = listOf(gasto("Alimentação", 12_345), gasto("Transporte", 500), gasto("Financeiro", 1_000))
+    fun comTresOuMaisOTerceiroApareceMeioEDaParaDeslizar() {
+        val nomes = listOf("Alimentação", "Transporte", "Financeiro", "Lanche", "Passagem")
+        repetir = nomes.map { gasto(it, 12_345) }
         abrir(SaldoDaConta(17_000))
-        assertEquals(1, listOf("Alimentação", "Transporte", "Financeiro").map { lugar(it).top }.distinct().size)
+        val lugares = nomes.map(::lugar)
+        assertEquals(1, lugares.map { it.top to it.bottom }.distinct().size)
+        assertEquals(1, lugares.map { (it.right - it.left).value.roundToInt() }.distinct().size)
+        // A borda da tela, em 360 dp, corta o terceiro no meio.
+        assertEquals(360f, ((lugares[2].left + lugares[2].right) / 2).value, 1f)
+
+        tela.onNodeWithText("Passagem").assertIsNotDisplayed()
+        tela.onNodeWithText("Transporte").performTouchInput { swipeLeft(startX = right, endX = right - 2_000f) }
+        // No fim, sobra a mesma margem do resto da tela.
+        assertEquals(340f, lugar("Passagem").right.value, 1f)
+        tela.onNodeWithText("Passagem").assertIsDisplayed().performClick()
+        assertEquals(listOf(repetir[4].anotacao), repetidos)
+    }
+
+    @Test
+    fun aoDeslizarUmValorGrandeAlargaOsBotoes() {
+        repetir = listOf(gasto("Lanche", 1_000), gasto("Passagem", 500), gasto("Eletrodomésticos importados", 99_999_999_999))
+        abrir(SaldoDaConta(17_000))
+        val lugares = listOf("Lanche", "Passagem", "Eletrodomésticos importados").map(::lugar)
+        assertEquals(1, lugares.map { it.top }.distinct().size)
+        assertTrue((lugares[0].right - lugares[0].left).value >= 137f)
     }
 
     @Test
     fun repetirComPalavraCompridaFicaUmEmbaixoDoOutro() {
-        repetir = listOf(gasto("Lanche", 1_000), gasto("Passagem", 500), gasto("Eletrodomésticos", 1_000))
+        val comprida = "Otorrinolaringologista".repeat(2)
+        repetir = listOf(gasto("Lanche", 1_000), gasto(comprida, 1_000))
         abrir(SaldoDaConta(17_000))
-        assertTrue(lugar("Lanche").bottom <= lugar("Passagem").top)
+        assertTrue(lugar("Lanche").bottom <= lugar(comprida).top)
     }
 
     @Test
+    @Config(fontScale = 1.8f)
     fun repetirComValorGrandeFicaUmEmbaixoDoOutro() {
-        repetir = listOf(gasto("Lanche", 1_000), gasto("Passagem", 500), gasto("Reforma", 99_999_999_999))
+        repetir = listOf(gasto("Lanche", 1_000), gasto("Reforma", 99_999_999_999))
         abrir(SaldoDaConta(17_000))
-        val (lanche, passagem, reforma) = listOf("Lanche", "Passagem", "Reforma").map(::lugar)
-        assertTrue(lanche.bottom <= passagem.top && passagem.bottom <= reforma.top)
+        assertTrue(lugar("Lanche").bottom <= lugar("Reforma").top)
         mostra("R$\u00A0999.999.999,99")
     }
 

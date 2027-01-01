@@ -1,6 +1,6 @@
 # Plano do app Anotô
 
-Atualizado em 31 de dezembro de 2026. O que ainda é sugestão está marcado como proposta.
+Atualizado em 1º de janeiro de 2027. O que ainda é sugestão está marcado como proposta.
 
 [Telas e logo](telas-anoto.html) (baixe e abra no navegador). As versões anteriores ficam em [antigo](antigo/).
 
@@ -40,7 +40,8 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 - **Adicionar conta:** depois do Primeiro uso, é um botão na tela Contas, na 1B.
 - **Acertar saldo:** fica em Contas e no menu lateral. A pessoa informa quanto tem de verdade, e o app registra a diferença: se faltar dinheiro, como "Gastos sem anotação"; se sobrar, como "Renda sem anotação". Esses ajustes não têm categoria nem necessidade ou desejo e aparecem separados na tela Mês.
 - **Volta depois de uma pausa:** a tela aparece sozinha após 7 dias sem anotar, sem depender do menu.
-- **Repetir com um toque:** mostra até 3 gastos: os mais anotados nos últimos 30 dias, com o mesmo nome e a mesma categoria, a partir de 2 vezes. Em caso de empate, vem primeiro o mais recente. Tocar abre Anotar já preenchido com o valor, a categoria, a conta e a necessidade ou desejo da última vez, e com a data de hoje. Nada é salvo até tocar em Salvar. Enquanto não houver nenhum, a seção não aparece no Início.
+- **Repetir com um toque:** no Início, abaixo de "Gastei" e "Recebi", mostra os gastos anotados pelo menos 2 vezes nos últimos 30 dias, com o mesmo nome e a mesma categoria. Vêm primeiro os mais anotados e, em caso de empate, o mais recente. Maiúsculas e acentos não diferenciam o nome. Com 1 ou 2, os botões ocupam a largura da tela; com 3 ou mais, o terceiro aparece pela metade, e dá para deslizar para o lado e ver todos. Tocar abre Anotar já preenchido com o valor, a categoria, a conta e a necessidade ou desejo da última vez, e com a data de hoje. Nada é salvo até tocar em Salvar. Enquanto não houver nenhum, a seção não aparece no Início.
+- **Escolher gastos para Repetir com um toque (ainda não feito; vem antes do pedaço 10):** em Anotar e ao editar, só em Gasto, a caixa "Sempre mostrar em Repetir com um toque", embaixo do dia, põe o gasto na lista já na primeira vez. Os escolhidos vêm primeiro, com os dados da última vez, e ficam até a pessoa desmarcar a caixa, mesmo depois de 30 dias sem anotar. Desmarcar não esconde um gasto que também entra pela regra das 2 vezes.
 - **Avisos do banco:** o app lê a notificação, já lança a transação e pede para confirmar os dados.
 - **Avisos de outros apps:** o Android libera os avisos de todos os apps, então o que não for dos bancos escolhidos é descartado na hora, sem guardar nem registrar em log.
 - **Gastei e Recebi:** no Início, dois botões do mesmo tamanho, lado a lado, abrem Anotar já em Gasto (vermelho) ou em Renda (azul). O Anotar do menu de baixo abre em Gasto.
@@ -51,11 +52,11 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 - **Trocar o tipo em Anotar:** o seletor "Gasto | Renda | Guardar" fica no alto da tela. O tipo escolhido aparece em vermelho ou azul, e o valor acompanha a cor.
 - **Escolhas em Anotar:** em uma anotação nova, a categoria e a necessidade ou desejo não vêm marcadas. Salvar sem escolher não salva nem apaga nada: o app destaca o que falta, com uma frase como "Escolha a categoria". Ao trocar entre Gasto e Renda, cada tipo lembra a categoria e a necessidade ou desejo que estavam marcadas nele, e o resto continua. Editar e Repetir com um toque já vêm preenchidos.
 - **Botão "i" em Anotar:** abre uma explicação curta ao lado de "Muda o valor para gastar?", do aviso de dia futuro e de necessidade ou desejo. Onde der para escolher mais de uma categoria, como no filtro, há um aviso, também com o "i".
-- **Sair de Anotar sem salvar:** em uma anotação nova, "Cancelar" e o voltar do celular fazem o mesmo. Sem nada preenchido, saem direto. Com valor, descrição, categoria ou necessidade ou desejo preenchidos, mesmo que no outro tipo, o app pergunta "Descartar esta anotação?", com "Continuar anotando" e "Descartar". Com uma lista ou o teclado de números aberto, o voltar do celular só fecha a lista ou o teclado.
+- **Sair de Anotar sem salvar:** em uma anotação nova, "Cancelar" e o voltar do celular fazem o mesmo. Sem nada preenchido, saem direto. Com valor, descrição, categoria ou necessidade ou desejo preenchidos, mesmo que no outro tipo, o app pergunta "Descartar esta anotação?", com "Continuar anotando" e "Descartar". Em Repetir com um toque, só pergunta se algum deles mudou em relação ao que veio preenchido. Com uma lista ou o teclado de números aberto, o voltar do celular só fecha a lista ou o teclado.
 - **Sair da edição sem salvar:** se algo mudou, o app pergunta "Sair sem salvar as mudanças?", com "Continuar editando" e "Sair sem salvar", e a anotação continua como estava. Se nada mudou, sai direto. Apagar é só pelo botão "Apagar", que antes pergunta "Apagar esta anotação?", com "Continuar editando" e "Apagar".
 - **Depois de salvar:** o app volta ao Início atualizado e mostra uma mensagem curta, que some sozinha, como "Gasto anotado" ou "Renda anotada". Se o dia não for hoje, a mensagem diz qual é, como "Gasto de ontem anotado" ou "Gasto agendado para 5 de janeiro".
 - **Adicionar categoria:** no fim da lista completa de categorias, em Anotar, aparece em cinza, com "Em breve", até a 1C.
-- **Teclado de números em Anotar:** em uma anotação nova, abre junto com a tela; ao editar, começa fechado. Escrever a descrição também fecha, e ele não volta sozinho. Pode ser fechado na setinha acima dos números ou no voltar do celular. Tocar no valor abre de novo.
+- **Teclado de números em Anotar:** em uma anotação nova, abre junto com a tela; ao editar e em Repetir com um toque, começa fechado. Escrever a descrição também fecha, e ele não volta sozinho. Pode ser fechado na setinha acima dos números ou no voltar do celular. Tocar no valor abre de novo.
 - **Tecla "OK":** fica embaixo, à direita, no teclado de números. Confirma o valor, mas não salva. Em Anotar, leva à descrição, se ela estiver vazia, e "Salvar" fica escondido enquanto um teclado está aberto, o de números ou o do celular.
 - **Teclado de números no Primeiro uso:** é o mesmo de Anotar, com a setinha para fechar. Abre ao tocar em um campo de dinheiro ou pelo "OK" do campo anterior, que leva ao próximo ainda vazio. O botão "Começar" fica escondido enquanto ele está aberto. Vale também para corrigir "Começou com".
 - **Início sem anotações:** a lista mostra "Começou com" e o valor para gastar informado no Primeiro uso, até a primeira anotação que não seja agendada. A linha mostra "Corrigir", e tocar nela abre "Ver todas" já na parte "Começou com", para escolher a conta.
@@ -119,7 +120,6 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 
 ## Regras propostas
 
-- **Detalhes de Repetir com um toque** (decisões 117 e 118): o que conta como gasto igual, o desenho dos botões, o teclado fechado ao abrir e a pergunta ao sair só se algo mudou. A pessoa autorizou programar antes de confirmar.
 - **Restaurar backup:** o app não duplica o que já existe e mostra o que não conseguiu ler, sem apagar nada.
 
 ## Como construir (proposta)
@@ -166,7 +166,8 @@ Um pedaço por vez, cada um testado no celular antes do próximo.
 - [x] Antes do 8: **teclado do app no Primeiro uso** (decisão 083), com a tecla "OK" que leva ao próximo campo (decisões 090 e 091).
 - [x] Antes do 8: **botão "i" com explicação** (decisão 088).
 - [x] 8. **Ver todas**, com o filtro (decisões 098 a 101, 103, 104, 107 a 112), as partes que abrem e fecham (decisões 092, 094, 102, 105 e 106) e a linha "Começou com" (decisões 093 e 095 a 097).
-- [ ] 9. **Repetir com um toque** (decisões 014, 035, 117 e 118). Programado; falta a pessoa testar no celular e confirmar a 117 e a 118.
+- [x] 9. **Repetir com um toque** (decisões 014, 035 e 117 a 119).
+- [ ] Antes do 10: **escolher gastos para Repetir com um toque** (decisões 120 a 122), depois do commit do pedaço 9.
 - [ ] 10. **Conferência final** com o revisor e, depois dele, o testador, antes do último commit da 1A, e com o guardião, antes de começar a 1B.
 
 ## Em aberto
