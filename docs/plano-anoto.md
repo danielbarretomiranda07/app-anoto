@@ -55,7 +55,7 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 - **Trocar o tipo em Anotar:** o seletor "Gasto | Renda | Guardar" fica no alto da tela. O tipo escolhido aparece em vermelho ou azul, e o valor acompanha a cor.
 - **Escolhas em Anotar:** em uma anotação nova, a categoria e a necessidade ou desejo não vêm marcadas. Salvar sem escolher não salva nem apaga nada: o app destaca o que falta, com uma frase como "Escolha a categoria". Ao trocar entre Gasto e Renda, cada tipo lembra a categoria e a necessidade ou desejo que estavam marcadas nele, e o resto continua. Editar e Repetir com um toque já vêm preenchidos.
 - **Botão "i" em Anotar:** abre uma explicação curta ao lado de "Muda o valor para gastar?", do aviso de dia futuro e de necessidade ou desejo. Onde der para escolher mais de uma categoria, como no filtro, há um aviso, também com o "i".
-- **Sair de Anotar sem salvar:** em uma anotação nova, "Cancelar" e o voltar do celular fazem o mesmo. Sem nada preenchido, saem direto. Com valor, descrição, categoria ou necessidade ou desejo preenchidos, mesmo que no outro tipo, o app pergunta "Descartar esta anotação?", com "Continuar anotando" e "Descartar". Em Repetir com um toque, só pergunta se algum deles mudou em relação ao que veio preenchido. Com uma lista ou o teclado de números aberto, o voltar do celular só fecha a lista ou o teclado.
+- **Sair de Anotar sem salvar:** em uma anotação nova, "Cancelar" e o voltar do celular fazem o mesmo. Sem nada preenchido, saem direto. Com valor, descrição, categoria ou necessidade ou desejo preenchidos, mesmo que no outro tipo, o app pergunta "Descartar esta anotação?", com "Continuar anotando" e "Descartar". Em "Repetir gasto", só pergunta se o valor ou a necessidade ou desejo mudou, tanto ao sair quanto ao tocar em "Corrigir". Com uma lista ou o teclado de números aberto, o voltar do celular só fecha a lista ou o teclado.
 - **Sair da edição sem salvar:** se algo mudou, o app pergunta "Sair sem salvar as mudanças?", com "Continuar editando" e "Sair sem salvar", e a anotação continua como estava. Se nada mudou, sai direto. Apagar é só pelo botão "Apagar", que antes pergunta "Apagar esta anotação?", com "Continuar editando" e "Apagar".
 - **Depois de salvar:** o app volta ao Início atualizado e mostra uma mensagem curta, que some sozinha, como "Gasto anotado" ou "Renda anotada". Se o dia não for hoje, a mensagem diz qual é, como "Gasto de ontem anotado" ou "Gasto agendado para 5 de janeiro".
 - **Adicionar categoria:** no fim da lista completa de categorias, em Anotar, aparece em cinza, com "Em breve", até a 1C.
@@ -82,6 +82,7 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 | --- | --- | --- |
 | Início | Quanto posso gastar? | 1A |
 | Anotar | O que entrou ou saiu agora? | 1A |
+| Repetir gasto | É o mesmo gasto de novo? | 1A |
 | Primeiro uso | Quanto tenho hoje, para começar? | 1A |
 | Ver todas | O que já anotei e o que está agendado? | 1A |
 | Filtrar | Quais anotações quero ver, e em que ordem? | 1A |
@@ -129,7 +130,7 @@ O app começa do zero, sem importar dados antigos. Ele precisa evitar dois probl
 
 Android nativo e dados no celular já estão decididos (veja "Base do app", em "Decidido"). Os itens abaixo ainda são proposta.
 
-- **Backup:** login com Google e cópia diária no Drive da pessoa quando houver novidade, com acesso só aos arquivos do próprio app.
+- **Backup:** login com Google e cópia diária no Drive da pessoa quando houver novidade, com acesso só aos arquivos do próprio app. Inclui os gastos escolhidos para Repetir com um toque (já decidido, 122).
 - **Custo:** a leitura dos avisos e o backup não têm custo de uso. O app é instalado direto nos aparelhos, sem Play Store; a conta gratuita do Google para isso atende até 50 aparelhos.
 
 ## Ordem das etapas
@@ -171,7 +172,7 @@ Um pedaço por vez, cada um testado no celular antes do próximo.
 - [x] 8. **Ver todas**, com o filtro (decisões 098 a 101, 103, 104, 107 a 112), as partes que abrem e fecham (decisões 092, 094, 102, 105 e 106) e a linha "Começou com" (decisões 093 e 095 a 097).
 - [x] 9. **Repetir com um toque** (decisões 014, 035 e 117 a 119).
 - [x] Antes do 10: **escolher gastos para Repetir com um toque** (decisões 120 a 129). Pronto e testado no celular em 01/01/2027.
-- [ ] 10. **Conferência final** com o revisor e, depois dele, o testador, antes do último commit da 1A, e com o guardião, antes de começar a 1B.
+- [ ] 10. **Conferência final** da 1A inteira: o revisor e o guardião; depois das correções, o testador; por fim, o último commit da 1A, antes de começar a 1B.
 
 ## Em aberto
 
@@ -185,6 +186,7 @@ Um pedaço por vez, cada um testado no celular antes do próximo.
 - **Antes da 1B, em transferências, guardar, resgatar e acertos:** podem ser editados e apagados? Aparecem em "Ver todas" ou só em Contas? Podem ter outro dia, inclusive futuro? Dá para resgatar mais do que há guardado?
 - **Antes da 1B, em "Começou com":** em uma conta criada depois do Primeiro uso, a pergunta usa o dia em que a conta foi criada?
 - **Antes da 1B:** a ideia de sugerir bancos, em [ideias.md](ideias.md), entra agora?
+- **Antes da 1C, em Repetir com um toque:** se a categoria de um gasto foi escondida, o botão continua aparecendo?
 - **Antes da 1C, na Volta depois de uma pausa:** a pergunta já está decidida para os dias da pausa (decisão 089). Falta decidir quais dias contam como pausa, se ela vale também para dias anteriores à pausa e como fica o texto do "i", que hoje fala de quando a pessoa começou no app.
 - **Antes da etapa 2:** validar as propostas de backup e de restauração, em "Regras propostas" e "Como construir (proposta)".
 - **Antes da etapa 3:** entre o fechamento e o pagamento, a fatura fechada continua descontada do valor para gastar? Hoje a regra só fala da fatura aberta.

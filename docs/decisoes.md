@@ -985,7 +985,7 @@ No Primeiro uso, confirmar um campo abre o próximo que ainda está vazio: do no
 - **Situação:** Validada
 - **Data:** 31/12/2026
 - **Data da resposta:** 31/12/2026
-- **Mudou em parte:** em Repetir com um toque, o nome, a categoria e o tipo ficam parados (127)
+- **Mudou em parte:** em Repetir gasto, "OK" só fecha o teclado (127)
 - **Muda em parte:** 083 e 090
 - **Motivo:** a pessoa sugeriu, para preencher vários campos sem precisar tocar em cada um. Em Anotar, é o caminho que ela sempre faz.
 
@@ -1545,7 +1545,7 @@ Um gasto entra sozinho em Repetir com um toque a partir de 3 vezes nos últimos 
 - **Situação:** Validada
 - **Data:** 01/01/2027
 - **Data da resposta:** 01/01/2027
-- **Muda em parte:** 035, 119, 120, 124 e 127
+- **Muda em parte:** 035, 119, 120 e 124
 - **Motivo:** com 2 vezes, apareceria muita coisa. Quem quiser um gasto antes disso pode fixar.
 - **O que se perde:** um gasto de 15 em 15 dias quase só aparece se for fixado, e a seção demora mais a aparecer no começo.
 - **Outras opções:** continuar com 2 vezes.

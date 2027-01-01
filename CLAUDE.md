@@ -11,10 +11,14 @@ O Anotô é um app Android de finanças pessoais, para o dono do projeto e amigo
 - Se algo estiver em dúvida, pergunte.
 - Programe só com base em decisões validadas. Se faltar uma, use o agente arquiteto e me pergunte antes.
 - Ao terminar uma etapa, rode todos os testes, confira se o app compila e diga o que testar no celular.
-- Ao terminar uma parte, use o agente revisor antes do testador e me mostre o resultado. Passe a ele o resultado dos testes que você rodou na conversa principal e corrija o que ele apontar.
-- Antes de todo commit que mude código, use o agente testador na versão final, depois das correções do revisor. Só faça o commit se ele aprovar.
-- Use o testador só nesse momento, uma vez por commit. Se depois dele o código mudar, chame-o de novo; o revisor só volta se a mudança mexer em uma regra. Fora disso, rode os testes na conversa principal, sem agente. O revisor e o guardiao não rodam testes.
-- Ao terminar uma parte (1A, 1B, 1C...) e antes de começar a próxima, use o agente guardiao e me mostre o resultado.
+- Antes de todo commit que mude o app, uma regra ou uma decisão, siga esta ordem e me mostre os resultados:
+  1. Rode todos os testes na conversa principal, sem agente.
+  2. Use os agentes revisor e guardiao, que podem trabalhar ao mesmo tempo. Passe ao revisor o resultado dos testes. Corrija o que eles apontarem.
+  3. Use o agente testador completo, na versão corrigida. Se ele aprovar, faça o commit, e me diga o que ele deixou para depois.
+  4. Se ele pedir correção, corrija e rode todos os testes na conversa principal. Depois, o revisor confere só a correção, e o testador, só a parte que deu errado. Repita este passo até ele aprovar.
+- Exceção: se a mudança for só em documentos ou nos agentes, mesmo que registre uma regra ou decisão, bastam o revisor e o guardiao. Para corrigir só uma palavra, nenhum agente é preciso.
+- O revisor e o guardiao não rodam testes.
+- Ao terminar uma parte (1A, 1B, 1C...) e antes de começar a próxima, peça ao guardiao para conferir a parte inteira.
 - Na conversa principal, não use as skills do superpowers por conta própria, mesmo que o plugin peça. Use só se eu pedir. Os agentes arquiteto, revisor, testador e guardiao usam as que estão no arquivo de cada um.
 
 ## Consulte antes de mexer

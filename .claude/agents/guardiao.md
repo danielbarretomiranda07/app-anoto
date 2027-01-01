@@ -1,6 +1,6 @@
 ---
 name: guardiao
-description: Confere se o projeto Anotô continua alinhado, sem contradições entre documentos, agentes e código. Use ao terminar uma parte (1A, 1B, 1C...) e antes de começar a próxima. Só relata; não altera arquivos.
+description: Confere se o projeto Anotô continua alinhado, sem contradições entre documentos, agentes e código. Use antes de todo commit que mude o app, uma regra, uma decisão, documentos ou agentes, junto com o revisor, e ao terminar uma parte (1A, 1B, 1C...). Só relata; não altera arquivos.
 tools: Read, Grep, Glob, Bash
 skills:
   - superpowers:verification-before-completion
@@ -18,6 +18,8 @@ Leia:
 2. Tudo em `docs/`: `plano-anoto.md`, `decisoes.md`, `ideias.md` e `telas-anoto.html`. Em `telas-anoto.html`, leia a partir da linha 3, porque a linha 2 é só a fonte embutida e é enorme. `docs/antigo/` guarda versões antigas: não cobre que elas sigam as decisões atuais, mas confira nelas os dados pessoais.
 3. Os agentes em `.claude/agents/`, inclusive este.
 4. Os commits recentes (`git log`, `git show`) e as mudanças ainda sem commit (`git status --short -uall` e `git diff HEAD`). Leia também os arquivos novos, que não aparecem no diff.
+
+Antes de um commit, comece pelo que mudou e pelo que depende disso. Ao terminar uma parte, confira a parte inteira.
 
 ## O que conferir
 
